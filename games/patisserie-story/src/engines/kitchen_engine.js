@@ -17,7 +17,7 @@ const EAT_DURATION_TICKS = 26; // 2.6s 享用甜点动画时长
 const DECLINE_REP_PENALTY = 5;
 const MAX_STOCK_PER_RECIPE = 5;
 const LOW_STOCK_THRESHOLD = 1;
-const OVEN_BURN_TICKS = 95; // 9.5s 烤好宽容期，55% 预警
+const OVEN_BURN_TICKS = 135; // 13.5s 烤好宽容期，58% (~7.8s) 进入过热预警
 
 function getBatchProfile(recipeId) {
   const flow = getKitchenFlow(recipeId);
@@ -60,6 +60,7 @@ export function createKitchenEngine(page, {
   let drinkCost = 0;
   let drinksServed = 0;
   let comboSetsServed = 0;
+  let batchesStarted = 0;
   let batchesBaked = 0;
   let tablesCleaned = 0;
   let totalTips = 0;
@@ -322,6 +323,7 @@ export function createKitchenEngine(page, {
         lostCustomers,
         declinedCustomers,
         burntCount,
+        batchesStarted,
         batchesBaked,
         undeliveredCount,
         isPractice: practiceMode
@@ -341,6 +343,7 @@ export function createKitchenEngine(page, {
     drinkCost = 0;
     drinksServed = 0;
     comboSetsServed = 0;
+    batchesStarted = 0;
     batchesBaked = 0;
     tablesCleaned = 0;
     totalTips = 0;
@@ -447,16 +450,16 @@ export function createKitchenEngine(page, {
       }
       if (o.state === 'ready' && !frozenClock) {
         const nextOver = o.overcook + 1;
-        const warnTick = Math.floor(OVEN_BURN_TICKS * 0.55);
+        const warnTick = Math.floor(OVEN_BURN_TICKS * 0.58);
         if (nextOver >= OVEN_BURN_TICKS) {
           burntCount += 1;
           burntCost += (o.batchCost || 0);
-          customMsg = `💨 【${o.shortName}】整盘烤糊浪费 ${o.batchCost || 0} 金币原料！点击烤炉清渣`;
+          customMsg = `💨 【${o.shortName}】烤糊了！点击烤炉清渣`;
           return Object.assign({}, o, { state: 'burnt', nearBurn: false, overcook: nextOver });
         }
         const isNearBurn = nextOver >= warnTick;
         if (isNearBurn && !o.nearBurn) {
-          customMsg = `🔥 【${o.shortName}】快烤糊啦！快点击收获入柜！`;
+          customMsg = `🔥 【${o.shortName}】快烤糊啦！快点收获入柜`;
         }
         return Object.assign({}, o, { overcook: nextOver, nearBurn: isNearBurn });
       }
@@ -481,7 +484,9 @@ export function createKitchenEngine(page, {
       if (s.status === 'eating') {
         const nextEat = Math.min(100, (s.eatProgress || 0) + (100 / EAT_DURATION_TICKS) * speedMult);
         if (nextEat >= 100) {
-          customMsg = `🪙 ${s.name} 吃完【${s.wantedName}】啦！点餐桌结账收小费！`;
+          customMsg = s.wantedDrinkId
+            ? `🪙 ${s.name} 享用完下午茶套餐啦！点餐桌结账`
+            : `🪙 ${s.name} 吃完【${s.wantedName}】啦！点餐桌结账`;
           return Object.assign({}, s, { status: 'bill', eatProgress: 100, billWaitTicks: 0 });
         }
         return Object.assign({}, s, { eatProgress: Math.round(nextEat) });
@@ -620,6 +625,7 @@ export function createKitchenEngine(page, {
 
     const o = ovens[ovenIdx];
     const cost = slot.batchCost || (getUnitCost(slot.recipeId) * slot.batchSize);
+    batchesStarted += 1;
     bakeCost += cost;
     const totalCost = prepCost + bakeCost + drinkCost;
     const nextNet = (page.data.shiftGrossCoins || 0) - totalCost;

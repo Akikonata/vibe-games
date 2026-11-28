@@ -5,7 +5,7 @@ import { RECIPES } from '../data/recipes.js';
 import { DRINKS } from '../data/drinks.js?v=20261127b';
 import { SHOP_UPGRADES, computeShopBonuses } from '../data/shop_upgrades.js';
 import { getKitchenFlow, getUnitCost } from '../data/kitchen_recipes.js?v=20261126p';
-import { createKitchenEngine } from '../engines/kitchen_engine.js?v=20261127b';
+import { createKitchenEngine } from '../engines/kitchen_engine.js?v=20261128a';
 import {
   loadProgress,
   getShopTierTitle,
@@ -16,7 +16,7 @@ import {
   hasSeenTutorial,
   markTutorialSeen
 } from '../utils/store.js?v=20261127b';
-import { createTutorialCardHtml, spawnFloatText } from '../utils/tutorial.js';
+import { createTutorialCardHtml, spawnFloatText } from '../utils/tutorial.js?v=20261128a';
 import { showToast } from '../../../../shared/web-ui.js';
 
 const RANK_PRICE_MULT = { S: 1.35, A: 1.15, B: 1.0 };
@@ -138,6 +138,30 @@ export function mountShopPage(root, _params, { navigate } = {}) {
       : '';
   }
 
+  function getQueueBadgeHost(task) {
+    if (!task) return null;
+    const key = task.key || '';
+    if (key.startsWith('seat:')) return root.querySelector(`#k-seat-wrap-${key.slice(5)}`);
+    if (key.startsWith('disp:')) return root.querySelector(`#k-disp-${key.slice(5)}`);
+    if (key.startsWith('oven:')) return root.querySelector(`#k-oven-${key.slice(5)}`);
+    if (key.startsWith('batch:')) return root.querySelector(`#k-batch-${key.slice(6)}`);
+    if (key.startsWith('brewer:')) return root.querySelector('#k-brewer');
+    return null;
+  }
+
+  function syncQueueBadges() {
+    root.querySelectorAll('.coco-q-badge').forEach(el => el.remove());
+    cocoTaskQueue.forEach((task, idx) => {
+      const host = getQueueBadgeHost(task);
+      if (!host) return;
+      const badge = document.createElement('span');
+      badge.className = 'coco-q-badge';
+      badge.textContent = `${idx + 1}`;
+      badge.setAttribute('aria-hidden', 'true');
+      host.appendChild(badge);
+    });
+  }
+
   function clearCocoQueue() {
     cocoPathRunId += 1;
     clearTimeout(cocoWalkTimer);
@@ -146,11 +170,13 @@ export function mountShopPage(root, _params, { navigate } = {}) {
     cocoBusy = false;
     cocoCurrentTaskKey = '';
     visualCarryOverride = undefined;
+    syncQueueBadges();
   }
 
   function runNextCocoTask() {
     if (destroyed || cocoBusy) return;
     const task = cocoTaskQueue.shift();
+    syncQueueBadges();
     if (!task) return;
     cocoBusy = true;
     cocoCurrentTaskKey = task.key || '';
@@ -162,6 +188,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
         syncVisualCarry(pageProxy.data.heldItem);
         cocoBusy = false;
         cocoCurrentTaskKey = '';
+        syncQueueBadges();
         if (cocoTaskQueue.length > 0) {
           cocoNextTaskTimer = setTimeout(runNextCocoTask, 80);
         }
@@ -182,11 +209,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
     }
     cocoTaskQueue.push(task);
     if (cocoBusy) {
-      const scene = root.querySelector('.kitchen-scene');
-      const wp = COCO_WAYPOINTS[task.targetKey];
-      if (scene && wp) {
-        spawnStepBurst(scene, wp.x, Math.max(16, wp.y - 6), `📋${cocoTaskQueue.length}`, 'spark');
-      }
+      syncQueueBadges();
     } else {
       runNextCocoTask();
     }
@@ -450,7 +473,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
         <!-- 顶部悬浮半透明营收 HUD -->
         <div class="scene-hud">
           <span id="k-time" class="hud-time">${d.isPractice ? '🎓 练习' : `⏱ ${d.shiftTimeLeft}s`}</span>
-          <span id="k-coins" class="hud-coins">🪙 +${d.shiftCoins}</span>
+          <span id="k-coins" class="hud-coins">营收 +${d.shiftGrossCoins || 0}</span>
           <span id="k-served" class="hud-served">出餐 ${d.shiftServed} · x${d.shiftCombo}</span>
           <div class="hud-actions">
             <button type="button" id="k-pause-btn" class="hud-icon-btn" data-action="togglePause" aria-label="暂停营业" title="暂停 / 继续">⏸</button>
@@ -467,7 +490,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
               <img class="furn-chair-left mode-fit" src="assets/images/kitchen/prop_cafe_chair.png" alt="" aria-hidden="true" />
               <img class="furn-table-center mode-fit" src="assets/images/kitchen/prop_cafe_table.png" alt="" aria-hidden="true" />
               <button type="button" id="k-seat-${id}" class="dining-seat-btn is-empty" data-action="tapSeat" data-id="${id}" aria-label="空餐桌" disabled></button>
-              <button type="button" id="k-decline-${id}" class="cust-decline-btn" data-action="declineSeat" data-id="${id}" aria-label="婉拒顾客空出餐桌" title="不接待（空出餐桌，口碑-5）" style="display:none;">✕ 婉拒</button>
+              <button type="button" id="k-decline-${id}" class="cust-decline-btn" data-action="declineSeat" data-id="${id}" aria-label="婉拒顾客空出餐桌" title="婉拒（空出餐桌，口碑-5）" style="display:none;">✕</button>
             </div>
           `).join('')}
         </div>
@@ -546,8 +569,12 @@ export function mountShopPage(root, _params, { navigate } = {}) {
     }
     const coinsEl = root.querySelector('#k-coins');
     if (coinsEl) {
-      coinsEl.textContent = `净利 ${d.shiftCoins >= 0 ? '+' : ''}${d.shiftCoins}`;
-      coinsEl.style.color = d.shiftCoins < 0 ? '#FFB4A2' : '#FFD966';
+      coinsEl.textContent = `营收 +${d.shiftGrossCoins || 0}`;
+      coinsEl.style.color = '#FFD966';
+    }
+    const sceneEl = root.querySelector('.kitchen-scene');
+    if (sceneEl) {
+      sceneEl.classList.toggle('has-coach-banner', !!(d.isPractice || d.inTutorial));
     }
     const servedEl = root.querySelector('#k-served');
     if (servedEl) servedEl.textContent = `出餐 ${d.shiftServed} · x${d.shiftCombo}`;
@@ -561,20 +588,28 @@ export function mountShopPage(root, _params, { navigate } = {}) {
     }
 
     // 1. 增量更新餐区 3 张圆桌（5 态：空桌 / Q版入座点单 / 桌旁吃东西动画 / 举手结账收小费 / 残渣餐盘清台）
+    const held = d.heldItem;
     (d.seats || []).forEach((s, idx) => {
       const slot = root.querySelector(`#k-seat-${s.id}`);
       const decBtn = root.querySelector(`#k-decline-${s.id}`);
       if (!slot) return;
       const st = s.status || 'empty';
-      const isGlow = d.highlightTarget === 'seat_' + s.id;
+      const canServeHeld = !!(st === 'ordering' && held && (
+        (held.kind === 'drink' && s.wantedDrinkId === held.recipeId && !s.drinkServed) ||
+        (held.kind !== 'drink' && s.wantedId === held.recipeId && !s.dessertServed)
+      ));
+      const isGlow = canServeHeld || d.highlightTarget === 'seat_' + s.id;
       const stockEntry = st === 'ordering' ? (d.displayStock || []).find(x => x.recipeId === s.wantedId) : null;
       const isOutOfStock = !!(stockEntry && stockEntry.stock <= 0);
 
       slot.className = `dining-seat-btn st-${st} ${isGlow ? 'is-scene-glow' : ''}`;
       slot.disabled = st === 'empty';
 
+      const orderDesc = s.wantedDrinkId && !s.drinkServed
+        ? (s.dessertServed ? s.wantedDrinkName : `${s.wantedName}与${s.wantedDrinkName}`)
+        : s.wantedName;
       const ariaDesc = st === 'ordering'
-        ? `餐桌${s.id + 1} ${s.name}：想要${s.wantedName}${isOutOfStock ? '（库存不足）' : ''}${isGlow ? '，点击上菜' : ''}`
+        ? `餐桌${s.id + 1} ${s.name}：想要${orderDesc}${isOutOfStock && !s.dessertServed ? '（库存不足）' : ''}${canServeHeld ? '，点击上菜' : ''}`
         : (st === 'eating'
           ? `餐桌${s.id + 1} ${s.name}正在享用${s.wantedName}`
           : (st === 'bill'
@@ -585,11 +620,12 @@ export function mountShopPage(root, _params, { navigate } = {}) {
       slot.setAttribute('aria-label', ariaDesc);
 
       if (decBtn) {
-        decBtn.style.display = st === 'ordering' ? 'inline-flex' : 'none';
+        decBtn.style.display = (st === 'ordering' && !canServeHeld) ? 'inline-flex' : 'none';
         decBtn.setAttribute('aria-label', st === 'ordering' ? `不接待${s.name}（空出餐桌，口碑-5）` : '空餐桌');
       }
 
-      const sig = `${st}:${s.npcId || ''}:${s.wantedId || ''}:${s.wantedDrinkId || ''}:${s.dessertServed ? 1 : 0}:${s.drinkServed ? 1 : 0}:${isGlow ? 1 : 0}:${isOutOfStock ? 1 : 0}`;
+      const serveKind = canServeHeld ? (held.kind === 'drink' ? 'drink' : 'dessert') : '';
+      const sig = `${st}:${s.npcId || ''}:${s.wantedId || ''}:${s.wantedDrinkId || ''}:${s.dessertServed ? 1 : 0}:${s.drinkServed ? 1 : 0}:${isGlow ? 1 : 0}:${serveKind}:${isOutOfStock ? 1 : 0}`;
       if (seatSigs[idx] !== sig) {
         seatSigs[idx] = sig;
         if (st === 'empty') {
@@ -612,7 +648,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
               <div class="cust-patience"><div class="cust-patience-fill ${s.patience < 35 ? 'low' : ''}" style="width:${Math.max(0, Math.round(s.patience))}%;"></div></div>
               ${isOutOfStock && !s.dessertServed ? '<span class="order-oos-tag">缺货</span>' : ''}
             </div>
-            ${isGlow ? '<span class="cust-serve-tag">🍰 端上桌</span>' : ''}
+            ${canServeHeld ? `<span class="cust-serve-tag ${serveKind === 'drink' ? 'is-drink' : ''}">${serveKind === 'drink' ? '☕ 送饮品' : '🍰 端上桌'}</span>` : ''}
             <img class="dining-chibi-guest mode-fit" src="${s.chibiImg}?v=2" alt="${s.name}" />
             ${s.dessertServed ? `<img class="table-clean-plate mode-fit" src="assets/images/kitchen/prop_clean_plate.png" alt="" /><img class="table-served-dish mode-fit" src="${s.wantedIcon}" alt="" />` : ''}
             ${s.wantedDrinkId && s.drinkServed ? `<img class="table-served-drink mode-fit" src="${s.wantedDrinkIcon}" alt="" />` : ''}
@@ -753,7 +789,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
         } else if (br.state === 'ready') {
           brOv.innerHTML = `
             <img class="brewer-cup-img is-ready mode-fit" src="${br.drinkIcon}" alt="" />
-            <span class="brewer-tag ready">✨ 取杯</span>
+            <span class="brewer-tag ready">✨ 取${br.shortName || '饮品'}</span>
           `;
         }
       } else if (br.state === 'brewing') {
@@ -794,9 +830,23 @@ export function mountShopPage(root, _params, { navigate } = {}) {
           </div>
         `;
       } else if (d.inTutorial) {
-        const tutMsg = d.heldItem
-          ? '② 点上方餐桌旁的发光顾客，端上甜点收金币！'
-          : '① 展示柜已预置库存！点中间玻璃展示柜取一份甜点！';
+        const seatsList = d.seats || [];
+        let tutMsg = '① 展示柜已有备货！点中间玻璃展示柜取一份甜点';
+        if (seatsList.some(s => s.status === 'dirty')) {
+          tutMsg = '⑤ 点击餐桌上的残渣餐盘清台，完成新手引导！';
+        } else if (seatsList.some(s => s.status === 'bill')) {
+          tutMsg = '④ 客人吃完举手啦！点餐桌结账收金币与小费';
+        } else if (seatsList.some(s => s.status === 'eating')) {
+          tutMsg = '😋 客人正在享用美味，稍等片刻即可结账';
+        } else if (d.heldItem && d.heldItem.kind === 'drink') {
+          tutMsg = '③ 点击上方发光餐桌，把现萃饮品送上桌！';
+        } else if (d.heldItem) {
+          tutMsg = '② 点击上方发光餐桌，将甜点端给客人！';
+        } else if (d.brewer && d.brewer.state === 'ready') {
+          tutMsg = `③ 饮品萃好啦！点左侧饮品吧取【${d.brewer.shortName || '饮品'}】`;
+        } else if (seatsList.some(s => s.status === 'ordering' && s.dessertServed && s.wantedDrinkId && !s.drinkServed)) {
+          tutMsg = '③ 甜点已上桌！点左侧【☕ 饮品吧】现萃饮品凑套餐';
+        }
         coachEl.innerHTML = `
           <div class="tut-coach-banner practice-banner">
             <span class="tut-coach-text">🎓 ${tutMsg}</span>
@@ -876,11 +926,11 @@ export function mountShopPage(root, _params, { navigate } = {}) {
       mainSectionHtml = `
         <div class="card prep-card">
           <div class="prep-head">
-            <span class="prep-title">🥐 今日双层展示柜上架（选 1~6 道，开店自带预置库存）</span>
-            <span class="prep-count">已选 ${d.menuRecipes.length} / 6</span>
+            <span class="prep-title">🥐 今日展示柜甜点（1~6 道）</span>
+            <span class="prep-count">已选 ${d.menuRecipes.length}/6</span>
           </div>
           ${d.unlockedRecipes.length > 0
-            ? `<div class="menu-grid">${d.unlockedRecipes.map(r => `
+            ? `<div class="menu-grid ${d.unlockedRecipes.length <= 2 ? 'is-sparse' : ''}">${d.unlockedRecipes.map(r => `
                 <button type="button" class="menu-item ${r.selected ? 'is-picked' : ''}" data-action="toggleMenu" data-id="${r.id}" aria-pressed="${r.selected}">
                   <img class="menu-icon mode-fit" src="${r.iconImg}" alt="" />
                   <span class="menu-name">${r.name}</span>
@@ -890,13 +940,13 @@ export function mountShopPage(root, _params, { navigate } = {}) {
                 </button>`).join('')}</div>`
             : '<div class="empty-tip">柜台还没有可售卖的甜点哦！快去完成序章解锁第一道玛德琳吧～</div>'}
           ${d.menuRecipes.length > 0
-            ? `<div style="margin-top:8px;padding:6px 10px;border-radius:10px;background:#FFF7E8;border:1px solid #E5C89E;font-size:11.5px;color:#6B3B18;text-align:center;">
-                 📦 开店预置备货：${d.menuRecipes.length === 1 ? '3' : '每款 2'} 份 · 初始原料成本 <b>🪙 ${openingPrepCost}</b>（卖完按需补烤）
+            ? `<div class="prep-cost-bar">
+                 📦 预置备货 ${d.menuRecipes.length === 1 ? '3' : '每款 2'} 份 · 备货成本 <b>🪙 ${openingPrepCost}</b>（打烊汇总扣减）
                </div>`
             : ''}
-          <div class="prep-head" style="margin-top:12px;">
-            <span class="prep-title">☕ 今日饮品单（选 1~2 款，现点现萃 · 0 备货风险 · 套餐加小费）</span>
-            <span class="prep-count">已选 ${(d.menuDrinks || []).length} / 2</span>
+          <div class="prep-head" style="margin-top:8px;">
+            <span class="prep-title">☕ 今日现萃饮品（1~2 款 · 套餐加小费）</span>
+            <span class="prep-count">已选 ${(d.menuDrinks || []).length}/2</span>
           </div>
           <div class="menu-grid drink-menu-grid">
             ${(d.allDrinks || []).map(dr => `
@@ -987,7 +1037,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
               <div class="sum-row"><span>${s.isPractice ? '练习模拟口碑' : '新增店铺口碑'}</span><span class="sum-val ${!s.isPractice && s.rep < 0 ? 'warn' : ''}">${s.isPractice ? `模拟 ${s.simRep >= 0 ? '+' : ''}${s.simRep || 0} / 实际入账 0` : `${s.rep >= 0 ? '+' : ''}${s.rep}`} ⭐</span></div>
               <div class="sum-divider"></div>
               <div class="sum-row sub"><span>餐桌擦拭清台</span><span class="sum-val">${s.tablesCleaned || 0} 次</span></div>
-              <div class="sum-row sub"><span>后厨批量补烤</span><span class="sum-val">${s.batchesBaked || 0} 炉</span></div>
+              <div class="sum-row sub"><span>后厨批量补烤</span><span class="sum-val">${s.batchesBaked || 0} 炉出炉${(s.batchesStarted || 0) > (s.batchesBaked || 0) ? `（共开烤 ${s.batchesStarted} 炉）` : ''}</span></div>
               <div class="sum-row sub"><span>流失顾客</span><span class="sum-val ${s.lost > 0 ? 'warn' : ''}">${s.lost} 位</span></div>
               <div class="sum-row sub"><span>婉拒顾客（每次 -5 口碑）</span><span class="sum-val ${(s.declined || 0) > 0 ? 'warn' : ''}">${s.declined || 0} 位</span></div>
               <div class="sum-row sub"><span>烤糊炉次${(s.burntCost || 0) > 0 ? `（浪费 ${s.burntCost} 🪙）` : ''}</span><span class="sum-val ${s.burnt > 0 ? 'warn' : ''}">${s.burnt} 次</span></div>
@@ -1104,7 +1154,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
           kind: 'red'
         });
       },
-      onShiftEnd: ({ earnedCoins, grossCoins = 0, prepCost = 0, bakeCost = 0, drinkCost = 0, totalCost = 0, burntCost = 0, earnedRep, servedCount, drinksServed = 0, comboSetsServed = 0, totalTips = 0, tablesCleaned = 0, lostCustomers, declinedCustomers = 0, burntCount, batchesBaked = 0, undeliveredCount, isPractice }) => {
+      onShiftEnd: ({ earnedCoins, grossCoins = 0, prepCost = 0, bakeCost = 0, drinkCost = 0, totalCost = 0, burntCost = 0, earnedRep, servedCount, drinksServed = 0, comboSetsServed = 0, totalTips = 0, tablesCleaned = 0, lostCustomers, declinedCustomers = 0, burntCount, batchesStarted = 0, batchesBaked = 0, undeliveredCount, isPractice }) => {
         if (!isPractice) {
           recordBusinessDay({ earnedCoins, earnedRep });
         }
@@ -1140,6 +1190,7 @@ export function mountShopPage(root, _params, { navigate } = {}) {
             simRep: earnedRep,
             totalTips,
             tablesCleaned,
+            batchesStarted,
             batchesBaked,
             lost: lostCustomers,
             declined: declinedCustomers,

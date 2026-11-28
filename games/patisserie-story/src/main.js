@@ -7,7 +7,7 @@ import { mountHomePage } from './pages/home.js?v=20261126q';
 import { mountMapPage } from './pages/map.js';
 import { mountStoryPage } from './pages/story.js?v=20261127b';
 import { mountMinigamePage } from './pages/minigame.js';
-import { mountShopPage } from './pages/shop.js?v=20261127b';
+import { mountShopPage } from './pages/shop.js?v=20261128a';
 import { mountJobsPage } from './pages/jobs.js?v=20261126w';
 import { mountRecipesPage } from './pages/recipes.js';
 import { preloadCriticalAssets, preloadBackgroundAssets } from './utils/preloader.js?v=20261126z16';
