@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_aa4cfbd48390407b9bc68cda13de7efe",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mochiko.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese TV anime fighting game HUD bust portrait of this exact girl (Kogane Mochiko) in Passione studio cel-shaded anime style. Keep her exact medium-purple asymmetric shoulder-length bob hair partly covering one side, cool lavender-violet eyes, wide black choker, white deep-V bell-sleeve top and dark charcoal stole around her shoulders. Dynamic slight 3/4 fighting-game portrait angle with cool composed intellectual smirk, dramatic lavender-violet anime rim light, crisp deep purple and glowing Bollinger-band cyan line background, ultra-crisp 2D anime portrait, strictly no text",
+    "quality": "medium",
+    "size": "1024x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/refs/mochiko_canon.jpg"
+  ],
+  "created_at": "2026-11-27T20:10:50.178620+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810295882519458-01-22f3c9c9.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201135Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=303995d882e8b76d4432216899e2a69232e53965710f4361baf0857330e6ca92",
+    "usage": {}
+  },
+  "image_sha256": "824f25340e74e0d4773b9acb39b23290004ba57e99cc9bf0abc644c772de82e4",
+  "completed": true
+}

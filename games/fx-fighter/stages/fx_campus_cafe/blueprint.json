@@ -1,0 +1,17 @@
+{
+  "preset": "campus_cafe",
+  "external_props": [
+    {
+      "name": "TripoHero_fx_campus_cafe",
+      "glb_path": "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/stages_cleaned/stage_campus_cafe_clean.glb",
+      "zone": "Zone2_Midground",
+      "pos": [
+        0.0,
+        0.0,
+        -9.2
+      ],
+      "rot_y_deg": 0.0,
+      "scale": 1.18
+    }
+  ]
+}

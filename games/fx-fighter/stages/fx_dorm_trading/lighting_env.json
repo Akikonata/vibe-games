@@ -1,0 +1,154 @@
+{
+  "sky": {
+    "type": "procedural_anime_night",
+    "top_color": [
+      0.08,
+      0.08,
+      0.22
+    ],
+    "horizon_color": [
+      0.22,
+      0.18,
+      0.38
+    ],
+    "ground_color": [
+      0.04,
+      0.04,
+      0.1
+    ],
+    "sky_energy": 0.85
+  },
+  "environment": {
+    "ambient_color": [
+      0.3,
+      0.24,
+      0.36
+    ],
+    "ambient_energy": 0.42,
+    "fog_enabled": true,
+    "fog_color": [
+      0.22,
+      0.18,
+      0.38
+    ],
+    "fog_density": 0.003,
+    "fog_height": -4.0,
+    "fog_height_density": 0.02,
+    "volumetric_fog": false,
+    "glow_enabled": true,
+    "glow_intensity": 0.3,
+    "glow_bloom": 0.06,
+    "tonemap_mode": "filmic",
+    "dof_far_enabled": false
+  },
+  "stage_lights": [
+    {
+      "name": "DormWarmPendant",
+      "type": "omni",
+      "color": [
+        1.0,
+        0.86,
+        0.68
+      ],
+      "energy": 1.85,
+      "pos": [
+        0.0,
+        3.25,
+        0.0
+      ],
+      "range_m": 12.0,
+      "cast_shadow": true
+    },
+    {
+      "name": "DormPinkLamp",
+      "type": "omni",
+      "color": [
+        1.0,
+        0.68,
+        0.86
+      ],
+      "energy": 1.15,
+      "pos": [
+        2.8,
+        2.8,
+        -1.2
+      ],
+      "range_m": 9.0
+    },
+    {
+      "name": "TradingMonitorGlow",
+      "type": "omni",
+      "color": [
+        0.28,
+        0.92,
+        0.78
+      ],
+      "energy": 1.35,
+      "pos": [
+        -4.2,
+        1.55,
+        -3.6
+      ],
+      "range_m": 7.5,
+      "flicker_hz": 0.35
+    },
+    {
+      "name": "WindowMoonBounce",
+      "type": "directional",
+      "color": [
+        0.62,
+        0.72,
+        1.0
+      ],
+      "energy": 0.5,
+      "rot_deg": [
+        -22.0,
+        12.0,
+        0.0
+      ],
+      "cast_shadow": false
+    }
+  ],
+  "fighter_light_rig": {
+    "super_flash_stage_dim": 0.18,
+    "key_light": {
+      "color": [
+        1.0,
+        0.96,
+        0.92
+      ],
+      "energy": 2.55,
+      "rot_deg": [
+        -30.0,
+        32.0,
+        0.0
+      ]
+    },
+    "fill_light": {
+      "color": [
+        0.7,
+        0.82,
+        1.0
+      ],
+      "energy": 1.25,
+      "rot_deg": [
+        -22.0,
+        -142.0,
+        0.0
+      ]
+    },
+    "rim_light": {
+      "color": [
+        1.0,
+        0.66,
+        0.84
+      ],
+      "energy": 1.45,
+      "rot_deg": [
+        -18.0,
+        152.0,
+        0.0
+      ]
+    }
+  }
+}

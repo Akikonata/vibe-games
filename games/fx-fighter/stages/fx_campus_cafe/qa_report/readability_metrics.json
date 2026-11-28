@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_campus_cafe/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 266,
+  "mean_figure_ground_delta_l": 0.159,
+  "primitives_last_frame": 78112,
+  "shot_delta_l": [
+    0.129866273711622,
+    0.107903131899238,
+    0.194760772705078,
+    0.204372949762642
+  ]
+}

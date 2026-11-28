@@ -1,0 +1,145 @@
+{
+  "verdict": "PASS",
+  "summary": {
+    "pass": 19,
+    "warn": 0,
+    "fail": 0
+  },
+  "bundle_dir": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime",
+  "contact_sheet": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/qa_report/qa_contact_sheet.png",
+  "checks": [
+    {
+      "category": "Contract",
+      "code": "SPEC_OK",
+      "status": "PASS",
+      "message": "ui_spec.json valid (fighting, 4 screens)",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "MANIFEST_IDS_OK",
+      "status": "PASS",
+      "message": "13 unique planned UI asset(s)",
+      "detail": ""
+    },
+    {
+      "category": "Plan",
+      "code": "STYLE_ANCHOR_OK",
+      "status": "PASS",
+      "message": "Style anchor planned: ['style_anchor_main']",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "SCREEN_REFS_OK",
+      "status": "PASS",
+      "message": "All screen layout slots map to planned assets",
+      "detail": ""
+    },
+    {
+      "category": "Prompts",
+      "code": "PROMPTS_OK",
+      "status": "PASS",
+      "message": "All 13 UTF-8 prompt files compiled",
+      "detail": ""
+    },
+    {
+      "category": "Readability",
+      "code": "BODY_CONTRAST",
+      "status": "PASS",
+      "message": "text_primary vs surface_panel WCAG contrast = 14.68:1",
+      "detail": ""
+    },
+    {
+      "category": "Readability",
+      "code": "CTA_CONTRAST",
+      "status": "PASS",
+      "message": "text_on_accent vs accent_primary WCAG contrast = 7.50:1",
+      "detail": ""
+    },
+    {
+      "category": "Readability",
+      "code": "HUD_HP_CONTRAST",
+      "status": "PASS",
+      "message": "hp_high vs bg_canvas WCAG contrast = 10.89:1",
+      "detail": ""
+    },
+    {
+      "category": "Ergonomics",
+      "code": "HUD_COV_hud",
+      "status": "PASS",
+      "message": "Gameplay HUD 'hud' coverage = 10.7% (<= 18.0%)",
+      "detail": ""
+    },
+    {
+      "category": "Assets",
+      "code": "ALL_ASSETS_PRESENT",
+      "status": "PASS",
+      "message": "All 13 processed UI asset PNGs present",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "TEXTURE_SIZES_OK",
+      "status": "PASS",
+      "message": "All texture dimensions <= 2048px",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "VRAM_OK",
+      "status": "PASS",
+      "message": "Estimated uncompressed UI VRAM = 17.95MB",
+      "detail": ""
+    },
+    {
+      "category": "Alpha",
+      "code": "ALPHA_MATTING_OK",
+      "status": "PASS",
+      "message": "All transparent UI assets have valid foreground/transparent alpha masks",
+      "detail": ""
+    },
+    {
+      "category": "Alpha",
+      "code": "CHROMA_DESPILL_OK",
+      "status": "PASS",
+      "message": "Zero objectionable chroma fringe spill on silhouette edges",
+      "detail": ""
+    },
+    {
+      "category": "NineSlice",
+      "code": "NINE_SLICE_OK",
+      "status": "PASS",
+      "message": "All 9-slice panels/buttons have safe stretchable center corridors",
+      "detail": ""
+    },
+    {
+      "category": "Exports",
+      "code": "OK_ui_theme.css",
+      "status": "PASS",
+      "message": "Verified exports/ui_theme.css",
+      "detail": ""
+    },
+    {
+      "category": "Exports",
+      "code": "OK_ui_manifest_runtime.json",
+      "status": "PASS",
+      "message": "Verified exports/ui_manifest_runtime.json",
+      "detail": ""
+    },
+    {
+      "category": "Exports",
+      "code": "OK_godot_theme_spec.json",
+      "status": "PASS",
+      "message": "Verified exports/godot_theme_spec.json",
+      "detail": ""
+    },
+    {
+      "category": "Exports",
+      "code": "OK_index.html",
+      "status": "PASS",
+      "message": "Verified preview/index.html",
+      "detail": ""
+    }
+  ]
+}

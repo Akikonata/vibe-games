@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_dorm_trading/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 277,
+  "mean_figure_ground_delta_l": 0.173,
+  "primitives_last_frame": 59904,
+  "shot_delta_l": [
+    0.168396870290488,
+    0.171816079923511,
+    0.129789808426797,
+    0.223697659804672
+  ]
+}

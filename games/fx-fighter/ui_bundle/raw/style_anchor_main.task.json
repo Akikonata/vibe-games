@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_94d2b0c44747493ab67cb22144bc43fa",
+  "endpoint": "/v1/images/generations",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Professional AAA game UI design sheet and key screen visual anchor for 'FX Fighter Kurumi' (fighting game, landscape layout).\n\nSubject: Complete cohesive fighting game UI style guide mockup for 'FX Fighter Kurumi', showcasing dual top health bar frames, center round timer emblem, bottom super combo gauge, sleek 9-slice modal panel, glossy primary and secondary arcade menu buttons, and metallic combat icons arranged harmoniously on a dark studio canvas.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating.\n\nMaterial & shape language: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nCohesive color palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nComposition: clean orthographic 2D game interface presentation with sharp edges, clear visual hierarchy, high contrast readability, balanced negative space, and consistent lighting from top-left.\n\nKeep placeholder UI zones visually clean without garbled gibberish text or watermarks.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [],
+  "created_at": "2026-11-27T21:28:22.585714+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795814959768394938-01-bd14852c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T212920Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=9dc760be460b4b0fe09cfdd5eed4a70b8a032f587fdb3d29238fbf5ed650bc63",
+    "usage": {}
+  },
+  "image_sha256": "748a1347487f2d966c6444f459e88e69618ec94bbbe593923b59ba8d183487a7",
+  "completed": true
+}

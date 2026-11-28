@@ -1,0 +1,568 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "ui_bundle",
+  "generator_defaults": {
+    "primary_engine": "gpt",
+    "quality": "medium",
+    "use_style_anchor_edit": true
+  },
+  "assets": [
+    {
+      "asset_id": "style_anchor_main",
+      "name": "Master UI Style Anchor (Fighting HUD & Menu)",
+      "kind": "style_anchor",
+      "role": "style_anchor",
+      "category": "anchor",
+      "screens": [
+        "hud",
+        "title_menu",
+        "character_select",
+        "result_screen"
+      ],
+      "reference_anchor": null,
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        1536,
+        1024
+      ],
+      "needs_alpha": false,
+      "chroma_key_hex": null,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Complete cohesive fighting game UI style guide mockup for 'FX Fighter Kurumi', showcasing dual top health bar frames, center round timer emblem, bottom super combo gauge, sleek 9-slice modal panel, glossy primary and secondary arcade menu buttons, and metallic combat icons arranged harmoniously on a dark studio canvas",
+      "prompt_notes": "",
+      "prompt_file": "prompts/style_anchor_main.prompt.txt",
+      "raw_path": "raw/style_anchor_main.png",
+      "output_path": "assets/anchors/style_anchor_main.png",
+      "status": "processed",
+      "actual_size": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "asset_id": "hud_hp_bar_frame",
+      "name": "Fighter HP Bar Frame",
+      "kind": "progress_bar",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        680,
+        96
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 82,
+        "top": 17,
+        "right": 82,
+        "bottom": 17
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Aggressive angled fighting game health bar metallic outer housing frame with sharp chamfered outer tips, recessed hollow inner bar channel, and subtle corner tech accents",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_hp_bar_frame.prompt.txt",
+      "raw_path": "raw/hud_hp_bar_frame.png",
+      "output_path": "assets/gauges/hud_hp_bar_frame.png",
+      "status": "processed",
+      "actual_size": [
+        680,
+        96
+      ]
+    },
+    {
+      "asset_id": "hud_hp_fill",
+      "name": "Fighter HP Bar Luminous Fill",
+      "kind": "gauge_fill",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        640,
+        56
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Vibrant glowing arcade health gauge energy fill bar strip transitioning smoothly from bright emerald-cyan to hot gold with sleek internal tech scanlines",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_hp_fill.prompt.txt",
+      "raw_path": "raw/hud_hp_fill.png",
+      "output_path": "assets/gauges/hud_hp_fill.png",
+      "status": "processed",
+      "actual_size": [
+        640,
+        56
+      ]
+    },
+    {
+      "asset_id": "hud_super_bar_frame",
+      "name": "Super Meter Gauge Frame",
+      "kind": "progress_bar",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        520,
+        84
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 62,
+        "top": 12,
+        "right": 88,
+        "bottom": 15
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "High-energy fighting game bottom super-combo meter frame with segmented metallic housing, power core endcap, and recessed gauge track",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_super_bar_frame.prompt.txt",
+      "raw_path": "raw/hud_super_bar_frame.png",
+      "output_path": "assets/gauges/hud_super_bar_frame.png",
+      "status": "processed",
+      "actual_size": [
+        520,
+        84
+      ]
+    },
+    {
+      "asset_id": "hud_timer_frame",
+      "name": "Round Timer Center Emblem",
+      "kind": "icon",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        180,
+        180
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Symmetrical hexagonal fighting game center round timer badge frame with dark recessed center display area and glowing metallic rim",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_timer_frame.prompt.txt",
+      "raw_path": "raw/hud_timer_frame.png",
+      "output_path": "assets/icons/hud_timer_frame.png",
+      "status": "processed",
+      "actual_size": [
+        180,
+        180
+      ]
+    },
+    {
+      "asset_id": "hud_portrait_frame",
+      "name": "Character Portrait & Roster Frame",
+      "kind": "nine_slice_panel",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud",
+        "character_select"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        256,
+        256
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 31,
+        "top": 36,
+        "right": 31,
+        "bottom": 36
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Square chamfered fighting game character portrait card frame with armored corner brackets and recessed transparent/dark inner window",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_portrait_frame.prompt.txt",
+      "raw_path": "raw/hud_portrait_frame.png",
+      "output_path": "assets/panels/hud_portrait_frame.png",
+      "status": "processed",
+      "actual_size": [
+        256,
+        256
+      ]
+    },
+    {
+      "asset_id": "panel_main_frame",
+      "name": "9-Slice Modal & Roster Panel",
+      "kind": "nine_slice_panel",
+      "role": "component",
+      "category": "panels",
+      "screens": [
+        "character_select",
+        "result_screen"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        640,
+        420
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 77,
+        "top": 59,
+        "right": 77,
+        "bottom": 59
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Wide sleek 9-slice fighting game menu modal container panel with reinforced corner accents, crisp luminous hairline border, and calm uniform semi-dark interior",
+      "prompt_notes": "",
+      "prompt_file": "prompts/panel_main_frame.prompt.txt",
+      "raw_path": "raw/panel_main_frame.png",
+      "output_path": "assets/panels/panel_main_frame.png",
+      "status": "processed",
+      "actual_size": [
+        640,
+        420
+      ]
+    },
+    {
+      "asset_id": "btn_primary",
+      "name": "Primary Action Button",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "title_menu",
+        "character_select",
+        "result_screen"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        420,
+        104
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 50,
+        "top": 24,
+        "right": 50,
+        "bottom": 25
+      },
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "High-impact arcade fighting game primary CTA button plate with chamfered metallic border, vibrant accent rim glow, and clean blank interior surface",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_primary.prompt.txt",
+      "raw_path": "raw/btn_primary.png",
+      "output_path": "assets/buttons/btn_primary.png",
+      "status": "processed",
+      "actual_size": [
+        420,
+        104
+      ],
+      "derived_states": {
+        "normal": "btn_primary.png",
+        "hover": "btn_primary_hover.png",
+        "pressed": "btn_primary_pressed.png",
+        "disabled": "btn_primary_disabled.png"
+      }
+    },
+    {
+      "asset_id": "btn_secondary",
+      "name": "Secondary Menu Button",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "title_menu",
+        "result_screen"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        420,
+        96
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 50,
+        "top": 18,
+        "right": 50,
+        "bottom": 14
+      },
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Refined fighting game secondary navigation button plate in brushed dark steel with subtle rim highlight and clean blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_secondary.prompt.txt",
+      "raw_path": "raw/btn_secondary.png",
+      "output_path": "assets/buttons/btn_secondary.png",
+      "status": "processed",
+      "actual_size": [
+        420,
+        96
+      ],
+      "derived_states": {
+        "normal": "btn_secondary.png",
+        "hover": "btn_secondary_hover.png",
+        "pressed": "btn_secondary_pressed.png",
+        "disabled": "btn_secondary_disabled.png"
+      }
+    },
+    {
+      "asset_id": "banner_ko_title",
+      "name": "Decorative Header & KO Ribbon",
+      "kind": "banner",
+      "role": "component",
+      "category": "banners",
+      "screens": [
+        "title_menu",
+        "result_screen"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        720,
+        180
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Dynamic symmetrical arcade fighting game horizontal title banner crest with winged metallic side fins and dramatic central emblem plate",
+      "prompt_notes": "",
+      "prompt_file": "prompts/banner_ko_title.prompt.txt",
+      "raw_path": "raw/banner_ko_title.png",
+      "output_path": "assets/banners/banner_ko_title.png",
+      "status": "processed",
+      "actual_size": [
+        720,
+        180
+      ]
+    },
+    {
+      "asset_id": "icon_sheet_combat",
+      "name": "Combat UI Icon Set (2x2 Grid)",
+      "kind": "icon_sheet",
+      "role": "component",
+      "category": "icons",
+      "screens": [
+        "hud",
+        "result_screen"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        256,
+        256
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": {
+        "cols": 2,
+        "rows": 2,
+        "cell_size": 128,
+        "item_ids": [
+          "icon_attack",
+          "icon_guard",
+          "icon_super",
+          "icon_victory"
+        ]
+      },
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "2x2 grid of 4 crisp fighting game UI icons: top-left fiery fist attack icon, top-right armored guard shield icon, bottom-left lightning super combo star icon, bottom-right victory crown trophy icon",
+      "prompt_notes": "",
+      "prompt_file": "prompts/icon_sheet_combat.prompt.txt",
+      "raw_path": "raw/icon_sheet_combat.png",
+      "output_path": "assets/icons/icon_sheet_combat.png",
+      "status": "processed",
+      "sliced_icons": [
+        {
+          "item_id": "icon_attack",
+          "file": "icon_attack.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_guard",
+          "file": "icon_guard.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_super",
+          "file": "icon_super.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_victory",
+          "file": "icon_victory.png",
+          "size": [
+            128,
+            128
+          ]
+        }
+      ],
+      "actual_size": [
+        256,
+        256
+      ]
+    },
+    {
+      "asset_id": "menu_backdrop",
+      "name": "Title & Menu Atmospheric Backdrop",
+      "kind": "backdrop",
+      "role": "component",
+      "category": "backdrops",
+      "screens": [
+        "title_menu"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        1920,
+        1080
+      ],
+      "needs_alpha": false,
+      "chroma_key_hex": null,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Atmospheric stylized fighting arena menu background for 'FX Fighter Kurumi', moody dramatic stage lighting, soft bokeh embers and architectural depth, calmer dark central area for menu readability",
+      "prompt_notes": "",
+      "prompt_file": "prompts/menu_backdrop.prompt.txt",
+      "raw_path": "raw/menu_backdrop.png",
+      "output_path": "assets/backdrops/menu_backdrop.png",
+      "status": "processed",
+      "actual_size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "asset_id": "panel_vn_dialogue",
+      "name": "Story VN Dialogue Box Frame",
+      "kind": "nine_slice_panel",
+      "role": "component",
+      "category": "panels",
+      "screens": [
+        "hud",
+        "character_select"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        1120,
+        240
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 134,
+        "top": 34,
+        "right": 134,
+        "bottom": 34
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Wide sleek Japanese anime visual-novel story dialogue box panel frame with chamfered metallic corner brackets, subtle sakura-pink and emerald-cyan glowing hairline border, and calm dark translucent-look uniform center interior for crisp subtitle readability",
+      "prompt_notes": "Keep center completely blank, clean, flat dark midnight-navy interior with zero text and zero character portraits.",
+      "prompt_file": "prompts/panel_vn_dialogue.prompt.txt",
+      "raw_path": "raw/panel_vn_dialogue.png",
+      "output_path": "assets/panels/panel_vn_dialogue.png",
+      "status": "processed",
+      "actual_size": [
+        1120,
+        240
+      ]
+    }
+  ]
+}

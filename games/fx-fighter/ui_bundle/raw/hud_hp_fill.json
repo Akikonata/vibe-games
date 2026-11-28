@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_e58335bf1e4041cbb99f06764e68a400",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_hp_fill.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_hp_fill.prompt.txt",
+  "bytes": 1194752,
+  "sha256": "c364ef72235bcbdef8a050b6b6f60fc35f1f63c7af14429b4c28831b14e7e34b",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:32:36.417380+00:00",
+  "usage": {}
+}

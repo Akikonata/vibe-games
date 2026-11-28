@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_282aa812f56b419f935f9dc883d72f36",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/panel_main_frame.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: nine slice panel — 9-Slice Modal & Roster Panel.\n\nSubject: Wide sleek 9-slice fighting game menu modal container panel with reinforced corner accents, crisp luminous hairline border, and calm uniform semi-dark interior.\n\nArt style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal); materials: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; shape language: plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.\n\nColor palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.\n\nLayout rules: strictly front-facing orthographic 2D rectangular UI panel centered in the frame with ~10% outer margin. Symmetric decorative corners and clean straight edges along top/bottom/left/right so it slices cleanly into a 9-slice stretchable UI box. Calm, uniform dark/clean interior fill suitable for high-contrast engine text overlay. Zero perspective tilt, zero 3D rotation.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T22:36:39.150821+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795819026086572574-01-6e6fe1bc.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T223706Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=3f70d6d3242bd55ed92b0e414d1ae673f1c288a6c64d313db842a07725030418",
+    "usage": {}
+  },
+  "image_sha256": "5f9e0c62bcf1c9d2feb644eb6874e8231585aef02af5dc942a3f50698b9ac407",
+  "completed": true
+}

@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_de351315840e4f47ab5d737e1d36d81f",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/hud_portrait_frame.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/hud_portrait_frame.prompt.txt",
+  "bytes": 1505375,
+  "sha256": "11442d45d08612c8fff6b3e42274bc767922412575b97db0b6ac1cd4c21d70f5",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T22:35:44.614588+00:00",
+  "usage": {}
+}

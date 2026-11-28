@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_c859986aac5f483798b3ef2cb9501668",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mebuki.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mebuki.prompt.txt",
+  "bytes": 2772003,
+  "sha256": "60b116ec9539a46c55fc4493d9eda391a4b710c5736f3482b7d28084cb5290be",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T20:11:05.528215+00:00",
+  "usage": {}
+}

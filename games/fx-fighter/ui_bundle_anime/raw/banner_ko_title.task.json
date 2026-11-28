@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_9a398db9d6104b5cade0a538fc1d7564",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/banner_ko_title.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: banner — Decorative Header & KO Ribbon.\n\nSubject: Dynamic symmetrical arcade fighting game horizontal title banner crest with winged metallic side fins and dramatic central emblem plate.\n\nArt style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal); materials: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; shape language: plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.\n\nColor palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.\n\nLayout rules: single centered horizontal decorative UI banner / ribbon / emblem spanning ~85% width, crisp silhouette, symmetrical ornamental ends, orthographic front view.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T22:39:15.355797+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795819194321352723-01-a9f7995a.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T223954Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=61555b7cf7311f4a8addddda013ee88a82a00e1e812ce9c3ffc9b84ba9facf8c",
+    "usage": {}
+  },
+  "image_sha256": "783bc1dc25a0332f1d08c431a6eb80bf4905c036f1f90afa9f2e65803f7b064e",
+  "completed": true
+}

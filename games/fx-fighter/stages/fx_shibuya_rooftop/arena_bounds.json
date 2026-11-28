@@ -1,0 +1,215 @@
+{
+  "topology_mode": "3d_arena",
+  "floor_y": 0.0,
+  "playable_polygon_xz": [
+    [
+      -5.800000000000001,
+      -6.2
+    ],
+    [
+      5.800000000000001,
+      -6.2
+    ],
+    [
+      7.4,
+      -4.6
+    ],
+    [
+      7.4,
+      4.6
+    ],
+    [
+      5.800000000000001,
+      6.2
+    ],
+    [
+      -5.800000000000001,
+      6.2
+    ],
+    [
+      -7.4,
+      4.6
+    ],
+    [
+      -7.4,
+      -4.6
+    ]
+  ],
+  "spawn_points": {
+    "p1": {
+      "pos": [
+        -2.0,
+        0.0,
+        0.0
+      ],
+      "facing_deg": 90.0
+    },
+    "p2": {
+      "pos": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "facing_deg": -90.0
+    },
+    "center": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "boundaries": [
+    {
+      "id": "north_wall",
+      "p0_xz": [
+        -5.800000000000001,
+        -6.2
+      ],
+      "p1_xz": [
+        5.800000000000001,
+        -6.2
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "ne_chamfer",
+      "p0_xz": [
+        5.800000000000001,
+        -6.2
+      ],
+      "p1_xz": [
+        7.4,
+        -4.6
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "east_break",
+      "p0_xz": [
+        7.4,
+        -4.6
+      ],
+      "p1_xz": [
+        7.4,
+        4.6
+      ],
+      "height_m": 2.45,
+      "type": "wall_break",
+      "wall_splat_enabled": true,
+      "destructible_node": "Destructible_WallBreak_east_break",
+      "hp_threshold": 30.0,
+      "transition_target_area": "rooftop_catwalk"
+    },
+    {
+      "id": "se_chamfer",
+      "p0_xz": [
+        7.4,
+        4.6
+      ],
+      "p1_xz": [
+        5.800000000000001,
+        6.2
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "south_wall",
+      "p0_xz": [
+        5.800000000000001,
+        6.2
+      ],
+      "p1_xz": [
+        -5.800000000000001,
+        6.2
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "sw_chamfer",
+      "p0_xz": [
+        -5.800000000000001,
+        6.2
+      ],
+      "p1_xz": [
+        -7.4,
+        4.6
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "west_balcony",
+      "p0_xz": [
+        -7.4,
+        4.6
+      ],
+      "p1_xz": [
+        -7.4,
+        -4.6
+      ],
+      "height_m": 1.25,
+      "type": "balcony_break",
+      "wall_splat_enabled": true,
+      "destructible_node": "Destructible_BalconyBreak_west_balcony",
+      "hp_threshold": 28.0,
+      "transition_target_area": "lower_skybridge"
+    },
+    {
+      "id": "nw_chamfer",
+      "p0_xz": [
+        -7.4,
+        -4.6
+      ],
+      "p1_xz": [
+        -5.800000000000001,
+        -6.2
+      ],
+      "height_m": 1.45,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    }
+  ],
+  "floor_break_zones": [],
+  "surface_zones": [
+    {
+      "id": "helipad_center",
+      "material_tag": "wet_asphalt",
+      "shape": "circle_xz",
+      "bounds": {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "radius": 4.2
+      },
+      "footstep_sfx": "step_wet_asphalt",
+      "impact_vfx": "vfx_rain_splash"
+    },
+    {
+      "id": "outer_arena_floor",
+      "material_tag": "wet_asphalt",
+      "shape": "box_xz",
+      "bounds": {
+        "min": [
+          -9.4,
+          -8.2
+        ],
+        "max": [
+          9.4,
+          8.2
+        ]
+      },
+      "footstep_sfx": "step_wet_asphalt",
+      "impact_vfx": "vfx_rain_splash"
+    }
+  ]
+}

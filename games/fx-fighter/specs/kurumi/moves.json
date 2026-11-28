@@ -1,0 +1,249 @@
+{
+  "fighter_id": "kurumi",
+  "logic_fps": 60,
+  "pushbox": {
+    "radius": 0.26,
+    "height": 1.47,
+    "offset": [
+      0.0,
+      0.735,
+      0.0
+    ]
+  },
+  "default_hurtboxes": [
+    {
+      "id": "hurt_head",
+      "bone": "Head",
+      "shape": "sphere",
+      "offset": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "size": [
+        0.14
+      ]
+    },
+    {
+      "id": "hurt_torso",
+      "bone": "Spine02",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "size": [
+        0.19,
+        0.44
+      ]
+    },
+    {
+      "id": "hurt_legs",
+      "bone": "Hip",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "size": [
+        0.21,
+        0.64
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "id": "stand_lp",
+      "name": "刺拳 (5L)",
+      "category": "normal",
+      "anim_clip": "idle",
+      "total_frames": 14,
+      "startup": 4,
+      "active": 3,
+      "recovery": 7,
+      "hitstop": 5,
+      "hitstun": 14,
+      "blockstun": 11,
+      "damage": 420,
+      "cancel_windows": [
+        {
+          "type": "chain",
+          "start_frame": 5,
+          "end_frame": 10
+        },
+        {
+          "type": "special",
+          "start_frame": 5,
+          "end_frame": 11
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_hand_r",
+          "bone": "R_Hand",
+          "shape": "sphere",
+          "offset": [
+            0.0,
+            0.04,
+            0.08
+          ],
+          "size": [
+            0.19
+          ],
+          "start_frame": 5,
+          "end_frame": 7,
+          "hit_level": "high",
+          "knockback": [
+            1.5,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stand_hp",
+      "name": "全仓重勾拳 (5H)",
+      "category": "normal",
+      "anim_clip": "idle",
+      "total_frames": 35,
+      "startup": 11,
+      "active": 5,
+      "recovery": 19,
+      "hitstop": 10,
+      "hitstun": 26,
+      "blockstun": 18,
+      "damage": 950,
+      "cancel_windows": [
+        {
+          "type": "special",
+          "start_frame": 12,
+          "end_frame": 20
+        },
+        {
+          "type": "super",
+          "start_frame": 12,
+          "end_frame": 22
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_fist_r",
+          "bone": "R_Hand",
+          "shape": "sphere",
+          "offset": [
+            0.0,
+            0.05,
+            0.15
+          ],
+          "size": [
+            0.24
+          ],
+          "start_frame": 12,
+          "end_frame": 16,
+          "hit_level": "mid",
+          "knockback": [
+            3.5,
+            0.6,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special_dp",
+      "name": "绝不认输！V形反弹升龙 (623P)",
+      "category": "special",
+      "anim_clip": "idle",
+      "total_frames": 49,
+      "startup": 6,
+      "active": 9,
+      "recovery": 34,
+      "hitstop": 10,
+      "hitstun": 30,
+      "blockstun": 16,
+      "damage": 1150,
+      "chip_damage": 180,
+      "invuln_windows": [
+        {
+          "kind": "all",
+          "start_frame": 1,
+          "end_frame": 9
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_dp_upper",
+          "bone": "R_Hand",
+          "shape": "capsule",
+          "offset": [
+            0.0,
+            0.25,
+            0.15
+          ],
+          "size": [
+            0.28,
+            0.7
+          ],
+          "start_frame": 7,
+          "end_frame": 15,
+          "hit_level": "mid",
+          "knockback": [
+            3.2,
+            5.4,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "super_swiss",
+      "name": "瑞郎黑天鹅·一亿追证大崩盘 (Lv.3)",
+      "category": "super",
+      "anim_clip": "idle",
+      "total_frames": 55,
+      "startup": 7,
+      "active": 10,
+      "recovery": 38,
+      "hitstop": 16,
+      "hitstun": 45,
+      "blockstun": 20,
+      "damage": 3600,
+      "chip_damage": 600,
+      "invuln_windows": [
+        {
+          "kind": "all",
+          "start_frame": 1,
+          "end_frame": 12
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_swiss_crash",
+          "bone": "Spine02",
+          "shape": "box",
+          "offset": [
+            0.0,
+            0.2,
+            0.75
+          ],
+          "size": [
+            0.9,
+            1.4,
+            1.2
+          ],
+          "start_frame": 8,
+          "end_frame": 17,
+          "hit_level": "mid",
+          "knockback": [
+            7.0,
+            4.5,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

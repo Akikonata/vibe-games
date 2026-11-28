@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shibuya_rooftop/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 267,
+  "mean_figure_ground_delta_l": 0.132,
+  "primitives_last_frame": 169856,
+  "shot_delta_l": [
+    0.20732706194371,
+    0.114689425162971,
+    0.00140235285758972,
+    0.205649414984882
+  ]
+}

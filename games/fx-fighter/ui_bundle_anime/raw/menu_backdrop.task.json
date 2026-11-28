@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_ac0864b172274317af3cab7a4a572ae3",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/menu_backdrop.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: backdrop — Title & Menu Atmospheric Backdrop.\n\nSubject: Atmospheric stylized fighting arena menu background for 'FX Fighter Kurumi', moody dramatic stage lighting, soft bokeh embers and architectural depth, calmer dark central area for menu readability.\n\nArt style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal); materials: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; shape language: plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.\n\nColor palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.\n\nLayout rules: full-bleed atmospheric game menu background filling the entire canvas edge-to-edge (no borders, no mockup UI widgets). Maintain a calmer, slightly darker focal center and subtle edge vignette so foreground game menus and white typography stay effortlessly legible.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T22:41:03.972079+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795819293707874800-01-3a0e58dd.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T224133Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=084dcc992c19dcd1c6ce857c63d68c40ef37f116194ff869f985bca6b9ae23c6",
+    "usage": {}
+  },
+  "image_sha256": "72a7908459b1da766db8b275594e3e7d97a2247f8e20117f09eda4344c36a515",
+  "completed": true
+}

@@ -1,0 +1,240 @@
+{
+  "fighter_id": "yasuko",
+  "logic_fps": 60,
+  "pushbox": {
+    "radius": 0.23,
+    "height": 1.38,
+    "offset": [
+      0.0,
+      0.69,
+      0.0
+    ]
+  },
+  "default_hurtboxes": [
+    {
+      "id": "hurt_head",
+      "bone": "Head",
+      "shape": "sphere",
+      "offset": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "size": [
+        0.14
+      ]
+    },
+    {
+      "id": "hurt_torso",
+      "bone": "Spine02",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "size": [
+        0.19,
+        0.44
+      ]
+    },
+    {
+      "id": "hurt_legs",
+      "bone": "Hip",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "size": [
+        0.21,
+        0.64
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "id": "stand_lp",
+      "name": "敏捷兔掌 (5L)",
+      "category": "normal",
+      "anim_clip": "punch",
+      "total_frames": 14,
+      "startup": 4,
+      "active": 3,
+      "recovery": 7,
+      "hitstop": 5,
+      "hitstun": 14,
+      "blockstun": 11,
+      "damage": 380,
+      "cancel_windows": [
+        {
+          "type": "chain",
+          "start_frame": 5,
+          "end_frame": 10
+        },
+        {
+          "type": "special",
+          "start_frame": 5,
+          "end_frame": 11
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_bunny_jab",
+          "bone": "R_Hand",
+          "shape": "sphere",
+          "offset": [
+            0.0,
+            0.04,
+            0.08
+          ],
+          "size": [
+            0.18
+          ],
+          "start_frame": 5,
+          "end_frame": 7,
+          "hit_level": "high",
+          "knockback": [
+            1.4,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special_trap",
+      "name": "高返佣开户链接陷阱 (236S)",
+      "category": "special",
+      "anim_clip": "special",
+      "total_frames": 34,
+      "startup": 15,
+      "active": 6,
+      "recovery": 13,
+      "hitstop": 6,
+      "hitstun": 28,
+      "blockstun": 14,
+      "damage": 650,
+      "chip_damage": 100,
+      "hitboxes": [
+        {
+          "id": "hit_affi_banner",
+          "bone": "Spine02",
+          "shape": "box",
+          "offset": [
+            0.0,
+            0.0,
+            0.7
+          ],
+          "size": [
+            0.65,
+            0.85,
+            0.55
+          ],
+          "start_frame": 16,
+          "end_frame": 21,
+          "hit_level": "mid",
+          "knockback": [
+            1.2,
+            0.8,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special_chop",
+      "name": "给我适可而止！常识手刀 (623P)",
+      "category": "special",
+      "anim_clip": "special",
+      "total_frames": 37,
+      "startup": 7,
+      "active": 6,
+      "recovery": 24,
+      "hitstop": 10,
+      "hitstun": 26,
+      "blockstun": 14,
+      "damage": 980,
+      "chip_damage": 120,
+      "invuln_windows": [
+        {
+          "kind": "strike",
+          "start_frame": 1,
+          "end_frame": 8
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_commonsense_chop",
+          "bone": "R_Hand",
+          "shape": "capsule",
+          "offset": [
+            0.0,
+            0.15,
+            0.22
+          ],
+          "size": [
+            0.24,
+            0.6
+          ],
+          "start_frame": 8,
+          "end_frame": 13,
+          "hit_level": "mid",
+          "knockback": [
+            3.8,
+            2.2,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "super_intervention",
+      "name": "绝不爆仓的铁律·强制休市劝退 (Lv.3)",
+      "category": "super",
+      "anim_clip": "super",
+      "total_frames": 53,
+      "startup": 7,
+      "active": 12,
+      "recovery": 34,
+      "hitstop": 15,
+      "hitstun": 42,
+      "blockstun": 20,
+      "damage": 3350,
+      "chip_damage": 500,
+      "invuln_windows": [
+        {
+          "kind": "all",
+          "start_frame": 1,
+          "end_frame": 12
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_fsa_gate",
+          "bone": "Spine02",
+          "shape": "box",
+          "offset": [
+            0.0,
+            0.2,
+            0.85
+          ],
+          "size": [
+            0.95,
+            1.35,
+            1.2
+          ],
+          "start_frame": 8,
+          "end_frame": 19,
+          "hit_level": "mid",
+          "knockback": [
+            6.0,
+            3.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

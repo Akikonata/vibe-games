@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_13cd17cb1878430b85f0fc0423a25917",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_kurumi.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_kurumi.prompt.txt",
+  "bytes": 2028083,
+  "sha256": "05323fdf27134386c19f6beb64628119372e155e3ff5c140353c6b938c64bf4d",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T20:10:38.057354+00:00",
+  "usage": {}
+}

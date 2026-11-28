@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_41ba5e8715ad450e80b3205ddda9c35a",
+  "endpoint": "/v1/images/generations",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/ui/ui_clash_bg.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "High-impact Japanese anime fighting game dramatic VS and Super KO cut-in background plate, explosive sakura-pink and electric-crimson vs neon-cyan diagonal manga speedlines radiating from center, stylized glowing stock chart lightning bolts and shattered golden candlestick shards, Passione 2026 TV anime cel aesthetic, high contrast graphic design, strictly no text, no letters, no characters",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [],
+  "created_at": "2026-11-27T20:10:00.232084+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810222884722661-01-6f28ef07.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201023Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=aa932832aeb88e911551c00f45cdc60b4318f4aacce108d6dc5cfba252b05ac0",
+    "usage": {}
+  },
+  "image_sha256": "f7d593b8feac287d3a079b0aad44f035354f1057e60c1578cfac7422cb7ff406",
+  "completed": true
+}

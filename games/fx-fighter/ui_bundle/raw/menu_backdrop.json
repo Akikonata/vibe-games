@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_51eab48b607e43378e2b83ad3253a9cb",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/menu_backdrop.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/menu_backdrop.prompt.txt",
+  "bytes": 2481260,
+  "sha256": "78d00ed5e581e19657495ea5b967443b52236a3239fbd6c2fcd2900308b41d46",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:45:11.876735+00:00",
+  "usage": {}
+}

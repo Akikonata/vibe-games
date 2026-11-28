@@ -1,0 +1,605 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "ui_bundle_anime",
+  "title": "FX Fighter Kurumi",
+  "target_resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "colors": {
+    "bg_canvas": "#1F1630",
+    "surface_panel": "#2B1F42",
+    "surface_elevated": "#392A57",
+    "border_primary": "#FF9CE3",
+    "accent_primary": "#FF7BC8",
+    "accent_secondary": "#5CE1E6",
+    "text_primary": "#FFF9FD",
+    "text_secondary": "#D7C5E8",
+    "text_on_accent": "#26102A",
+    "hp_high": "#5CE69A",
+    "hp_low": "#FF5E7E",
+    "meter_energy": "#FFD15C",
+    "danger": "#FF5E7E",
+    "success": "#5CE69A",
+    "warning": "#FFD15C"
+  },
+  "font_sizes": {
+    "hero": 52,
+    "h1": 34,
+    "h2": 24,
+    "body": 16,
+    "caption": 13,
+    "hud_counter": 38
+  },
+  "styleboxes": {
+    "hud_hp_bar_frame": {
+      "texture": "assets/gauges/hud_hp_bar_frame.png",
+      "texture_margin_left": 83,
+      "texture_margin_top": 14,
+      "texture_margin_right": 83,
+      "texture_margin_bottom": 14,
+      "content_margin_left": 53,
+      "content_margin_top": 8,
+      "content_margin_right": 53,
+      "content_margin_bottom": 8
+    },
+    "hud_super_bar_frame": {
+      "texture": "assets/gauges/hud_super_bar_frame.png",
+      "texture_margin_left": 125,
+      "texture_margin_top": 19,
+      "texture_margin_right": 64,
+      "texture_margin_bottom": 14,
+      "content_margin_left": 81,
+      "content_margin_top": 10,
+      "content_margin_right": 41,
+      "content_margin_bottom": 8
+    },
+    "hud_portrait_frame": {
+      "texture": "assets/panels/hud_portrait_frame.png",
+      "texture_margin_left": 35,
+      "texture_margin_top": 53,
+      "texture_margin_right": 36,
+      "texture_margin_bottom": 50,
+      "content_margin_left": 22,
+      "content_margin_top": 29,
+      "content_margin_right": 23,
+      "content_margin_bottom": 27
+    },
+    "panel_main_frame": {
+      "texture": "assets/panels/panel_main_frame.png",
+      "texture_margin_left": 77,
+      "texture_margin_top": 76,
+      "texture_margin_right": 77,
+      "texture_margin_bottom": 71,
+      "content_margin_left": 50,
+      "content_margin_top": 41,
+      "content_margin_right": 50,
+      "content_margin_bottom": 39
+    },
+    "btn_primary": {
+      "texture": "assets/buttons/btn_primary.png",
+      "texture_margin_left": 61,
+      "texture_margin_top": 26,
+      "texture_margin_right": 58,
+      "texture_margin_bottom": 26,
+      "content_margin_left": 39,
+      "content_margin_top": 14,
+      "content_margin_right": 37,
+      "content_margin_bottom": 14
+    },
+    "btn_primary_hover": {
+      "texture": "assets/buttons/btn_primary_hover.png",
+      "texture_margin_left": 61,
+      "texture_margin_top": 26,
+      "texture_margin_right": 58,
+      "texture_margin_bottom": 26,
+      "content_margin_left": 39,
+      "content_margin_top": 14,
+      "content_margin_right": 37,
+      "content_margin_bottom": 14
+    },
+    "btn_primary_pressed": {
+      "texture": "assets/buttons/btn_primary_pressed.png",
+      "texture_margin_left": 61,
+      "texture_margin_top": 26,
+      "texture_margin_right": 58,
+      "texture_margin_bottom": 26,
+      "content_margin_left": 39,
+      "content_margin_top": 14,
+      "content_margin_right": 37,
+      "content_margin_bottom": 14
+    },
+    "btn_primary_disabled": {
+      "texture": "assets/buttons/btn_primary_disabled.png",
+      "texture_margin_left": 61,
+      "texture_margin_top": 26,
+      "texture_margin_right": 58,
+      "texture_margin_bottom": 26,
+      "content_margin_left": 39,
+      "content_margin_top": 14,
+      "content_margin_right": 37,
+      "content_margin_bottom": 14
+    },
+    "btn_secondary": {
+      "texture": "assets/buttons/btn_secondary.png",
+      "texture_margin_left": 56,
+      "texture_margin_top": 23,
+      "texture_margin_right": 50,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 36,
+      "content_margin_top": 12,
+      "content_margin_right": 32,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_hover": {
+      "texture": "assets/buttons/btn_secondary_hover.png",
+      "texture_margin_left": 56,
+      "texture_margin_top": 23,
+      "texture_margin_right": 50,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 36,
+      "content_margin_top": 12,
+      "content_margin_right": 32,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_pressed": {
+      "texture": "assets/buttons/btn_secondary_pressed.png",
+      "texture_margin_left": 56,
+      "texture_margin_top": 23,
+      "texture_margin_right": 50,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 36,
+      "content_margin_top": 12,
+      "content_margin_right": 32,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_disabled": {
+      "texture": "assets/buttons/btn_secondary_disabled.png",
+      "texture_margin_left": 56,
+      "texture_margin_top": 23,
+      "texture_margin_right": 50,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 36,
+      "content_margin_top": 12,
+      "content_margin_right": 32,
+      "content_margin_bottom": 11
+    },
+    "panel_vn_dialogue": {
+      "texture": "assets/panels/panel_vn_dialogue.png",
+      "texture_margin_left": 134,
+      "texture_margin_top": 55,
+      "texture_margin_right": 134,
+      "texture_margin_bottom": 40,
+      "content_margin_left": 87,
+      "content_margin_top": 30,
+      "content_margin_right": 87,
+      "content_margin_bottom": 22
+    }
+  },
+  "textures": {
+    "style_anchor_main": {
+      "path": "assets/anchors/style_anchor_main.png",
+      "kind": "style_anchor",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hud_hp_bar_frame": {
+      "path": "assets/gauges/hud_hp_bar_frame.png",
+      "kind": "progress_bar",
+      "size": [
+        680,
+        96
+      ]
+    },
+    "hud_hp_fill": {
+      "path": "assets/gauges/hud_hp_fill.png",
+      "kind": "gauge_fill",
+      "size": [
+        640,
+        56
+      ]
+    },
+    "hud_super_bar_frame": {
+      "path": "assets/gauges/hud_super_bar_frame.png",
+      "kind": "progress_bar",
+      "size": [
+        520,
+        84
+      ]
+    },
+    "hud_timer_frame": {
+      "path": "assets/icons/hud_timer_frame.png",
+      "kind": "icon",
+      "size": [
+        180,
+        180
+      ]
+    },
+    "hud_portrait_frame": {
+      "path": "assets/panels/hud_portrait_frame.png",
+      "kind": "nine_slice_panel",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "panel_main_frame": {
+      "path": "assets/panels/panel_main_frame.png",
+      "kind": "nine_slice_panel",
+      "size": [
+        640,
+        420
+      ]
+    },
+    "btn_primary": {
+      "path": "assets/buttons/btn_primary.png",
+      "kind": "button",
+      "size": [
+        420,
+        104
+      ]
+    },
+    "btn_secondary": {
+      "path": "assets/buttons/btn_secondary.png",
+      "kind": "button",
+      "size": [
+        420,
+        96
+      ]
+    },
+    "banner_ko_title": {
+      "path": "assets/banners/banner_ko_title.png",
+      "kind": "banner",
+      "size": [
+        720,
+        180
+      ]
+    },
+    "icon_sheet_combat": {
+      "path": "assets/icons/icon_sheet_combat.png",
+      "kind": "icon_sheet",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "menu_backdrop": {
+      "path": "assets/backdrops/menu_backdrop.png",
+      "kind": "backdrop",
+      "size": [
+        1920,
+        1080
+      ]
+    },
+    "panel_vn_dialogue": {
+      "path": "assets/panels/panel_vn_dialogue.png",
+      "kind": "nine_slice_panel",
+      "size": [
+        1120,
+        240
+      ]
+    }
+  },
+  "screens": [
+    {
+      "screen_id": "hud",
+      "name": "Combat HUD",
+      "purpose": "60fps top/bottom combat overlay (HP bars, timer, super gauge, portrait frames) leaving >=80% arena unobstructed",
+      "is_gameplay_hud": true,
+      "elements": [
+        {
+          "slot_id": "p1_portrait",
+          "asset_id": "hud_portrait_frame",
+          "label": "P1 Portrait",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.02,
+            0.025,
+            0.075,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_hp_bar",
+          "asset_id": "hud_hp_bar_frame",
+          "label": "P1 HP Frame",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.1,
+            0.035,
+            0.34,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_hp_fill",
+          "asset_id": "hud_hp_fill",
+          "label": "P1 HP Fill",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.11,
+            0.043,
+            0.32,
+            0.038
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "timer_badge",
+          "asset_id": "hud_timer_frame",
+          "label": "99 Timer",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.455,
+            0.02,
+            0.09,
+            0.1
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_hp_bar",
+          "asset_id": "hud_hp_bar_frame",
+          "label": "P2 HP Frame",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.56,
+            0.035,
+            0.34,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_portrait",
+          "asset_id": "hud_portrait_frame",
+          "label": "P2 Portrait",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.905,
+            0.025,
+            0.075,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_super",
+          "asset_id": "hud_super_bar_frame",
+          "label": "P1 Super Gauge",
+          "anchor": "bottom_left",
+          "rect_norm": [
+            0.03,
+            0.895,
+            0.28,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_super",
+          "asset_id": "hud_super_bar_frame",
+          "label": "P2 Super Gauge",
+          "anchor": "bottom_right",
+          "rect_norm": [
+            0.69,
+            0.895,
+            0.28,
+            0.055
+          ],
+          "interactive": false
+        }
+      ]
+    },
+    {
+      "screen_id": "title_menu",
+      "name": "Title & Main Menu",
+      "purpose": "Game title screen with atmospheric backdrop, logo banner, and primary navigation buttons",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "bg",
+          "asset_id": "menu_backdrop",
+          "label": "Backdrop",
+          "anchor": "stretch",
+          "rect_norm": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "logo_banner",
+          "asset_id": "banner_ko_title",
+          "label": "Header Ribbon",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.22,
+            0.1,
+            0.56,
+            0.18
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_arcade",
+          "asset_id": "btn_primary",
+          "label": "ARCADE / VERSUS",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.48,
+            0.28,
+            0.09
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_training",
+          "asset_id": "btn_secondary",
+          "label": "TRAINING",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.6,
+            0.28,
+            0.085
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_settings",
+          "asset_id": "btn_secondary",
+          "label": "SETTINGS",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.71,
+            0.28,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "character_select",
+      "name": "Fighter Roster Select",
+      "purpose": "Character roster card grid, P1/P2 stat preview panel, and confirm button",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "roster_panel",
+          "asset_id": "panel_main_frame",
+          "label": "Roster Container",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.18,
+            0.56,
+            0.64,
+            0.34
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_card",
+          "asset_id": "hud_portrait_frame",
+          "label": "P1 Fighter Slot",
+          "anchor": "center_left",
+          "rect_norm": [
+            0.05,
+            0.16,
+            0.24,
+            0.35
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "p2_card",
+          "asset_id": "hud_portrait_frame",
+          "label": "P2 Fighter Slot",
+          "anchor": "center_right",
+          "rect_norm": [
+            0.71,
+            0.16,
+            0.24,
+            0.35
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_fight",
+          "asset_id": "btn_primary",
+          "label": "READY / FIGHT",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.38,
+            0.88,
+            0.24,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "result_screen",
+      "name": "Victory / Match Result",
+      "purpose": "Post-match rank summary, stats panel, combat icons, and rematch actions",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "result_panel",
+          "asset_id": "panel_main_frame",
+          "label": "Match Stats Modal",
+          "anchor": "center",
+          "rect_norm": [
+            0.22,
+            0.18,
+            0.56,
+            0.56
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "ko_emblem",
+          "asset_id": "banner_ko_title",
+          "label": "KO Banner",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.3,
+            0.06,
+            0.4,
+            0.14
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "combat_icons",
+          "asset_id": "icon_sheet_combat",
+          "label": "Combat Badges",
+          "anchor": "center",
+          "rect_norm": [
+            0.28,
+            0.44,
+            0.44,
+            0.18
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_rematch",
+          "asset_id": "btn_primary",
+          "label": "REMATCH",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.28,
+            0.78,
+            0.2,
+            0.085
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_roster",
+          "asset_id": "btn_secondary",
+          "label": "CHARACTER SELECT",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.52,
+            0.78,
+            0.2,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    }
+  ]
+}

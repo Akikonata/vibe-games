@@ -1,0 +1,372 @@
+{
+  "bundle_dir": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shibuya_rooftop",
+  "verdict": "PASS",
+  "summary": {
+    "pass": 17,
+    "warn": 0,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "category": "Contract",
+      "code": "OK_stage_spec.json",
+      "status": "PASS",
+      "message": "stage_spec.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_arena_bounds.json",
+      "status": "PASS",
+      "message": "arena_bounds.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_cameras.json",
+      "status": "PASS",
+      "message": "cameras.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_lighting_env.json",
+      "status": "PASS",
+      "message": "lighting_env.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "SPAWN_SEPARATION",
+      "status": "PASS",
+      "message": "P1/P2 spawn separation = 4.00m",
+      "detail": ""
+    },
+    {
+      "category": "Geometry",
+      "code": "TRIS_OK",
+      "status": "PASS",
+      "message": "Render triangles 5,022 within 60fps budget",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "MATS_OK",
+      "status": "PASS",
+      "message": "Material slots 17 within budget",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "DRAWCALL_OK",
+      "status": "PASS",
+      "message": "Render primitives 46 within 60fps draw-call budget",
+      "detail": ""
+    },
+    {
+      "category": "Zoning",
+      "code": "ZONES_COMPLETE",
+      "status": "PASS",
+      "message": "All 5 spatial zones present",
+      "detail": "Zone0_Arena:356t, Zone1_Boundary:636t, Zone2_Midground:2,930t, Zone3_Foreground:60t, Zone4_Vista:1,164t"
+    },
+    {
+      "category": "Anchors",
+      "code": "ANCHORS_OK",
+      "status": "PASS",
+      "message": "Found 7 stage anchors",
+      "detail": ""
+    },
+    {
+      "category": "Collision",
+      "code": "COLLISION_OK",
+      "status": "PASS",
+      "message": "Found 9 collision meshes (floor + boundaries)",
+      "detail": ""
+    },
+    {
+      "category": "Lightmap",
+      "code": "UV2_OK",
+      "status": "PASS",
+      "message": "Static Lightmap UV2 coverage = 100.0%",
+      "detail": ""
+    },
+    {
+      "category": "Floor",
+      "code": "FLOOR_PRECISION_OK",
+      "status": "PASS",
+      "message": "Playable floor 100% covered (683/683), max deviation 2.00mm",
+      "detail": ""
+    },
+    {
+      "category": "Enclosure360",
+      "code": "ENCLOSURE_360_OK",
+      "status": "PASS",
+      "message": "True 3D 360-deg enclosure verified (100.0% ray coverage)",
+      "detail": ""
+    },
+    {
+      "category": "Topology",
+      "code": "SCALE_OK",
+      "status": "PASS",
+      "message": "Zero negative-scale transforms",
+      "detail": ""
+    },
+    {
+      "category": "Alignment",
+      "code": "ALIGN_Anchor_Spawn_P1",
+      "status": "PASS",
+      "message": "Anchor_Spawn_P1 world-space aligned (drift 0.0mm)",
+      "detail": ""
+    },
+    {
+      "category": "Alignment",
+      "code": "ALIGN_Anchor_Spawn_P2",
+      "status": "PASS",
+      "message": "Anchor_Spawn_P2 world-space aligned (drift 0.0mm)",
+      "detail": ""
+    }
+  ],
+  "glb_inspection": {
+    "file_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shibuya_rooftop/stage_main.glb",
+    "file_size_mb": 0.66,
+    "generator": "Khronos glTF Blender I/O v5.4.8",
+    "node_count": 38,
+    "mesh_count": 26,
+    "render_primitive_count": 46,
+    "render_triangles": 5022,
+    "render_vertices": 9960,
+    "material_count": 17,
+    "material_names": [
+      "Mat_HazardYellow",
+      "Mat_NeonCyan",
+      "Mat_MetalGrate",
+      "Mat_WetAsphalt",
+      "Mat_ConcreteDark",
+      "Mat_BrushedSteel",
+      "Mat_NeonAmber",
+      "Mat_NeonMagenta",
+      "Mat_CyberGlass",
+      "Mat_BeaconRed",
+      "Mat_RooftopSteel",
+      "Mat_TowerFacade",
+      "Mat_Tex_RooftopBillboard",
+      "Mat_WindowCool",
+      "Mat_WindowWarm",
+      "Mat_RooftopCyan",
+      "Mat_VistaMegatower"
+    ],
+    "texture_count": 2,
+    "image_count": 1,
+    "attributes": [
+      "NORMAL",
+      "POSITION",
+      "TANGENT",
+      "TEXCOORD_0",
+      "TEXCOORD_1"
+    ],
+    "static_mesh_nodes": 15,
+    "static_uv2_nodes": 15,
+    "static_uv2_ratio": 1.0,
+    "zone_stats": {
+      "Zone0_Arena": {
+        "mesh_nodes": 3,
+        "primitives": 5,
+        "triangles": 356,
+        "vertices": 696
+      },
+      "Zone1_Boundary": {
+        "mesh_nodes": 11,
+        "primitives": 17,
+        "triangles": 636,
+        "vertices": 1272
+      },
+      "Zone2_Midground": {
+        "mesh_nodes": 10,
+        "primitives": 28,
+        "triangles": 2930,
+        "vertices": 5784
+      },
+      "Zone3_Foreground": {
+        "mesh_nodes": 1,
+        "primitives": 2,
+        "triangles": 60,
+        "vertices": 120
+      },
+      "Zone4_Vista": {
+        "mesh_nodes": 1,
+        "primitives": 3,
+        "triangles": 1164,
+        "vertices": 2328
+      }
+    },
+    "collision_nodes": [
+      "COL_Floor_Main-colonly",
+      "COL_Wall_east_break-colonly",
+      "COL_Wall_ne_chamfer-colonly",
+      "COL_Wall_north_wall-colonly",
+      "COL_Wall_nw_chamfer-colonly",
+      "COL_Wall_se_chamfer-colonly",
+      "COL_Wall_south_wall-colonly",
+      "COL_Wall_sw_chamfer-colonly",
+      "COL_Wall_west_balcony-colonly"
+    ],
+    "anchor_nodes": {
+      "Anchor_Center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Anchor_Spawn_P1": [
+        -2.0,
+        0.0,
+        0.0
+      ],
+      "Anchor_Spawn_P2": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "Anchor_BalconyBreak_West": [
+        -8.5,
+        1.0,
+        0.0
+      ],
+      "Anchor_WallBreak_East": [
+        8.5,
+        1.4,
+        0.0
+      ],
+      "Anchor_Cam_Intro": [
+        3.6,
+        2.2,
+        4.4
+      ],
+      "Anchor_Cam_Victory": [
+        2.6,
+        1.6,
+        3.6
+      ]
+    },
+    "lod_node_count": 0,
+    "all_node_names": [
+      "Anchor_Center",
+      "Anchor_Spawn_P1",
+      "Anchor_Spawn_P2",
+      "Arena_Deck_Inlays",
+      "Arena_Helipad_Floor",
+      "COL_Floor_Main-colonly",
+      "Zone0_Arena",
+      "Anchor_BalconyBreak_West",
+      "Anchor_WallBreak_East",
+      "Boundary_Parapets_And_Pylons",
+      "COL_Wall_east_break-colonly",
+      "COL_Wall_ne_chamfer-colonly",
+      "COL_Wall_north_wall-colonly",
+      "COL_Wall_nw_chamfer-colonly",
+      "COL_Wall_se_chamfer-colonly",
+      "COL_Wall_south_wall-colonly",
+      "COL_Wall_sw_chamfer-colonly",
+      "COL_Wall_west_balcony-colonly",
+      "Destructible_BalconyBreak_west_balcony",
+      "Destructible_WallBreak_east_break",
+      "Zone1_Boundary",
+      "Anchor_Cam_Intro",
+      "Anchor_Cam_Victory",
+      "Anim_Beacon_0",
+      "Anim_Beacon_1",
+      "Anim_RoofFan_0",
+      "Anim_RoofFan_1",
+      "Arena_Building_Crown",
+      "Hero_Shibuya_FX_Billboard",
+      "Mid_CyberCity_Surrounding_Towers",
+      "Mid_North_Penthouse_And_Gantry",
+      "Mid_Shibuya_Billboard_And_HVAC",
+      "Mid_South_ControlDeck_And_Radar",
+      "Zone2_Midground",
+      "FG_South_Beacon_Stanchions",
+      "Zone3_Foreground",
+      "Vista_360_Megacity_Skyline",
+      "Zone4_Vista"
+    ],
+    "bounds_local": {
+      "min": [
+        -210.0,
+        -54.0,
+        -210.0
+      ],
+      "max": [
+        210.0,
+        128.0,
+        210.0
+      ],
+      "size": [
+        420.0,
+        182.0,
+        420.0
+      ]
+    }
+  },
+  "blender_audit": {
+    "floor_audit": {
+      "expected_floor_y": 0.0,
+      "samples_total": 683,
+      "samples_hit": 683,
+      "coverage_ratio": 1.0,
+      "max_y_deviation_m": 0.002,
+      "min_hit_y": -0.0,
+      "max_hit_y": 0.002
+    },
+    "enclosure_360_audit": {
+      "total_rays": 216,
+      "hit_rays": 216,
+      "hit_ratio": 1.0,
+      "horizon_missed_azimuths_deg": []
+    },
+    "topology_audit": {
+      "total_mesh_objects": 26,
+      "non_manifold_meshes": [],
+      "negative_scale_objects": [],
+      "missing_uv2_static_meshes": [],
+      "degenerate_faces_total": 0
+    },
+    "anchors_world_gltf": {
+      "Anchor_Center": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "Anchor_Spawn_P1": [
+        -2.0,
+        0.0,
+        -0.0
+      ],
+      "Anchor_Spawn_P2": [
+        2.0,
+        0.0,
+        -0.0
+      ],
+      "Anchor_BalconyBreak_West": [
+        -8.5,
+        1.0,
+        -0.0
+      ],
+      "Anchor_WallBreak_East": [
+        8.5,
+        1.4,
+        -0.0
+      ],
+      "Anchor_Cam_Intro": [
+        3.6,
+        2.2,
+        4.4
+      ],
+      "Anchor_Cam_Victory": [
+        2.6,
+        1.6,
+        3.6
+      ]
+    }
+  },
+  "visual_metrics": null
+}

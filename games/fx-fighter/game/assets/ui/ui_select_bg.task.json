@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_8f6605279d664ef28d23573fccca4de5",
+  "endpoint": "/v1/images/generations",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/ui/ui_select_bg.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese anime fighting game character select UI backdrop in the style of FX Senshi Kurumi-chan and Guilty Gear Strive, sleek deep twilight navy-indigo and pastel sakura-pink financial terminal grid, luminous holographic Bollinger bands and glowing red-green candlestick chart telemetry lines across a stylish diagonal geometric frame, crisp modern anime esports visual design, strictly no text, no letters, no numbers, no characters",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [],
+  "created_at": "2026-11-27T20:09:48.238369+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810213711671580-01-c6b78b51.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201014Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=b868a47aad3a1493dd6363d4fbc530fe9074fcf84646dd1ecfb22dd362ddaee4",
+    "usage": {}
+  },
+  "image_sha256": "597a1c476d538941550ebc08673bfb89ad87ff322653899baa3168987a30bf17",
+  "completed": true
+}

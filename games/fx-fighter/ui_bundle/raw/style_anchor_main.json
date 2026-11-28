@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_94d2b0c44747493ab67cb22144bc43fa",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.prompt.txt",
+  "bytes": 2393179,
+  "sha256": "748a1347487f2d966c6444f459e88e69618ec94bbbe593923b59ba8d183487a7",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:28:22.585714+00:00",
+  "usage": {}
+}

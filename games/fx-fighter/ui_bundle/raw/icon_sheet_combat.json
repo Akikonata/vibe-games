@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_14ef0fb59cdf4eb385de90bc5813d4fe",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/icon_sheet_combat.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/icon_sheet_combat.prompt.txt",
+  "bytes": 1785410,
+  "sha256": "bb531d9a24c538aa9026c3c14a618c3950fb85b8d61611258ab6556f1a5549a2",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T21:43:49.798276+00:00",
+  "usage": {}
+}

@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_karaoke_bar/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 256,
+  "mean_figure_ground_delta_l": 0.169,
+  "primitives_last_frame": 67240,
+  "shot_delta_l": [
+    0.204864707095176,
+    0.242120397955179,
+    0.0133611751660704,
+    0.214900787592679
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "bundle_dir": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shinjuku_street",
+  "verdict": "WARN",
+  "summary": {
+    "pass": 16,
+    "warn": 1,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "category": "Contract",
+      "code": "OK_stage_spec.json",
+      "status": "PASS",
+      "message": "stage_spec.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_arena_bounds.json",
+      "status": "PASS",
+      "message": "arena_bounds.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_cameras.json",
+      "status": "PASS",
+      "message": "cameras.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "OK_lighting_env.json",
+      "status": "PASS",
+      "message": "lighting_env.json contract valid",
+      "detail": ""
+    },
+    {
+      "category": "Contract",
+      "code": "SPAWN_SEPARATION",
+      "status": "PASS",
+      "message": "P1/P2 spawn separation = 3.65m",
+      "detail": ""
+    },
+    {
+      "category": "Geometry",
+      "code": "TRIS_OK",
+      "status": "PASS",
+      "message": "Render triangles 3,712 within 60fps budget",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "MATS_WARN",
+      "status": "WARN",
+      "message": "Materials 20 > soft cap 18",
+      "detail": ""
+    },
+    {
+      "category": "Performance",
+      "code": "DRAWCALL_OK",
+      "status": "PASS",
+      "message": "Render primitives 53 within 60fps draw-call budget",
+      "detail": ""
+    },
+    {
+      "category": "Zoning",
+      "code": "ZONES_COMPLETE",
+      "status": "PASS",
+      "message": "All 5 spatial zones present",
+      "detail": "Zone0_Arena:132t, Zone1_Boundary:1,344t, Zone2_Midground:940t, Zone3_Foreground:60t, Zone4_Vista:1,296t"
+    },
+    {
+      "category": "Anchors",
+      "code": "ANCHORS_OK",
+      "status": "PASS",
+      "message": "Found 6 stage anchors",
+      "detail": ""
+    },
+    {
+      "category": "Collision",
+      "code": "COLLISION_OK",
+      "status": "PASS",
+      "message": "Found 5 collision meshes (floor + boundaries)",
+      "detail": ""
+    },
+    {
+      "category": "Lightmap",
+      "code": "UV2_OK",
+      "status": "PASS",
+      "message": "Static Lightmap UV2 coverage = 100.0%",
+      "detail": ""
+    },
+    {
+      "category": "Floor",
+      "code": "FLOOR_PRECISION_OK",
+      "status": "PASS",
+      "message": "Playable floor 100% covered (336/336), max deviation 2.00mm",
+      "detail": ""
+    },
+    {
+      "category": "Enclosure360",
+      "code": "ENCLOSURE_360_OK",
+      "status": "PASS",
+      "message": "True 3D 360-deg enclosure verified (100.0% ray coverage)",
+      "detail": ""
+    },
+    {
+      "category": "Topology",
+      "code": "SCALE_OK",
+      "status": "PASS",
+      "message": "Zero negative-scale transforms",
+      "detail": ""
+    },
+    {
+      "category": "Alignment",
+      "code": "ALIGN_Anchor_Spawn_P1",
+      "status": "PASS",
+      "message": "Anchor_Spawn_P1 world-space aligned (drift 0.0mm)",
+      "detail": ""
+    },
+    {
+      "category": "Alignment",
+      "code": "ALIGN_Anchor_Spawn_P2",
+      "status": "PASS",
+      "message": "Anchor_Spawn_P2 world-space aligned (drift 0.0mm)",
+      "detail": ""
+    }
+  ],
+  "glb_inspection": {
+    "file_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shinjuku_street/stage_main.glb",
+    "file_size_mb": 0.54,
+    "generator": "Khronos glTF Blender I/O v5.4.8",
+    "node_count": 35,
+    "mesh_count": 24,
+    "render_primitive_count": 53,
+    "render_triangles": 3712,
+    "render_vertices": 7004,
+    "material_count": 20,
+    "material_names": [
+      "Mat_WetAsphaltFloor",
+      "Mat_CrosswalkStripe",
+      "Mat_GoldBrass",
+      "Mat_BrushedSteel",
+      "Mat_InteriorGlass",
+      "Mat_AccentNeon",
+      "Mat_InteriorWall",
+      "Mat_WainscotWood",
+      "Mat_LoungeFabric",
+      "Mat_WarmLamp",
+      "Mat_LiveScreen_FX",
+      "Mat_ScreenPink",
+      "Mat_ScreenCyan",
+      "Mat_CreamWhite",
+      "Mat_Tex_ShinjukuCyan",
+      "Mat_Tex_ShinjukuPink",
+      "Mat_Tex_ShinjukuShopfront",
+      "Mat_Tex_ShinjukuVending",
+      "Mat_ExtCityTower",
+      "Mat_ExtCityWin"
+    ],
+    "texture_count": 8,
+    "image_count": 4,
+    "attributes": [
+      "NORMAL",
+      "POSITION",
+      "TANGENT",
+      "TEXCOORD_0",
+      "TEXCOORD_1"
+    ],
+    "static_mesh_nodes": 17,
+    "static_uv2_nodes": 17,
+    "static_uv2_ratio": 1.0,
+    "zone_stats": {
+      "Zone0_Arena": {
+        "mesh_nodes": 3,
+        "primitives": 4,
+        "triangles": 132,
+        "vertices": 264
+      },
+      "Zone1_Boundary": {
+        "mesh_nodes": 8,
+        "primitives": 27,
+        "triangles": 1344,
+        "vertices": 2472
+      },
+      "Zone2_Midground": {
+        "mesh_nodes": 11,
+        "primitives": 21,
+        "triangles": 940,
+        "vertices": 1676
+      },
+      "Zone3_Foreground": {
+        "mesh_nodes": 1,
+        "primitives": 4,
+        "triangles": 60,
+        "vertices": 120
+      },
+      "Zone4_Vista": {
+        "mesh_nodes": 1,
+        "primitives": 2,
+        "triangles": 1296,
+        "vertices": 2592
+      }
+    },
+    "collision_nodes": [
+      "COL_Floor_Main-colonly",
+      "COL_Wall_east_glass_partition-colonly",
+      "COL_Wall_north_window_wall-colonly",
+      "COL_Wall_south_entry_wall-colonly",
+      "COL_Wall_west_feature_wall-colonly"
+    ],
+    "anchor_nodes": {
+      "Anchor_Center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Anchor_Spawn_P1": [
+        -1.8,
+        0.0,
+        0.3
+      ],
+      "Anchor_Spawn_P2": [
+        1.8,
+        0.0,
+        -0.3
+      ],
+      "Anchor_WallBreak_East": [
+        8.05,
+        1.35,
+        0.0
+      ],
+      "Anchor_Cam_Intro": [
+        3.6,
+        2.2,
+        4.4
+      ],
+      "Anchor_Cam_Victory": [
+        2.6,
+        1.6,
+        3.6
+      ]
+    },
+    "lod_node_count": 0,
+    "all_node_names": [
+      "Anchor_Center",
+      "Anchor_Spawn_P1",
+      "Anchor_Spawn_P2",
+      "Arena_Interior_Floor",
+      "Arena_Street_Crosswalk_Inlay",
+      "COL_Floor_Main-colonly",
+      "Zone0_Arena",
+      "Anchor_WallBreak_East",
+      "COL_Wall_east_glass_partition-colonly",
+      "COL_Wall_north_window_wall-colonly",
+      "COL_Wall_south_entry_wall-colonly",
+      "COL_Wall_west_feature_wall-colonly",
+      "Destructible_WallBreak_east_glass_partition",
+      "Wall_East_Cutaway",
+      "Wall_North_Cutaway",
+      "Wall_West_Cutaway",
+      "Zone1_Boundary",
+      "Anchor_Cam_Intro",
+      "Anchor_Cam_Victory",
+      "Ceiling_Structure_And_Lamps",
+      "Hero_Shinjuku_NeonCyan_N",
+      "Hero_Shinjuku_NeonCyan_N2",
+      "Hero_Shinjuku_NeonCyan_W",
+      "Hero_Shinjuku_NeonPink_N",
+      "Hero_Shinjuku_NeonPink_N2",
+      "Hero_Shinjuku_Shopfront_Banner",
+      "Hero_Shinjuku_VendingFace_1",
+      "Hero_Shinjuku_VendingFace_2",
+      "Mid_East_Adjacent_Hallway",
+      "Mid_Interior_Perimeter_Furniture",
+      "Zone2_Midground",
+      "Wall_South_Cutaway",
+      "Zone3_Foreground",
+      "Vista_Exterior_City_Outside_Windows",
+      "Zone4_Vista"
+    ],
+    "bounds_local": {
+      "min": [
+        -93.295,
+        -12.0,
+        -91.0
+      ],
+      "max": [
+        95.757,
+        78.0,
+        92.605
+      ],
+      "size": [
+        189.052,
+        90.0,
+        183.605
+      ]
+    }
+  },
+  "blender_audit": {
+    "floor_audit": {
+      "expected_floor_y": 0.0,
+      "samples_total": 336,
+      "samples_hit": 336,
+      "coverage_ratio": 1.0,
+      "max_y_deviation_m": 0.002,
+      "min_hit_y": -0.0,
+      "max_hit_y": 0.002
+    },
+    "enclosure_360_audit": {
+      "total_rays": 216,
+      "hit_rays": 216,
+      "hit_ratio": 1.0,
+      "horizon_missed_azimuths_deg": []
+    },
+    "topology_audit": {
+      "total_mesh_objects": 24,
+      "non_manifold_meshes": [],
+      "negative_scale_objects": [],
+      "missing_uv2_static_meshes": [],
+      "degenerate_faces_total": 0
+    },
+    "anchors_world_gltf": {
+      "Anchor_Center": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "Anchor_Spawn_P1": [
+        -1.8,
+        0.0,
+        0.3
+      ],
+      "Anchor_Spawn_P2": [
+        1.8,
+        0.0,
+        -0.3
+      ],
+      "Anchor_WallBreak_East": [
+        8.05,
+        1.35,
+        -0.0
+      ],
+      "Anchor_Cam_Intro": [
+        3.6,
+        2.2,
+        4.4
+      ],
+      "Anchor_Cam_Victory": [
+        2.6,
+        1.6,
+        3.6
+      ]
+    }
+  },
+  "visual_metrics": null
+}

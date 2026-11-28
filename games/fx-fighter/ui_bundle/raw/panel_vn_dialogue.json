@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_6f6882785efb4ff58821aa21b999e39a",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/panel_vn_dialogue.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/panel_vn_dialogue.prompt.txt",
+  "bytes": 1270100,
+  "sha256": "5e53691a952b1677d82b8f440d15b3f031d2ed79c7064d2f494a011c2d795169",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:46:00.511282+00:00",
+  "usage": {}
+}

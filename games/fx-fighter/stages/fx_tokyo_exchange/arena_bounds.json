@@ -1,0 +1,143 @@
+{
+  "topology_mode": "3d_arena",
+  "floor_y": 0.0,
+  "playable_polygon_xz": [
+    [
+      -5.6,
+      -4.4
+    ],
+    [
+      5.6,
+      -4.4
+    ],
+    [
+      5.6,
+      4.4
+    ],
+    [
+      -5.6,
+      4.4
+    ]
+  ],
+  "spawn_points": {
+    "p1": {
+      "pos": [
+        -1.8,
+        0.0,
+        0.3
+      ],
+      "facing_deg": 90.0
+    },
+    "p2": {
+      "pos": [
+        1.8,
+        0.0,
+        -0.3
+      ],
+      "facing_deg": -90.0
+    },
+    "center": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "boundaries": [
+    {
+      "id": "north_window_wall",
+      "p0_xz": [
+        -5.6,
+        -4.4
+      ],
+      "p1_xz": [
+        5.6,
+        -4.4
+      ],
+      "height_m": 6.8,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "east_glass_partition",
+      "p0_xz": [
+        5.6,
+        -4.4
+      ],
+      "p1_xz": [
+        5.6,
+        4.4
+      ],
+      "height_m": 6.8,
+      "type": "wall_break",
+      "wall_splat_enabled": true,
+      "destructible_node": "Destructible_WallBreak_east_glass_partition",
+      "hp_threshold": 25.0,
+      "transition_target_area": "annex_corridor"
+    },
+    {
+      "id": "south_entry_wall",
+      "p0_xz": [
+        5.6,
+        4.4
+      ],
+      "p1_xz": [
+        -5.6,
+        4.4
+      ],
+      "height_m": 6.8,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    },
+    {
+      "id": "west_feature_wall",
+      "p0_xz": [
+        -5.6,
+        4.4
+      ],
+      "p1_xz": [
+        -5.6,
+        -4.4
+      ],
+      "height_m": 6.8,
+      "type": "wall_splat",
+      "wall_splat_enabled": true
+    }
+  ],
+  "floor_break_zones": [],
+  "surface_zones": [
+    {
+      "id": "center_arena_rug",
+      "material_tag": "marble",
+      "shape": "box_xz",
+      "bounds": {
+        "min": [
+          -3.9199999999999995,
+          -2.8600000000000003
+        ],
+        "max": [
+          3.9199999999999995,
+          2.8600000000000003
+        ]
+      },
+      "footstep_sfx": "step_marble_crisp",
+      "impact_vfx": "vfx_dust_puff"
+    },
+    {
+      "id": "outer_arena_floor",
+      "material_tag": "marble",
+      "shape": "box_xz",
+      "bounds": {
+        "min": [
+          -7.6,
+          -6.4
+        ],
+        "max": [
+          7.6,
+          6.4
+        ]
+      },
+      "footstep_sfx": "step_marble_crisp",
+      "impact_vfx": "vfx_dust_puff"
+    }
+  ]
+}

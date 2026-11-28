@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_472c2f278d7a4e91b67b7f610e3cbb25",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_super_bar_frame.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: progress bar — Super Meter Gauge Frame.\n\nSubject: High-energy fighting game bottom super-combo meter frame with segmented metallic housing, power core endcap, and recessed gauge track.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nColor palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nLayout rules: single horizontal orthographic game HUD gauge/bar outer frame centered in the canvas, spanning ~85% width. Provide a clean, recessed, well-defined inner meter track channel ready to house a dynamic engine fill bar. Crisp outer contour, zero perspective warp.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T21:33:25.399161+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795815345191045885-01-5b2826a4.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T213545Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=f4f1bc4311b5b937c69961d3cd0725e247b620aff662bf31001bafbcc13c3e24",
+    "usage": {}
+  },
+  "image_sha256": "40a006e4a0314a01dd1fa3c3420694f4f534f8bbce42b1faeeced2f9f8ed7593",
+  "completed": true
+}

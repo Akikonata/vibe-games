@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_1c9048cf060e4bbbbc3e98559508b7b8",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_timer_frame.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: icon — Round Timer Center Emblem.\n\nSubject: Symmetrical hexagonal fighting game center round timer badge frame with dark recessed center display area and glowing metallic rim.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nColor palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nLayout rules: single centered game UI emblem/icon occupying ~72% of the square frame, bold unmistakable silhouette readable down to 48px, crisp edges, orthographic front view.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1024x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T21:36:21.398133+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795815463970184855-01-da03e0a9.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T213744Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=daea82a3239caee85a1d5b0b2feda3f77aed51e8ffc7a90113b5cd851fbdce8e",
+    "usage": {}
+  },
+  "image_sha256": "df91f7811cb4f7f8f62128e46261db191fa2b57f1368fbf90368216eecabd175",
+  "completed": true
+}

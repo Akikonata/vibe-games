@@ -1,0 +1,102 @@
+{
+  "stage_id": "fx_karaoke_bar",
+  "display_name": "涉谷深夜卡拉OK酒馆·散户集会所",
+  "version": "2.0.0",
+  "topology_mode": "3d_arena",
+  "enclosure_type": "indoor_room",
+  "art_style": "stylized_npr",
+  "interior_config": {
+    "ceiling_height_m": 4.1,
+    "floor_style": "hardwood",
+    "theme": "karaoke_bar",
+    "window_side": "north",
+    "palette": {
+      "floor_rgb": [
+        0.22,
+        0.15,
+        0.24
+      ],
+      "rug_rgb": [
+        0.26,
+        0.12,
+        0.28
+      ],
+      "wall_rgb": [
+        0.24,
+        0.15,
+        0.3
+      ],
+      "ceiling_rgb": [
+        0.16,
+        0.11,
+        0.22
+      ],
+      "wood_rgb": [
+        0.34,
+        0.2,
+        0.22
+      ],
+      "fabric_rgb": [
+        0.54,
+        0.18,
+        0.44
+      ],
+      "accent_rgb": [
+        1.0,
+        0.36,
+        0.82
+      ],
+      "lamp_rgb": [
+        1.0,
+        0.78,
+        0.4
+      ]
+    }
+  },
+  "model": {
+    "glb_path": "stage_main.glb",
+    "props_dir": "props",
+    "has_uv2_lightmaps": true,
+    "has_lod_chain": true,
+    "collision_suffix": "-colonly"
+  },
+  "metrics": {
+    "arena_width_m": 9.6,
+    "arena_depth_m": 7.6,
+    "floor_y_m": 0.0,
+    "ceiling_clearance_m": 4.1,
+    "scale_reference_height_m": 1.56,
+    "enclosure_radius_m": 90.0
+  },
+  "weather_vfx": {
+    "rain_intensity": 0.0,
+    "wetness": 0.0,
+    "puddle_coverage": 0.0,
+    "wind_direction": [
+      0.16,
+      -1.0,
+      0.05
+    ],
+    "ambient_particles": "none"
+  },
+  "shader_overrides": {
+    "pbr_wetness": 0.0,
+    "pbr_distance_desat": 0.16,
+    "pbr_desat_start_m": 12.0,
+    "pbr_desat_end_m": 58.0,
+    "npr_cel_bands": 3,
+    "npr_shadow_tint": [
+      0.28,
+      0.24,
+      0.38
+    ],
+    "foreground_dither_distance_m": 4.8
+  },
+  "performance_budget": {
+    "max_total_tris": 600000,
+    "max_visible_tris": 350000,
+    "max_draw_calls": 180,
+    "max_materials": 28,
+    "max_vram_mb": 512.0
+  }
+}

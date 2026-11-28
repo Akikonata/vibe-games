@@ -1,0 +1,300 @@
+{
+  "blender_version": "5.4.0 Alpha",
+  "glb_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/fighters/mochiko/model.glb",
+  "mesh_objects": 1,
+  "armature_objects": 1,
+  "bone_count": 78,
+  "total_vertices": 24895,
+  "total_triangles": 36000,
+  "total_quads": 0,
+  "non_manifold_edges": 12888,
+  "loose_vertices": 0,
+  "unskinned_vertices": 0,
+  "unskinned_vertex_ratio": 0.0,
+  "over4_influence_vertices": 0,
+  "color_attributes": [
+    "Color",
+    "Color.001",
+    "Color.002"
+  ],
+  "shape_key_count": 6,
+  "shape_keys": [
+    "BattleShout",
+    "HitPain",
+    "KO_Closed",
+    "VictorySmile",
+    "Blink",
+    "MouthOpen"
+  ],
+  "world_bounds_yup": {
+    "min_y_ground": -0.0088,
+    "max_y_head": 1.5478,
+    "height_m": 1.5566,
+    "width_x_m": 0.9934,
+    "depth_z_m": 0.591,
+    "center_x_m": 0.2366
+  },
+  "action_count": 26,
+  "actions": [
+    {
+      "name": "air_kick",
+      "frame_start": 0.4,
+      "frame_end": 8.8,
+      "frame_span": 8.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 1650
+      }
+    },
+    {
+      "name": "crouch_guard",
+      "frame_start": 0.4,
+      "frame_end": 12.8,
+      "frame_span": 12.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1530,
+        "LINEAR": 480
+      }
+    },
+    {
+      "name": "dodge",
+      "frame_start": 0.4,
+      "frame_end": 7.2,
+      "frame_span": 6.8,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 1350
+      }
+    },
+    {
+      "name": "guard",
+      "frame_start": 0.4,
+      "frame_end": 12.8,
+      "frame_span": 12.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1482,
+        "LINEAR": 1248
+      }
+    },
+    {
+      "name": "hit",
+      "frame_start": 0.4,
+      "frame_end": 9.6,
+      "frame_span": 9.2,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1608
+      }
+    },
+    {
+      "name": "hit_slap_l",
+      "frame_start": 0.4,
+      "frame_end": 8.8,
+      "frame_span": 8.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1474
+      }
+    },
+    {
+      "name": "hit_slap_r",
+      "frame_start": 0.4,
+      "frame_end": 8.8,
+      "frame_span": 8.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1474
+      }
+    },
+    {
+      "name": "idle",
+      "frame_start": 0.4,
+      "frame_end": 24.0,
+      "frame_span": 23.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1474,
+        "LINEAR": 2580
+      }
+    },
+    {
+      "name": "jump",
+      "frame_start": 0.4,
+      "frame_end": 16.0,
+      "frame_span": 15.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 3000
+      }
+    },
+    {
+      "name": "kick",
+      "frame_start": 0.4,
+      "frame_end": 12.8,
+      "frame_span": 12.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 2400
+      }
+    },
+    {
+      "name": "ko",
+      "frame_start": 0.4,
+      "frame_end": 24.0,
+      "frame_span": 23.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1394,
+        "LINEAR": 4980
+      }
+    },
+    {
+      "name": "low_kick",
+      "frame_start": 0.4,
+      "frame_end": 8.8,
+      "frame_span": 8.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 1650
+      }
+    },
+    {
+      "name": "overhead",
+      "frame_start": 0.4,
+      "frame_end": 10.4,
+      "frame_span": 10.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1742
+      }
+    },
+    {
+      "name": "punch",
+      "frame_start": 0.4,
+      "frame_end": 7.2,
+      "frame_span": 6.8,
+      "keyframe_interpolations": {
+        "CONSTANT": 1418,
+        "LINEAR": 1278
+      }
+    },
+    {
+      "name": "punch2",
+      "frame_start": 0.4,
+      "frame_end": 8.0,
+      "frame_span": 7.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1418,
+        "LINEAR": 1420
+      }
+    },
+    {
+      "name": "special",
+      "frame_start": 0.4,
+      "frame_end": 17.6,
+      "frame_span": 17.2,
+      "keyframe_interpolations": {
+        "CONSTANT": 1442,
+        "LINEAR": 2596
+      }
+    },
+    {
+      "name": "strafe_left",
+      "frame_start": 0.4,
+      "frame_end": 10.4,
+      "frame_span": 10.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1742
+      }
+    },
+    {
+      "name": "strafe_right",
+      "frame_start": 0.4,
+      "frame_end": 10.4,
+      "frame_span": 10.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 1742
+      }
+    },
+    {
+      "name": "super",
+      "frame_start": 0.4,
+      "frame_end": 22.4,
+      "frame_span": 22.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 4200
+      }
+    },
+    {
+      "name": "throw",
+      "frame_start": 0.4,
+      "frame_end": 10.4,
+      "frame_span": 10.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1458,
+        "LINEAR": 1326
+      }
+    },
+    {
+      "name": "throw_paired",
+      "frame_start": 0.4,
+      "frame_end": 20.0,
+      "frame_span": 19.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1410,
+        "LINEAR": 3750
+      }
+    },
+    {
+      "name": "thrown_paired",
+      "frame_start": 0.4,
+      "frame_end": 20.0,
+      "frame_span": 19.6,
+      "keyframe_interpolations": {
+        "CONSTANT": 1394,
+        "LINEAR": 4150
+      }
+    },
+    {
+      "name": "victory",
+      "frame_start": 0.4,
+      "frame_end": 28.8,
+      "frame_span": 28.4,
+      "keyframe_interpolations": {
+        "CONSTANT": 1394,
+        "LINEAR": 5976
+      }
+    },
+    {
+      "name": "walk",
+      "frame_start": 0.4,
+      "frame_end": 13.6,
+      "frame_span": 13.2,
+      "keyframe_interpolations": {
+        "CONSTANT": 1426,
+        "LINEAR": 2278
+      }
+    },
+    {
+      "name": "walk_back",
+      "frame_start": 0.4,
+      "frame_end": 14.4,
+      "frame_span": 14.0,
+      "keyframe_interpolations": {
+        "CONSTANT": 1474,
+        "LINEAR": 1548
+      }
+    },
+    {
+      "name": "wall_splat",
+      "frame_start": 0.4,
+      "frame_end": 11.2,
+      "frame_span": 10.8,
+      "keyframe_interpolations": {
+        "CONSTANT": 1482,
+        "LINEAR": 1092
+      }
+    }
+  ]
+}

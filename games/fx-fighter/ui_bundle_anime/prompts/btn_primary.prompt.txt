@@ -1,0 +1,17 @@
+Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.
+
+Asset type: button — Primary Action Button.
+
+Subject: High-impact arcade fighting game primary CTA button plate with chamfered metallic border, vibrant accent rim glow, and clean blank interior surface.
+
+Art style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal); materials: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; shape language: plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.
+
+Color palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.
+
+Layout rules: single front-facing orthographic horizontal game button centered in the frame with generous padding around edges. Crisp outer bevel, subtle top highlight, clear inner clickable face left completely blank for dynamic engine typography. Zero perspective tilt.
+
+Background isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.
+
+Typography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.
+
+Avoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.

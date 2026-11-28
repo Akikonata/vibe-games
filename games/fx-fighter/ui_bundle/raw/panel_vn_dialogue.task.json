@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_6f6882785efb4ff58821aa21b999e39a",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/panel_vn_dialogue.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: nine slice panel — Story VN Dialogue Box Frame.\n\nSubject: Wide sleek Japanese anime visual-novel story dialogue box panel frame with chamfered metallic corner brackets, subtle sakura-pink and emerald-cyan glowing hairline border, and calm dark translucent-look uniform center interior for crisp subtitle readability.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nColor palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nLayout rules: strictly front-facing orthographic 2D rectangular UI panel centered in the frame with ~10% outer margin. Symmetric decorative corners and clean straight edges along top/bottom/left/right so it slices cleanly into a 9-slice stretchable UI box. Calm, uniform dark/clean interior fill suitable for high-contrast engine text overlay. Zero perspective tilt, zero 3D rotation.\n\nAdditional details: Keep center completely blank, clean, flat dark midnight-navy interior with zero text and zero character portraits..\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T21:46:00.511282+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795816013136817527-01-f8e402ea.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T214653Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=dd1dd76ad59c7b23b831a614b32892f99dd4a814b4157d70442c9869308bf696",
+    "usage": {}
+  },
+  "image_sha256": "5e53691a952b1677d82b8f440d15b3f031d2ed79c7064d2f494a011c2d795169",
+  "completed": true
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_7ecc548174b840e1ae79647da0b4c5c7",
+  "endpoint": "/v1/images/generations",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/style_anchor_main.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Professional AAA game UI design sheet and key screen visual anchor for 'FX Fighter Kurumi' (fighting game, landscape layout).\n\nSubject: Complete cohesive fighting game UI style guide mockup for 'FX Fighter Kurumi', showcasing dual top health bar frames, center round timer emblem, bottom super combo gauge, sleek 9-slice modal panel, glossy primary and secondary arcade menu buttons, and metallic combat icons arranged harmoniously on a dark studio canvas.\n\nArt style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal).\n\nMaterial & shape language: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.\n\nCohesive color palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.\n\nComposition: clean orthographic 2D game interface presentation with sharp edges, clear visual hierarchy, high contrast readability, balanced negative space, and consistent lighting from top-left.\n\nKeep placeholder UI zones visually clean without garbled gibberish text or watermarks.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [],
+  "created_at": "2026-11-27T22:29:40.775111+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795818626010039046-01-030e0ac3.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T223026Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=0272fd080e5608a00bc431295005da8487328b6570e85b1665ef09be368182ce",
+    "usage": {}
+  },
+  "image_sha256": "42947a5b8da700b984977508570632fc80e99c0ab17e83060ed2d32ecff15f69",
+  "completed": true
+}

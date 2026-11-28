@@ -1,0 +1,808 @@
+{
+  "fighter_id": "mochiko",
+  "timestamp": "2026-11-29T04:25:18",
+  "standard": "NPR_3D_FIGHTING_GGST_V1",
+  "summary": {
+    "overall": "FAIL",
+    "counts": {
+      "PASS": 19,
+      "WARN": 2,
+      "FAIL": 1,
+      "INFO": 0
+    }
+  },
+  "glb_summary": {
+    "file_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/fighters/mochiko/model.glb",
+    "file_size_mb": 8.24,
+    "generator": "Khronos glTF Blender I/O v5.4.8",
+    "mesh_count": 1,
+    "primitive_count": 1,
+    "total_vertices": 24895,
+    "total_triangles": 36000,
+    "material_count": 1,
+    "material_names": [
+      "tripo_material_f6115b00-4b4b-4e3f-a55e-ee32fa3e64e2"
+    ],
+    "texture_count": 3,
+    "attributes": [
+      "COLOR_0",
+      "COLOR_1",
+      "COLOR_2",
+      "JOINTS_0",
+      "NORMAL",
+      "POSITION",
+      "TANGENT",
+      "TEXCOORD_0",
+      "WEIGHTS_0"
+    ],
+    "bounds_local": {
+      "min": [
+        -0.1692,
+        -0.0,
+        -0.384
+      ],
+      "max": [
+        0.1692,
+        1.575,
+        0.3841
+      ],
+      "size": [
+        0.3384,
+        1.575,
+        0.7681
+      ]
+    },
+    "skin_count": 1,
+    "joint_count": 78,
+    "morph_target_count": 6,
+    "morph_target_names": [
+      "BattleShout",
+      "HitPain",
+      "KO_Closed",
+      "VictorySmile",
+      "Blink",
+      "MouthOpen"
+    ],
+    "animation_count": 26,
+    "animations": [
+      {
+        "name": "idle",
+        "duration_sec": 1.0,
+        "frames_60hz": 60,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 223,
+          "LINEAR": 11
+        }
+      },
+      {
+        "name": "walk",
+        "duration_sec": 0.5667,
+        "frames_60hz": 34,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "walk_back",
+        "duration_sec": 0.6,
+        "frames_60hz": 36,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 223,
+          "LINEAR": 11
+        }
+      },
+      {
+        "name": "strafe_left",
+        "duration_sec": 0.4333,
+        "frames_60hz": 26,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "strafe_right",
+        "duration_sec": 0.4333,
+        "frames_60hz": 26,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "jump",
+        "duration_sec": 0.6667,
+        "frames_60hz": 40,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "guard",
+        "duration_sec": 0.5333,
+        "frames_60hz": 32,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 224,
+          "LINEAR": 10
+        }
+      },
+      {
+        "name": "crouch_guard",
+        "duration_sec": 0.5333,
+        "frames_60hz": 32,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 230,
+          "LINEAR": 4
+        }
+      },
+      {
+        "name": "hit",
+        "duration_sec": 0.4,
+        "frames_60hz": 24,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "hit_slap_l",
+        "duration_sec": 0.3667,
+        "frames_60hz": 22,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "hit_slap_r",
+        "duration_sec": 0.3667,
+        "frames_60hz": 22,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "ko",
+        "duration_sec": 1.0,
+        "frames_60hz": 60,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 213,
+          "LINEAR": 21
+        }
+      },
+      {
+        "name": "punch",
+        "duration_sec": 0.3,
+        "frames_60hz": 18,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 216,
+          "LINEAR": 18
+        }
+      },
+      {
+        "name": "kick",
+        "duration_sec": 0.5333,
+        "frames_60hz": 32,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "special",
+        "duration_sec": 0.7333,
+        "frames_60hz": 44,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 219,
+          "LINEAR": 15
+        }
+      },
+      {
+        "name": "super",
+        "duration_sec": 0.9333,
+        "frames_60hz": 56,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "victory",
+        "duration_sec": 1.2,
+        "frames_60hz": 72,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 213,
+          "LINEAR": 21
+        }
+      },
+      {
+        "name": "punch2",
+        "duration_sec": 0.3333,
+        "frames_60hz": 20,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 216,
+          "LINEAR": 18
+        }
+      },
+      {
+        "name": "throw",
+        "duration_sec": 0.4333,
+        "frames_60hz": 26,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 221,
+          "LINEAR": 13
+        }
+      },
+      {
+        "name": "throw_paired",
+        "duration_sec": 0.8333,
+        "frames_60hz": 50,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "thrown_paired",
+        "duration_sec": 0.8333,
+        "frames_60hz": 50,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 213,
+          "LINEAR": 21
+        }
+      },
+      {
+        "name": "air_kick",
+        "duration_sec": 0.3667,
+        "frames_60hz": 22,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "dodge",
+        "duration_sec": 0.3,
+        "frames_60hz": 18,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "wall_splat",
+        "duration_sec": 0.4667,
+        "frames_60hz": 28,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 224,
+          "LINEAR": 10
+        }
+      },
+      {
+        "name": "low_kick",
+        "duration_sec": 0.3667,
+        "frames_60hz": 22,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 215,
+          "LINEAR": 19
+        }
+      },
+      {
+        "name": "overhead",
+        "duration_sec": 0.4333,
+        "frames_60hz": 26,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      }
+    ]
+  },
+  "blender_audit": {
+    "blender_version": "5.4.0 Alpha",
+    "glb_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/fighters/mochiko/model.glb",
+    "mesh_objects": 1,
+    "armature_objects": 1,
+    "bone_count": 78,
+    "total_vertices": 24895,
+    "total_triangles": 36000,
+    "total_quads": 0,
+    "non_manifold_edges": 12888,
+    "loose_vertices": 0,
+    "unskinned_vertices": 0,
+    "unskinned_vertex_ratio": 0.0,
+    "over4_influence_vertices": 0,
+    "color_attributes": [
+      "Color",
+      "Color.001",
+      "Color.002"
+    ],
+    "shape_key_count": 6,
+    "shape_keys": [
+      "BattleShout",
+      "HitPain",
+      "KO_Closed",
+      "VictorySmile",
+      "Blink",
+      "MouthOpen"
+    ],
+    "world_bounds_yup": {
+      "min_y_ground": -0.0088,
+      "max_y_head": 1.5478,
+      "height_m": 1.5566,
+      "width_x_m": 0.9934,
+      "depth_z_m": 0.591,
+      "center_x_m": 0.2366
+    },
+    "action_count": 26,
+    "actions": [
+      {
+        "name": "air_kick",
+        "frame_start": 0.4,
+        "frame_end": 8.8,
+        "frame_span": 8.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 1650
+        }
+      },
+      {
+        "name": "crouch_guard",
+        "frame_start": 0.4,
+        "frame_end": 12.8,
+        "frame_span": 12.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1530,
+          "LINEAR": 480
+        }
+      },
+      {
+        "name": "dodge",
+        "frame_start": 0.4,
+        "frame_end": 7.2,
+        "frame_span": 6.8,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 1350
+        }
+      },
+      {
+        "name": "guard",
+        "frame_start": 0.4,
+        "frame_end": 12.8,
+        "frame_span": 12.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1482,
+          "LINEAR": 1248
+        }
+      },
+      {
+        "name": "hit",
+        "frame_start": 0.4,
+        "frame_end": 9.6,
+        "frame_span": 9.2,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1608
+        }
+      },
+      {
+        "name": "hit_slap_l",
+        "frame_start": 0.4,
+        "frame_end": 8.8,
+        "frame_span": 8.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1474
+        }
+      },
+      {
+        "name": "hit_slap_r",
+        "frame_start": 0.4,
+        "frame_end": 8.8,
+        "frame_span": 8.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1474
+        }
+      },
+      {
+        "name": "idle",
+        "frame_start": 0.4,
+        "frame_end": 24.0,
+        "frame_span": 23.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1474,
+          "LINEAR": 2580
+        }
+      },
+      {
+        "name": "jump",
+        "frame_start": 0.4,
+        "frame_end": 16.0,
+        "frame_span": 15.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 3000
+        }
+      },
+      {
+        "name": "kick",
+        "frame_start": 0.4,
+        "frame_end": 12.8,
+        "frame_span": 12.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 2400
+        }
+      },
+      {
+        "name": "ko",
+        "frame_start": 0.4,
+        "frame_end": 24.0,
+        "frame_span": 23.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1394,
+          "LINEAR": 4980
+        }
+      },
+      {
+        "name": "low_kick",
+        "frame_start": 0.4,
+        "frame_end": 8.8,
+        "frame_span": 8.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 1650
+        }
+      },
+      {
+        "name": "overhead",
+        "frame_start": 0.4,
+        "frame_end": 10.4,
+        "frame_span": 10.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1742
+        }
+      },
+      {
+        "name": "punch",
+        "frame_start": 0.4,
+        "frame_end": 7.2,
+        "frame_span": 6.8,
+        "keyframe_interpolations": {
+          "CONSTANT": 1418,
+          "LINEAR": 1278
+        }
+      },
+      {
+        "name": "punch2",
+        "frame_start": 0.4,
+        "frame_end": 8.0,
+        "frame_span": 7.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1418,
+          "LINEAR": 1420
+        }
+      },
+      {
+        "name": "special",
+        "frame_start": 0.4,
+        "frame_end": 17.6,
+        "frame_span": 17.2,
+        "keyframe_interpolations": {
+          "CONSTANT": 1442,
+          "LINEAR": 2596
+        }
+      },
+      {
+        "name": "strafe_left",
+        "frame_start": 0.4,
+        "frame_end": 10.4,
+        "frame_span": 10.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1742
+        }
+      },
+      {
+        "name": "strafe_right",
+        "frame_start": 0.4,
+        "frame_end": 10.4,
+        "frame_span": 10.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 1742
+        }
+      },
+      {
+        "name": "super",
+        "frame_start": 0.4,
+        "frame_end": 22.4,
+        "frame_span": 22.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 4200
+        }
+      },
+      {
+        "name": "throw",
+        "frame_start": 0.4,
+        "frame_end": 10.4,
+        "frame_span": 10.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1458,
+          "LINEAR": 1326
+        }
+      },
+      {
+        "name": "throw_paired",
+        "frame_start": 0.4,
+        "frame_end": 20.0,
+        "frame_span": 19.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1410,
+          "LINEAR": 3750
+        }
+      },
+      {
+        "name": "thrown_paired",
+        "frame_start": 0.4,
+        "frame_end": 20.0,
+        "frame_span": 19.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1394,
+          "LINEAR": 4150
+        }
+      },
+      {
+        "name": "victory",
+        "frame_start": 0.4,
+        "frame_end": 28.8,
+        "frame_span": 28.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1394,
+          "LINEAR": 5976
+        }
+      },
+      {
+        "name": "walk",
+        "frame_start": 0.4,
+        "frame_end": 13.6,
+        "frame_span": 13.2,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 2278
+        }
+      },
+      {
+        "name": "walk_back",
+        "frame_start": 0.4,
+        "frame_end": 14.4,
+        "frame_span": 14.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1474,
+          "LINEAR": 1548
+        }
+      },
+      {
+        "name": "wall_splat",
+        "frame_start": 0.4,
+        "frame_end": 11.2,
+        "frame_span": 10.8,
+        "keyframe_interpolations": {
+          "CONSTANT": 1482,
+          "LINEAR": 1092
+        }
+      }
+    ]
+  },
+  "contact_sheet_path": null,
+  "checks": [
+    {
+      "category": "geometry",
+      "id": "file_size",
+      "status": "PASS",
+      "message": "GLB file size 8.24 MB within budget",
+      "details": null
+    },
+    {
+      "category": "geometry",
+      "id": "triangle_budget",
+      "status": "PASS",
+      "message": "Triangle count 36,000 within NPR 60FPS budget",
+      "details": null
+    },
+    {
+      "category": "geometry",
+      "id": "material_budget",
+      "status": "PASS",
+      "message": "Material count 1 within draw-call budget",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "vertex_normals",
+      "status": "PASS",
+      "message": "NORMAL attribute present",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "uv0",
+      "status": "PASS",
+      "message": "TEXCOORD_0 UV channel present",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "smooth_outline_channel",
+      "status": "PASS",
+      "message": "NPR smooth outline / tangent channel detected: ['COLOR_1', 'TANGENT']",
+      "details": null
+    },
+    {
+      "category": "skeleton",
+      "id": "bone_count",
+      "status": "PASS",
+      "message": "78 skin joints within budget",
+      "details": null
+    },
+    {
+      "category": "skeleton",
+      "id": "humanoid_mapping",
+      "status": "FAIL",
+      "message": "Missing required humanoid bone groups: ['spine', 'chest', 'left_arm', 'left_forearm', 'left_hand', 'right_arm', 'right_forearm', 'right_hand', 'left_upleg', 'left_leg', 'left_foot', 'right_upleg', 'right_leg', 'right_foot']",
+      "details": [
+        "spine",
+        "chest",
+        "left_arm",
+        "left_forearm",
+        "left_hand",
+        "right_arm",
+        "right_forearm",
+        "right_hand",
+        "left_upleg",
+        "left_leg",
+        "left_foot",
+        "right_upleg",
+        "right_leg",
+        "right_foot"
+      ]
+    },
+    {
+      "category": "skeleton",
+      "id": "combat_sockets",
+      "status": "WARN",
+      "message": "Missing 5 standardized combat sockets (falling back to bone names): ['socket_hit_handl', 'socket_hit_handr', 'socket_hit_footl', 'socket_hit_footr', 'socket_projectile']",
+      "details": [
+        "socket_hit_handl",
+        "socket_hit_handr",
+        "socket_hit_footl",
+        "socket_hit_footr",
+        "socket_projectile"
+      ]
+    },
+    {
+      "category": "npr",
+      "id": "facial_blendshapes",
+      "status": "PASS",
+      "message": "6 facial morph targets found",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "clip_count",
+      "status": "PASS",
+      "message": "26 animation clips embedded",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "recommended_coverage",
+      "status": "PASS",
+      "message": "All core fighting animation categories covered",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "npr_stepped_keys",
+      "status": "PASS",
+      "message": "26 clips use STEP (GGST limited-animation) interpolation",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "logic_fps",
+      "status": "PASS",
+      "message": "moves.json locked to 60Hz deterministic logic frames",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "frame_math",
+      "status": "PASS",
+      "message": "All 4 moves pass 60Hz frame-window checks",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "bone_bindings",
+      "status": "PASS",
+      "message": "All hitbox/hurtbox bone bindings exist in GLB skeleton",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "anim_clip_bindings",
+      "status": "PASS",
+      "message": "All move anim_clips matched GLB animations",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "grounding",
+      "status": "PASS",
+      "message": "Feet grounded cleanly at Y=-0.0088m",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "height_scale",
+      "status": "PASS",
+      "message": "Evaluated height 1.5566m matches spec 1.575m",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "skinning_weights",
+      "status": "PASS",
+      "message": "Skinning integrity clean (unskinned=0)",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "max_4_influences",
+      "status": "PASS",
+      "message": "All vertices within <=4 bone influences",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "topology_manifold",
+      "status": "WARN",
+      "message": "12888 non-manifold edges detected (can cause Inverted Hull outline artifacts)",
+      "details": null
+    }
+  ]
+}

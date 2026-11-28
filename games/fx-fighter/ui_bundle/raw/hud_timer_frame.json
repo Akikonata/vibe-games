@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_1c9048cf060e4bbbbc3e98559508b7b8",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_timer_frame.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_timer_frame.prompt.txt",
+  "bytes": 1315204,
+  "sha256": "df91f7811cb4f7f8f62128e46261db191fa2b57f1368fbf90368216eecabd175",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T21:36:21.398133+00:00",
+  "usage": {}
+}

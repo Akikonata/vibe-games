@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_092c4140cb63417cb208dd23c983b5f4",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/btn_secondary.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: button — Secondary Menu Button.\n\nSubject: Refined fighting game secondary navigation button plate in brushed dark steel with subtle rim highlight and clean blank center.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nColor palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nLayout rules: single front-facing orthographic horizontal game button centered in the frame with generous padding around edges. Crisp outer bevel, subtle top highlight, clear inner clickable face left completely blank for dynamic engine typography. Zero perspective tilt.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T21:42:01.121181+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795815759379323517-01-095346ea.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T214239Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=5540001afea613a5a3231b35998efea1457740d3756a43165f16617ce50b91ad",
+    "usage": {}
+  },
+  "image_sha256": "e4786b76e597d5379ad1a44136ba43d775ccac4c432b2aa405632b0d84565ef6",
+  "completed": true
+}

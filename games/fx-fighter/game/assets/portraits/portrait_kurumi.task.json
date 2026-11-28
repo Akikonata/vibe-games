@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_13cd17cb1878430b85f0fc0423a25917",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_kurumi.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese TV anime fighting game HUD bust portrait of this exact girl (Fukuga Kurumi) in Passione studio cel-shaded anime style. Keep her exact sleek pastel sakura-pink straight chin-length bob hair with thin white hairclip on her left bangs, rose-pink eyes, pure white wide-sleeve dress with crimson bow ribbon at the collar. Dynamic slight 3/4 fighting-game portrait angle looking forward with fierce determined eyes and confident spirited smile, dramatic sakura-pink anime rim light, crisp clean sakura-pink and white diagonal FX candlestick speedline background, ultra-crisp 2D anime portrait, strictly no text",
+    "quality": "medium",
+    "size": "1024x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/refs/kurumi_front_v2.jpg"
+  ],
+  "created_at": "2026-11-27T20:10:38.057354+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810260285883606-01-3348814e.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201100Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=794729d9f251c62a954b16c8b8fcf6b6abed80593682b4ecc26833a581d1fd7b",
+    "usage": {}
+  },
+  "image_sha256": "05323fdf27134386c19f6beb64628119372e155e3ff5c140353c6b938c64bf4d",
+  "completed": true
+}

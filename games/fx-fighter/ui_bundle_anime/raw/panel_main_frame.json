@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_282aa812f56b419f935f9dc883d72f36",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/panel_main_frame.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/panel_main_frame.prompt.txt",
+  "bytes": 1393539,
+  "sha256": "5f9e0c62bcf1c9d2feb644eb6874e8231585aef02af5dc942a3f50698b9ac407",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T22:36:39.150821+00:00",
+  "usage": {}
+}

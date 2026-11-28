@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_41ba5e8715ad450e80b3205ddda9c35a",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/ui/ui_clash_bg.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/ui/ui_clash_bg.prompt.txt",
+  "bytes": 2508639,
+  "sha256": "f7d593b8feac287d3a079b0aad44f035354f1057e60c1578cfac7422cb7ff406",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T20:10:00.232084+00:00",
+  "usage": {}
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_e58335bf1e4041cbb99f06764e68a400",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_hp_fill.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: gauge fill — Fighter HP Bar Luminous Fill.\n\nSubject: Vibrant glowing arcade health gauge energy fill bar strip transitioning smoothly from bright emerald-cyan to hot gold with sleek internal tech scanlines.\n\nArt style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.\n\nColor palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.\n\nLayout rules: single horizontal luminous UI meter fill strip centered in the canvas, smooth vibrant gradient with subtle energy sheen and clean outer edges, designed to scale horizontally inside a gauge track.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T21:32:36.417380+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795815195403029958-01-e1028961.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T213315Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=61a531ed1feb692be88ee3e7250af05424fd38c87a4d09cd7c1cf576922f4d4a",
+    "usage": {}
+  },
+  "image_sha256": "c364ef72235bcbdef8a050b6b6f60fc35f1f63c7af14429b4c28831b14e7e34b",
+  "completed": true
+}

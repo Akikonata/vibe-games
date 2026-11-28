@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_2c07c49914954d7083418a44d5207605",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/hud_hp_fill.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.\n\nAsset type: gauge fill — Fighter HP Bar Luminous Fill.\n\nSubject: Vibrant glowing arcade health gauge energy fill bar strip transitioning smoothly from bright emerald-cyan to hot gold with sleek internal tech scanlines.\n\nArt style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal); materials: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; shape language: plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.\n\nColor palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.\n\nLayout rules: single horizontal luminous UI meter fill strip centered in the canvas, smooth vibrant gradient with subtle energy sheen and clean outer edges, designed to scale horizontally inside a gauge track.\n\nBackground isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.\n\nTypography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.\n\nAvoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.\n",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle_anime/raw/style_anchor_main.png"
+  ],
+  "created_at": "2026-11-27T22:33:06.421147+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795818812992756741-01-19981e01.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T223333Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=55200c9080973f5b47a7508106a841b0c1a9b3779a614093f12ae35184ffd9be",
+    "usage": {}
+  },
+  "image_sha256": "f847f4cb661b6f3a85e8c356efb5a630bd82774d407bb96de20d8befddbd311a",
+  "completed": true
+}

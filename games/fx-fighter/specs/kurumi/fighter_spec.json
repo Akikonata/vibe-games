@@ -1,0 +1,45 @@
+{
+  "id": "kurumi",
+  "display_name": "福贺 久留美 (Fukuga Kurumi)",
+  "archetype": "shoto",
+  "style": "npr_cel",
+  "dimensions": {
+    "height_m": 1.555,
+    "facing_axis": "+Z",
+    "pushbox_radius_m": 0.26,
+    "pushbox_height_m": 1.47
+  },
+  "model": {
+    "glb_path": "model.glb",
+    "skeleton_profile": "custom_biped",
+    "has_smooth_outline_normals": true,
+    "has_softbody_vertex_colors": false
+  },
+  "npr_shading": {
+    "cel_bands": 3,
+    "shadow_threshold": 0.46,
+    "shadow_softness": 0.035,
+    "shadow_tint": [
+      0.64,
+      0.48,
+      0.56
+    ],
+    "rim_color": [
+      1.0,
+      0.65,
+      0.78
+    ],
+    "rim_intensity": 0.8,
+    "outline_width_px": 2.0,
+    "outline_color": [
+      0.14,
+      0.06,
+      0.1
+    ]
+  },
+  "animation": {
+    "logic_fps": 60,
+    "visual_step_fps": 15,
+    "source_pipeline": "tripo3d_autorig_blender_npr"
+  }
+}

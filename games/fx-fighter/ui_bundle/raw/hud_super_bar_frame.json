@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_472c2f278d7a4e91b67b7f610e3cbb25",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_super_bar_frame.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/hud_super_bar_frame.prompt.txt",
+  "bytes": 1270081,
+  "sha256": "40a006e4a0314a01dd1fa3c3420694f4f534f8bbce42b1faeeced2f9f8ed7593",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:33:25.399161+00:00",
+  "usage": {}
+}

@@ -1,0 +1,244 @@
+{
+  "fighter_id": "mochiko",
+  "logic_fps": 60,
+  "pushbox": {
+    "radius": 0.25,
+    "height": 1.49,
+    "offset": [
+      0.0,
+      0.745,
+      0.0
+    ]
+  },
+  "default_hurtboxes": [
+    {
+      "id": "hurt_head",
+      "bone": "Head",
+      "shape": "sphere",
+      "offset": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "size": [
+        0.14
+      ]
+    },
+    {
+      "id": "hurt_torso",
+      "bone": "Spine02",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "size": [
+        0.19,
+        0.44
+      ]
+    },
+    {
+      "id": "hurt_legs",
+      "bone": "Hip",
+      "shape": "capsule",
+      "offset": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "size": [
+        0.21,
+        0.64
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "id": "stand_lp",
+      "name": "优雅直掌 (5L)",
+      "category": "normal",
+      "anim_clip": "idle",
+      "total_frames": 15,
+      "startup": 5,
+      "active": 3,
+      "recovery": 7,
+      "hitstop": 5,
+      "hitstun": 13,
+      "blockstun": 10,
+      "damage": 400,
+      "cancel_windows": [
+        {
+          "type": "chain",
+          "start_frame": 6,
+          "end_frame": 11
+        },
+        {
+          "type": "special",
+          "start_frame": 6,
+          "end_frame": 12
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_palm_r",
+          "bone": "R_Hand",
+          "shape": "sphere",
+          "offset": [
+            0.0,
+            0.03,
+            0.12
+          ],
+          "size": [
+            0.19
+          ],
+          "start_frame": 6,
+          "end_frame": 8,
+          "hit_level": "high",
+          "knockback": [
+            1.8,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stand_mp",
+      "name": "均线挥斩 (5M)",
+      "category": "normal",
+      "anim_clip": "idle",
+      "total_frames": 26,
+      "startup": 8,
+      "active": 5,
+      "recovery": 13,
+      "hitstop": 7,
+      "hitstun": 20,
+      "blockstun": 15,
+      "damage": 660,
+      "cancel_windows": [
+        {
+          "type": "special",
+          "start_frame": 9,
+          "end_frame": 16
+        },
+        {
+          "type": "super",
+          "start_frame": 9,
+          "end_frame": 18
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_ma_ribbon",
+          "bone": "R_Hand",
+          "shape": "capsule",
+          "offset": [
+            0.0,
+            0.0,
+            0.45
+          ],
+          "size": [
+            0.22,
+            0.85
+          ],
+          "start_frame": 9,
+          "end_frame": 13,
+          "hit_level": "mid",
+          "knockback": [
+            2.8,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special_bollinger",
+      "name": "布林带封锁 (236P)",
+      "category": "special",
+      "anim_clip": "idle",
+      "total_frames": 40,
+      "startup": 12,
+      "active": 8,
+      "recovery": 20,
+      "hitstop": 8,
+      "hitstun": 24,
+      "blockstun": 20,
+      "damage": 780,
+      "chip_damage": 160,
+      "hitboxes": [
+        {
+          "id": "hit_bollinger_cage",
+          "bone": "Spine02",
+          "shape": "box",
+          "offset": [
+            0.0,
+            0.1,
+            0.85
+          ],
+          "size": [
+            0.8,
+            1.1,
+            1.1
+          ],
+          "start_frame": 13,
+          "end_frame": 20,
+          "hit_level": "mid",
+          "knockback": [
+            4.0,
+            0.5,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "super_mochimochi",
+      "name": "もちもち企画·全员录用 (Lv.3)",
+      "category": "super",
+      "anim_clip": "idle",
+      "total_frames": 56,
+      "startup": 8,
+      "active": 12,
+      "recovery": 36,
+      "hitstop": 16,
+      "hitstun": 44,
+      "blockstun": 20,
+      "damage": 3500,
+      "chip_damage": 550,
+      "invuln_windows": [
+        {
+          "kind": "all",
+          "start_frame": 1,
+          "end_frame": 12
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": "hit_takeover",
+          "bone": "Spine02",
+          "shape": "box",
+          "offset": [
+            0.0,
+            0.2,
+            0.95
+          ],
+          "size": [
+            1.0,
+            1.5,
+            1.4
+          ],
+          "start_frame": 9,
+          "end_frame": 20,
+          "hit_level": "mid",
+          "knockback": [
+            6.5,
+            3.5,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

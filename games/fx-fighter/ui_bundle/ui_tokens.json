@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "ui_bundle",
+  "palette": {
+    "bg_canvas": "#090D18",
+    "surface_panel": "#121A2F",
+    "surface_elevated": "#1A2542",
+    "border_primary": "#38D9F5",
+    "accent_primary": "#00E5FF",
+    "accent_secondary": "#FF2E93",
+    "text_primary": "#F4F8FF",
+    "text_secondary": "#A7BAD9",
+    "text_on_accent": "#07101C",
+    "hp_high": "#22E58A",
+    "hp_low": "#FF3B5C",
+    "meter_energy": "#FFB800",
+    "danger": "#FF3B5C",
+    "success": "#22E58A",
+    "warning": "#FFB800"
+  },
+  "typography": {
+    "display_font": "'Rajdhani', 'Orbitron', 'Noto Sans SC', sans-serif",
+    "body_font": "'Inter', 'Noto Sans SC', sans-serif",
+    "mono_font": "'JetBrains Mono', monospace",
+    "scale_px": {
+      "hero": 56,
+      "h1": 36,
+      "h2": 24,
+      "body": 16,
+      "caption": 13,
+      "hud_counter": 44
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 36
+  },
+  "radii": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "motion": {
+    "hover_ms": 120,
+    "press_ms": 70,
+    "modal_ms": 220,
+    "hit_flash_ms": 90
+  }
+}

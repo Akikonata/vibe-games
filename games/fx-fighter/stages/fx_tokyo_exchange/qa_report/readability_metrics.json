@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_tokyo_exchange/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 220,
+  "mean_figure_ground_delta_l": 0.134,
+  "primitives_last_frame": 51884,
+  "shot_delta_l": [
+    0.276243528673798,
+    0.00682392116189001,
+    0.0214521609127521,
+    0.231077648729086
+  ]
+}

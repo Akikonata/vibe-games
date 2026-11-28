@@ -1,0 +1,91 @@
+{
+  "combat_camera": {
+    "mode": "3d_orbit_track",
+    "fov_deg": 48.0,
+    "min_distance_m": 5.0,
+    "max_distance_m": 7.6,
+    "height_offset_m": 1.85,
+    "look_at_height_m": 1.2,
+    "pitch_deg": -15.0,
+    "damping": 8.5,
+    "wall_clearance_m": 0.65
+  },
+  "foreground_fade": {
+    "enabled": true,
+    "fade_start_m": 4.8,
+    "fade_end_m": 1.8,
+    "zone_name": "Zone3_Foreground"
+  },
+  "cinematic_presets": {
+    "3d_diagonal_combat": {
+      "pos": [
+        4.2,
+        2.25,
+        4.6
+      ],
+      "look_at": [
+        -0.5,
+        1.18,
+        -0.7
+      ],
+      "fov_deg": 48.0,
+      "orbit_speed_deg_s": 0.0
+    },
+    "3d_over_shoulder_p1": {
+      "pos": [
+        -4.4,
+        1.82,
+        2.3
+      ],
+      "look_at": [
+        1.6,
+        1.15,
+        -0.3
+      ],
+      "fov_deg": 48.0,
+      "orbit_speed_deg_s": 0.0
+    },
+    "reverse_180_interior": {
+      "pos": [
+        -3.8,
+        2.25,
+        -4.3
+      ],
+      "look_at": [
+        0.5,
+        1.18,
+        0.7
+      ],
+      "fov_deg": 48.0,
+      "orbit_speed_deg_s": 0.0
+    },
+    "wall_break_east": {
+      "pos": [
+        1.2,
+        1.9,
+        3.6
+      ],
+      "look_at": [
+        6.0,
+        1.35,
+        0.0
+      ],
+      "fov_deg": 46.0,
+      "orbit_speed_deg_s": 0.0
+    },
+    "overview_top_cutaway": {
+      "pos": [
+        0.0,
+        14.0,
+        2.8
+      ],
+      "look_at": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fov_deg": 50.0,
+      "orbit_speed_deg_s": 0.0
+    }
+  }
+}

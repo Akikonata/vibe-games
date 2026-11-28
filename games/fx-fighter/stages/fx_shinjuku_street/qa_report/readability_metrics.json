@@ -1,0 +1,12 @@
+{
+  "contact_sheet_png": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/stages/fx_shinjuku_street/qa_report/qa_stage_contact_sheet.png",
+  "draw_calls_last_frame": 266,
+  "mean_figure_ground_delta_l": 0.171,
+  "primitives_last_frame": 159908,
+  "shot_delta_l": [
+    0.214947453069687,
+    0.0160023519873619,
+    0.227045882782713,
+    0.225692944209278
+  ]
+}

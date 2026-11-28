@@ -1,0 +1,17 @@
+{
+  "preset": "tokyo_exchange",
+  "external_props": [
+    {
+      "name": "TripoHero_fx_tokyo_exchange",
+      "glb_path": "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/stages_cleaned/stage_tokyo_exchange_clean.glb",
+      "zone": "Zone2_Midground",
+      "pos": [
+        0.0,
+        0.0,
+        -9.8
+      ],
+      "rot_y_deg": 0.0,
+      "scale": 1.22
+    }
+  ]
+}

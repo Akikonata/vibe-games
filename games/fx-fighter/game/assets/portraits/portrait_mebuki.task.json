@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_c859986aac5f483798b3ef2cb9501668",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mebuki.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese TV anime fighting game HUD bust portrait of this exact girl (Yamashi Mebuki) in Passione studio cel-shaded anime style. Keep her exact bright golden-blonde fluffy outward-flicking short bob hair, sparkling yellow-green eyes, and pale butter-cream puff-sleeve knit top. Dynamic slight 3/4 fighting-game portrait angle with hyped reckless gambler grin and energetic eyes, warm golden-amber anime rim light, crisp sunlit gold and energetic anime speedline background, ultra-crisp 2D anime portrait, strictly no text",
+    "quality": "medium",
+    "size": "1024x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/refs/mebuki_canon.jpg"
+  ],
+  "created_at": "2026-11-27T20:11:05.528215+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810310243503935-01-7ac03194.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201151Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=a9d3aa904d20435bba22e1181cb86f55d2effcaa5576bae8fcc106435df3753a",
+    "usage": {}
+  },
+  "image_sha256": "60b116ec9539a46c55fc4493d9eda391a4b710c5736f3482b7d28084cb5290be",
+  "completed": true
+}

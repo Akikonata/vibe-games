@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_a2f933eb2fdd45f6bcb14ba270bbe1d9",
+  "endpoint": "/v1/images/generations",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/ui/ui_title_bg.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese TV anime key visual background art in the exact pastel vibrant cel-shaded style of FX Senshi Kurumi-chan (Passione studio), bright dramatic Tokyo financial district skyline at golden-pink twilight, sweeping glowing sakura-pink emerald-green and crimson FX candlestick chart ribbons and glowing ECG market pulse wave flying across the sky, sparkling bokeh and energetic anime speedlines, clean balanced composition with spacious focal area for UI overlay, ultra-crisp 2D anime illustration, strictly no text, no letters, no watermark, no characters",
+    "quality": "medium",
+    "size": "1536x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [],
+  "created_at": "2026-11-27T20:09:37.997653+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810204499563579-01-21959a86.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201005Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=956de02c36fc731d17abd6404feed5cbabf6e7dd6c94634b579b88c02f03220e",
+    "usage": {}
+  },
+  "image_sha256": "209ffa178c758a52bee23149c4a9af6aa3152280a242a377a8d4eef9209febbd",
+  "completed": true
+}

@@ -1,0 +1,102 @@
+{
+  "stage_id": "fx_dorm_trading",
+  "display_name": "久留美的大学宿舍·深夜盯盘屋",
+  "version": "2.0.0",
+  "topology_mode": "3d_arena",
+  "enclosure_type": "indoor_room",
+  "art_style": "stylized_npr",
+  "interior_config": {
+    "ceiling_height_m": 4.1,
+    "floor_style": "hardwood",
+    "theme": "loft_studio",
+    "window_side": "north",
+    "palette": {
+      "floor_rgb": [
+        0.3,
+        0.21,
+        0.14
+      ],
+      "rug_rgb": [
+        0.28,
+        0.16,
+        0.24
+      ],
+      "wall_rgb": [
+        0.32,
+        0.25,
+        0.34
+      ],
+      "ceiling_rgb": [
+        0.24,
+        0.2,
+        0.28
+      ],
+      "wood_rgb": [
+        0.42,
+        0.28,
+        0.18
+      ],
+      "fabric_rgb": [
+        0.48,
+        0.24,
+        0.36
+      ],
+      "accent_rgb": [
+        1.0,
+        0.48,
+        0.74
+      ],
+      "lamp_rgb": [
+        1.0,
+        0.86,
+        0.62
+      ]
+    }
+  },
+  "model": {
+    "glb_path": "stage_main.glb",
+    "props_dir": "props",
+    "has_uv2_lightmaps": true,
+    "has_lod_chain": true,
+    "collision_suffix": "-colonly"
+  },
+  "metrics": {
+    "arena_width_m": 9.6,
+    "arena_depth_m": 7.6,
+    "floor_y_m": 0.0,
+    "ceiling_clearance_m": 4.1,
+    "scale_reference_height_m": 1.56,
+    "enclosure_radius_m": 90.0
+  },
+  "weather_vfx": {
+    "rain_intensity": 0.0,
+    "wetness": 0.0,
+    "puddle_coverage": 0.0,
+    "wind_direction": [
+      0.16,
+      -1.0,
+      0.05
+    ],
+    "ambient_particles": "none"
+  },
+  "shader_overrides": {
+    "pbr_wetness": 0.0,
+    "pbr_distance_desat": 0.16,
+    "pbr_desat_start_m": 12.0,
+    "pbr_desat_end_m": 58.0,
+    "npr_cel_bands": 3,
+    "npr_shadow_tint": [
+      0.28,
+      0.24,
+      0.38
+    ],
+    "foreground_dither_distance_m": 4.8
+  },
+  "performance_budget": {
+    "max_total_tris": 600000,
+    "max_visible_tris": 350000,
+    "max_draw_calls": 180,
+    "max_materials": 28,
+    "max_vram_mb": 512.0
+  }
+}

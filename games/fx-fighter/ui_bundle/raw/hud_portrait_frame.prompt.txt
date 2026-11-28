@@ -1,0 +1,17 @@
+Using the provided reference UI style anchor strictly for visual consistency (match its exact material finish, border ornament craft, lighting direction, glow intensity, and color palette), create ONLY the following isolated game UI asset — do NOT copy the full screen layout from the reference image.
+
+Asset type: nine slice panel — Character Portrait & Roster Frame.
+
+Subject: Square chamfered fighting game character portrait card frame with armored corner brackets and recessed transparent/dark inner window.
+
+Art style: 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan and Guilty Gear Strive, sleek modern Tokyo forex trading terminal accents, deep midnight navy brushed titanium bevels, vibrant sakura pink and profit emerald cyan neon rim highlights, gold yen trim accents, crisp anime cel-edged UI plating; materials: dark brushed titanium armor with crisp illuminated neon bevel trims and subtle glass sheen; shape language: chamfered 45-degree angular tech corners, energetic speed-cut diagonals, precision HUD notches.
+
+Color palette: primary surface #121A2F, border/metal #38D9F5, primary accent #00E5FF, secondary accent #FF2E93.
+
+Layout rules: strictly front-facing orthographic 2D rectangular UI panel centered in the frame with ~10% outer margin. Symmetric decorative corners and clean straight edges along top/bottom/left/right so it slices cleanly into a 9-slice stretchable UI box. Calm, uniform dark/clean interior fill suitable for high-contrast engine text overlay. Zero perspective tilt, zero 3D rotation.
+
+Background isolation (CRITICAL): isolate the UI asset completely on a pure solid flat chroma-key cobalt blue (#0000FF) background filling 100% of the outer area. NO drop shadow cast onto the chroma background, NO outer glow bleeding into the chroma background, NO checkerboard pattern, NO gradients in the background — keep edges razor-sharp and self-contained for clean automated alpha keying.
+
+Typography rule (CRITICAL): 100% TEXT-FREE CLEAN PLATE. Do NOT draw any letters, words, numbers, runes, fake UI labels, watermarks, or signatures anywhere in the image.
+
+Avoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.

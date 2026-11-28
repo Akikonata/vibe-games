@@ -1,0 +1,353 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "ui_bundle_anime",
+  "title": "FX Fighter Kurumi",
+  "requirement_brief": "Cute Japanese TV anime fighting game UI kit for 《格斗！Fx战士！》 matching the cheerful pastel anime character designs of Kurumi, Mochiko, Mebuki, and Yasuko: Combat HUD, Title Menu, Roster/Story Select, Result Screen, and Anime Visual-Novel Dialogue Box.",
+  "genre": "fighting",
+  "orientation": "landscape",
+  "target_resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "safe_area_margins": {
+    "top": 36,
+    "right": 48,
+    "bottom": 36,
+    "left": 48
+  },
+  "art_direction": {
+    "style_prompt": "Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal)",
+    "material_finish": "glossy enameled candy resin with soft cream highlights and bouncy jelly bevels",
+    "shape_language": "plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles",
+    "negative_prompt": "blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background",
+    "chroma_key_hex": "#0000FF"
+  },
+  "hud_budget": {
+    "max_screen_coverage_ratio": 0.18,
+    "min_touch_target_px": 48
+  },
+  "screens": [
+    {
+      "screen_id": "hud",
+      "name": "Combat HUD",
+      "purpose": "60fps top/bottom combat overlay (HP bars, timer, super gauge, portrait frames) leaving >=80% arena unobstructed",
+      "is_gameplay_hud": true,
+      "elements": [
+        {
+          "slot_id": "p1_portrait",
+          "asset_id": "hud_portrait_frame",
+          "label": "P1 Portrait",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.02,
+            0.025,
+            0.075,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_hp_bar",
+          "asset_id": "hud_hp_bar_frame",
+          "label": "P1 HP Frame",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.1,
+            0.035,
+            0.34,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_hp_fill",
+          "asset_id": "hud_hp_fill",
+          "label": "P1 HP Fill",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.11,
+            0.043,
+            0.32,
+            0.038
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "timer_badge",
+          "asset_id": "hud_timer_frame",
+          "label": "99 Timer",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.455,
+            0.02,
+            0.09,
+            0.1
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_hp_bar",
+          "asset_id": "hud_hp_bar_frame",
+          "label": "P2 HP Frame",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.56,
+            0.035,
+            0.34,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_portrait",
+          "asset_id": "hud_portrait_frame",
+          "label": "P2 Portrait",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.905,
+            0.025,
+            0.075,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_super",
+          "asset_id": "hud_super_bar_frame",
+          "label": "P1 Super Gauge",
+          "anchor": "bottom_left",
+          "rect_norm": [
+            0.03,
+            0.895,
+            0.28,
+            0.055
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p2_super",
+          "asset_id": "hud_super_bar_frame",
+          "label": "P2 Super Gauge",
+          "anchor": "bottom_right",
+          "rect_norm": [
+            0.69,
+            0.895,
+            0.28,
+            0.055
+          ],
+          "interactive": false
+        }
+      ]
+    },
+    {
+      "screen_id": "title_menu",
+      "name": "Title & Main Menu",
+      "purpose": "Game title screen with atmospheric backdrop, logo banner, and primary navigation buttons",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "bg",
+          "asset_id": "menu_backdrop",
+          "label": "Backdrop",
+          "anchor": "stretch",
+          "rect_norm": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "logo_banner",
+          "asset_id": "banner_ko_title",
+          "label": "Header Ribbon",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.22,
+            0.1,
+            0.56,
+            0.18
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_arcade",
+          "asset_id": "btn_primary",
+          "label": "ARCADE / VERSUS",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.48,
+            0.28,
+            0.09
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_training",
+          "asset_id": "btn_secondary",
+          "label": "TRAINING",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.6,
+            0.28,
+            0.085
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_settings",
+          "asset_id": "btn_secondary",
+          "label": "SETTINGS",
+          "anchor": "center",
+          "rect_norm": [
+            0.36,
+            0.71,
+            0.28,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "character_select",
+      "name": "Fighter Roster Select",
+      "purpose": "Character roster card grid, P1/P2 stat preview panel, and confirm button",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "roster_panel",
+          "asset_id": "panel_main_frame",
+          "label": "Roster Container",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.18,
+            0.56,
+            0.64,
+            0.34
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "p1_card",
+          "asset_id": "hud_portrait_frame",
+          "label": "P1 Fighter Slot",
+          "anchor": "center_left",
+          "rect_norm": [
+            0.05,
+            0.16,
+            0.24,
+            0.35
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "p2_card",
+          "asset_id": "hud_portrait_frame",
+          "label": "P2 Fighter Slot",
+          "anchor": "center_right",
+          "rect_norm": [
+            0.71,
+            0.16,
+            0.24,
+            0.35
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_fight",
+          "asset_id": "btn_primary",
+          "label": "READY / FIGHT",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.38,
+            0.88,
+            0.24,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "result_screen",
+      "name": "Victory / Match Result",
+      "purpose": "Post-match rank summary, stats panel, combat icons, and rematch actions",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "result_panel",
+          "asset_id": "panel_main_frame",
+          "label": "Match Stats Modal",
+          "anchor": "center",
+          "rect_norm": [
+            0.22,
+            0.18,
+            0.56,
+            0.56
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "ko_emblem",
+          "asset_id": "banner_ko_title",
+          "label": "KO Banner",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.3,
+            0.06,
+            0.4,
+            0.14
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "combat_icons",
+          "asset_id": "icon_sheet_combat",
+          "label": "Combat Badges",
+          "anchor": "center",
+          "rect_norm": [
+            0.28,
+            0.44,
+            0.44,
+            0.18
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_rematch",
+          "asset_id": "btn_primary",
+          "label": "REMATCH",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.28,
+            0.78,
+            0.2,
+            0.085
+          ],
+          "interactive": true
+        },
+        {
+          "slot_id": "btn_roster",
+          "asset_id": "btn_secondary",
+          "label": "CHARACTER SELECT",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.52,
+            0.78,
+            0.2,
+            0.085
+          ],
+          "interactive": true
+        }
+      ]
+    }
+  ],
+  "engines": [
+    "html5",
+    "godot4"
+  ]
+}

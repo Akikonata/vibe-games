@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1536x1024",
+  "task_id": "task_40f821d3d0ce430986c7f34cdfdbbb3c",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/banner_ko_title.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/ui_bundle/raw/banner_ko_title.prompt.txt",
+  "bytes": 1356931,
+  "sha256": "cf379171cb1be93d016ea0fea1aacb44fb2e039aeac886f92b2ceae958eec661",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generated_at": "2026-11-27T21:42:55.593383+00:00",
+  "usage": {}
+}

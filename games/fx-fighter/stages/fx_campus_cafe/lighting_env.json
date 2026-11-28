@@ -1,0 +1,137 @@
+{
+  "sky": {
+    "type": "procedural_anime_day",
+    "top_color": [
+      0.24,
+      0.52,
+      0.88
+    ],
+    "horizon_color": [
+      0.68,
+      0.84,
+      0.98
+    ],
+    "ground_color": [
+      0.22,
+      0.24,
+      0.28
+    ],
+    "sky_energy": 0.95
+  },
+  "environment": {
+    "ambient_color": [
+      0.38,
+      0.35,
+      0.32
+    ],
+    "ambient_energy": 0.44,
+    "fog_enabled": true,
+    "fog_color": [
+      0.68,
+      0.84,
+      0.98
+    ],
+    "fog_density": 0.003,
+    "fog_height": -4.0,
+    "fog_height_density": 0.02,
+    "volumetric_fog": false,
+    "glow_enabled": true,
+    "glow_intensity": 0.3,
+    "glow_bloom": 0.06,
+    "tonemap_mode": "filmic",
+    "dof_far_enabled": false
+  },
+  "stage_lights": [
+    {
+      "name": "CafePendantCenter",
+      "type": "omni",
+      "color": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "energy": 1.65,
+      "pos": [
+        0.0,
+        3.35,
+        0.0
+      ],
+      "range_m": 12.5,
+      "cast_shadow": true
+    },
+    {
+      "name": "CafeCounterWarm",
+      "type": "omni",
+      "color": [
+        1.0,
+        0.82,
+        0.58
+      ],
+      "energy": 1.15,
+      "pos": [
+        -3.0,
+        2.9,
+        2.4
+      ],
+      "range_m": 9.5
+    },
+    {
+      "name": "CampusSunWindow",
+      "type": "directional",
+      "color": [
+        1.0,
+        0.95,
+        0.84
+      ],
+      "energy": 0.72,
+      "rot_deg": [
+        -26.0,
+        24.0,
+        0.0
+      ],
+      "cast_shadow": false
+    }
+  ],
+  "fighter_light_rig": {
+    "super_flash_stage_dim": 0.18,
+    "key_light": {
+      "color": [
+        1.0,
+        0.96,
+        0.92
+      ],
+      "energy": 2.55,
+      "rot_deg": [
+        -30.0,
+        32.0,
+        0.0
+      ]
+    },
+    "fill_light": {
+      "color": [
+        0.7,
+        0.82,
+        1.0
+      ],
+      "energy": 1.25,
+      "rot_deg": [
+        -22.0,
+        -142.0,
+        0.0
+      ]
+    },
+    "rim_light": {
+      "color": [
+        1.0,
+        0.84,
+        0.54
+      ],
+      "energy": 1.45,
+      "rot_deg": [
+        -18.0,
+        152.0,
+        0.0
+      ]
+    }
+  }
+}

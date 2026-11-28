@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "RightAPI",
+  "task_id": "task_88255b09b9d44f0ea7a646a660c18503",
+  "endpoint": "/v1/images/edits",
+  "output_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_yasuko.png",
+  "request": {
+    "model": "gpt-image-2",
+    "prompt": "2026 Japanese TV anime fighting game HUD bust portrait of this exact girl (Takane Yasuko / Afi-chan) in Passione studio cel-shaded anime style. Keep her exact jet-black short high twin-tails with white rabbit-head hair ties, red X-shaped bobby pins, sharp crimson eyes, red-bead choker, white rabbit-head cord necklace, and white-and-black tank top. Dynamic slight 3/4 fighting-game portrait angle with mischievous sharp trickster smirk, crisp crimson-red and dark charcoal manga speedline background, ultra-crisp 2D anime portrait, strictly no text",
+    "quality": "medium",
+    "size": "1024x1024",
+    "n": 1,
+    "output_format": "png",
+    "async": true
+  },
+  "reference_images": [
+    "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/refs/yasuko_canon.jpg"
+  ],
+  "created_at": "2026-11-27T20:11:16.626978+00:00",
+  "result": {
+    "url": "https://oss.990123.pro/codex2api-images/api/1795810301873241944-01-91094036.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=GKef9e5384483858e75269fd5b%2F20261127%2Fgarage%2Fs3%2Faws4_request&X-Amz-Date=20261127T201143Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=9fc65c73e1085ae6d6dd4fb208529a1e752f9ead1981aa83b81faee6e01e5a52",
+    "usage": {}
+  },
+  "image_sha256": "a13a9619f9ec5ea268a94a06d1403600f8f447fe655b23ad5198ee9adfd2942a",
+  "completed": true
+}

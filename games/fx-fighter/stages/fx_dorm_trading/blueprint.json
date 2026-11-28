@@ -1,0 +1,17 @@
+{
+  "preset": "dorm_trading",
+  "external_props": [
+    {
+      "name": "TripoHero_fx_dorm_trading",
+      "glb_path": "/Users/panzheng/Documents/vibe-games/tmp/fx-fighter/stages_cleaned/stage_dorm_trading_clean.glb",
+      "zone": "Zone2_Midground",
+      "pos": [
+        0.0,
+        0.0,
+        -8.8
+      ],
+      "rot_y_deg": 0.0,
+      "scale": 1.15
+    }
+  ]
+}

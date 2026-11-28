@@ -1,0 +1,17 @@
+{
+  "provider": "RightAPI",
+  "model": "gpt-image-2",
+  "quality": "medium",
+  "size": "1024x1024",
+  "task_id": "task_aa4cfbd48390407b9bc68cda13de7efe",
+  "image_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mochiko.png",
+  "prompt_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/game/assets/portraits/portrait_mochiko.prompt.txt",
+  "bytes": 2070999,
+  "sha256": "824f25340e74e0d4773b9acb39b23290004ba57e99cc9bf0abc644c772de82e4",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "generated_at": "2026-11-27T20:10:50.178620+00:00",
+  "usage": {}
+}

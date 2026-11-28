@@ -1,0 +1,61 @@
+{
+  "stage_id": "fx_shibuya_rooftop",
+  "display_name": "深夜涉谷·瑞郎黑天鹅决战天台",
+  "version": "2.0.0",
+  "topology_mode": "3d_arena",
+  "enclosure_type": "outdoor_rooftop",
+  "art_style": "stylized_npr",
+  "interior_config": {
+    "ceiling_height_m": 14.0,
+    "floor_style": "stone",
+    "theme": "shibuya_rooftop",
+    "window_side": "north",
+    "palette": {}
+  },
+  "model": {
+    "glb_path": "stage_main.glb",
+    "props_dir": "props",
+    "has_uv2_lightmaps": true,
+    "has_lod_chain": true,
+    "collision_suffix": "-colonly"
+  },
+  "metrics": {
+    "arena_width_m": 14.8,
+    "arena_depth_m": 12.4,
+    "floor_y_m": 0.0,
+    "ceiling_clearance_m": 14.0,
+    "scale_reference_height_m": 1.56,
+    "enclosure_radius_m": 140.0
+  },
+  "weather_vfx": {
+    "rain_intensity": 0.65,
+    "wetness": 0.55,
+    "puddle_coverage": 0.4,
+    "wind_direction": [
+      0.16,
+      -1.0,
+      0.05
+    ],
+    "ambient_particles": "rain"
+  },
+  "shader_overrides": {
+    "pbr_wetness": 0.55,
+    "pbr_distance_desat": 0.16,
+    "pbr_desat_start_m": 12.0,
+    "pbr_desat_end_m": 58.0,
+    "npr_cel_bands": 3,
+    "npr_shadow_tint": [
+      0.28,
+      0.24,
+      0.38
+    ],
+    "foreground_dither_distance_m": 4.8
+  },
+  "performance_budget": {
+    "max_total_tris": 600000,
+    "max_visible_tris": 350000,
+    "max_draw_calls": 180,
+    "max_materials": 28,
+    "max_vram_mb": 512.0
+  }
+}

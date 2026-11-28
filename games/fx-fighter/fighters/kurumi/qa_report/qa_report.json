@@ -1,0 +1,487 @@
+{
+  "fighter_id": "kurumi",
+  "timestamp": "2026-11-28T03:59:50",
+  "standard": "NPR_3D_FIGHTING_GGST_V1",
+  "summary": {
+    "overall": "WARN",
+    "counts": {
+      "PASS": 21,
+      "WARN": 1,
+      "FAIL": 0,
+      "INFO": 0
+    }
+  },
+  "glb_summary": {
+    "file_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/fighters/kurumi/model.glb",
+    "file_size_mb": 9.12,
+    "generator": "Khronos glTF Blender I/O v5.4.8",
+    "mesh_count": 1,
+    "primitive_count": 1,
+    "total_vertices": 23941,
+    "total_triangles": 35999,
+    "material_count": 1,
+    "material_names": [
+      "tripo_material_d891fe14-d609-496c-8fa3-690064175832"
+    ],
+    "texture_count": 3,
+    "attributes": [
+      "COLOR_0",
+      "COLOR_1",
+      "COLOR_2",
+      "JOINTS_0",
+      "NORMAL",
+      "POSITION",
+      "TANGENT",
+      "TEXCOORD_0",
+      "WEIGHTS_0"
+    ],
+    "bounds_local": {
+      "min": [
+        -0.158,
+        -0.0,
+        -0.3826
+      ],
+      "max": [
+        0.158,
+        1.555,
+        0.3824
+      ],
+      "size": [
+        0.3159,
+        1.555,
+        0.765
+      ]
+    },
+    "skin_count": 1,
+    "joint_count": 78,
+    "morph_target_count": 6,
+    "morph_target_names": [
+      "BattleShout",
+      "HitPain",
+      "KO_Closed",
+      "VictorySmile",
+      "Blink",
+      "MouthOpen"
+    ],
+    "animation_count": 11,
+    "animations": [
+      {
+        "name": "idle",
+        "duration_sec": 1.0,
+        "frames_60hz": 60,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 225,
+          "LINEAR": 9
+        }
+      },
+      {
+        "name": "walk",
+        "duration_sec": 0.8,
+        "frames_60hz": 48,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 220,
+          "LINEAR": 14
+        }
+      },
+      {
+        "name": "jump",
+        "duration_sec": 0.6667,
+        "frames_60hz": 40,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 219,
+          "LINEAR": 15
+        }
+      },
+      {
+        "name": "guard",
+        "duration_sec": 0.5333,
+        "frames_60hz": 32,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 227,
+          "LINEAR": 7
+        }
+      },
+      {
+        "name": "hit",
+        "duration_sec": 0.4,
+        "frames_60hz": 24,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 222,
+          "LINEAR": 12
+        }
+      },
+      {
+        "name": "ko",
+        "duration_sec": 1.0,
+        "frames_60hz": 60,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      },
+      {
+        "name": "punch",
+        "duration_sec": 0.2667,
+        "frames_60hz": 16,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 223,
+          "LINEAR": 11
+        }
+      },
+      {
+        "name": "kick",
+        "duration_sec": 0.5333,
+        "frames_60hz": 32,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 219,
+          "LINEAR": 15
+        }
+      },
+      {
+        "name": "special",
+        "duration_sec": 0.7333,
+        "frames_60hz": 44,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 220,
+          "LINEAR": 14
+        }
+      },
+      {
+        "name": "super",
+        "duration_sec": 0.9333,
+        "frames_60hz": 56,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 220,
+          "LINEAR": 14
+        }
+      },
+      {
+        "name": "victory",
+        "duration_sec": 1.2,
+        "frames_60hz": 72,
+        "channel_count": 234,
+        "interpolations": {
+          "STEP": 217,
+          "LINEAR": 17
+        }
+      }
+    ]
+  },
+  "blender_audit": {
+    "blender_version": "5.4.0 Alpha",
+    "glb_path": "/Users/panzheng/Documents/vibe-games/games/fx-fighter/fighters/kurumi/model.glb",
+    "mesh_objects": 1,
+    "armature_objects": 1,
+    "bone_count": 78,
+    "total_vertices": 23941,
+    "total_triangles": 35999,
+    "total_quads": 0,
+    "non_manifold_edges": 11209,
+    "loose_vertices": 0,
+    "unskinned_vertices": 0,
+    "unskinned_vertex_ratio": 0.0,
+    "over4_influence_vertices": 0,
+    "color_attributes": [
+      "Color",
+      "Color.001",
+      "Color.002"
+    ],
+    "shape_key_count": 6,
+    "shape_keys": [
+      "BattleShout",
+      "HitPain",
+      "KO_Closed",
+      "VictorySmile",
+      "Blink",
+      "MouthOpen"
+    ],
+    "world_bounds_yup": {
+      "min_y_ground": -0.0214,
+      "max_y_head": 1.5153,
+      "height_m": 1.5367,
+      "width_x_m": 0.7888,
+      "depth_z_m": 0.512,
+      "center_x_m": 0.0777
+    },
+    "action_count": 11,
+    "actions": [
+      {
+        "name": "guard",
+        "frame_start": 0.4,
+        "frame_end": 12.8,
+        "frame_span": 12.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1506,
+          "LINEAR": 864
+        }
+      },
+      {
+        "name": "hit",
+        "frame_start": 0.4,
+        "frame_end": 9.6,
+        "frame_span": 9.2,
+        "keyframe_interpolations": {
+          "CONSTANT": 1466,
+          "LINEAR": 1128
+        }
+      },
+      {
+        "name": "idle",
+        "frame_start": 0.4,
+        "frame_end": 24.0,
+        "frame_span": 23.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1490,
+          "LINEAR": 2100
+        }
+      },
+      {
+        "name": "jump",
+        "frame_start": 0.4,
+        "frame_end": 16.0,
+        "frame_span": 15.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1442,
+          "LINEAR": 2360
+        }
+      },
+      {
+        "name": "kick",
+        "frame_start": 0.4,
+        "frame_end": 12.8,
+        "frame_span": 12.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1442,
+          "LINEAR": 1888
+        }
+      },
+      {
+        "name": "ko",
+        "frame_start": 0.4,
+        "frame_end": 24.0,
+        "frame_span": 23.6,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 4020
+        }
+      },
+      {
+        "name": "punch",
+        "frame_start": 0.4,
+        "frame_end": 6.4,
+        "frame_span": 6.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1474,
+          "LINEAR": 688
+        }
+      },
+      {
+        "name": "special",
+        "frame_start": 0.4,
+        "frame_end": 17.6,
+        "frame_span": 17.2,
+        "keyframe_interpolations": {
+          "CONSTANT": 1450,
+          "LINEAR": 2420
+        }
+      },
+      {
+        "name": "super",
+        "frame_start": 0.4,
+        "frame_end": 22.4,
+        "frame_span": 22.0,
+        "keyframe_interpolations": {
+          "CONSTANT": 1450,
+          "LINEAR": 3080
+        }
+      },
+      {
+        "name": "victory",
+        "frame_start": 0.4,
+        "frame_end": 28.8,
+        "frame_span": 28.4,
+        "keyframe_interpolations": {
+          "CONSTANT": 1426,
+          "LINEAR": 4824
+        }
+      },
+      {
+        "name": "walk",
+        "frame_start": 0.4,
+        "frame_end": 19.2,
+        "frame_span": 18.8,
+        "keyframe_interpolations": {
+          "CONSTANT": 1450,
+          "LINEAR": 2640
+        }
+      }
+    ]
+  },
+  "contact_sheet_path": null,
+  "checks": [
+    {
+      "category": "geometry",
+      "id": "file_size",
+      "status": "PASS",
+      "message": "GLB file size 9.12 MB within budget",
+      "details": null
+    },
+    {
+      "category": "geometry",
+      "id": "triangle_budget",
+      "status": "PASS",
+      "message": "Triangle count 35,999 within NPR 60FPS budget",
+      "details": null
+    },
+    {
+      "category": "geometry",
+      "id": "material_budget",
+      "status": "PASS",
+      "message": "Material count 1 within draw-call budget",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "vertex_normals",
+      "status": "PASS",
+      "message": "NORMAL attribute present",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "uv0",
+      "status": "PASS",
+      "message": "TEXCOORD_0 UV channel present",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "smooth_outline_channel",
+      "status": "PASS",
+      "message": "NPR smooth outline / tangent channel detected: ['COLOR_1', 'TANGENT']",
+      "details": null
+    },
+    {
+      "category": "skeleton",
+      "id": "bone_count",
+      "status": "PASS",
+      "message": "78 skin joints within budget",
+      "details": null
+    },
+    {
+      "category": "skeleton",
+      "id": "humanoid_mapping",
+      "status": "PASS",
+      "message": "All 16 core humanoid fighting bone groups matched",
+      "details": null
+    },
+    {
+      "category": "skeleton",
+      "id": "combat_sockets",
+      "status": "PASS",
+      "message": "All standardized combat sockets present",
+      "details": null
+    },
+    {
+      "category": "npr",
+      "id": "facial_blendshapes",
+      "status": "PASS",
+      "message": "6 facial morph targets found",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "clip_count",
+      "status": "PASS",
+      "message": "11 animation clips embedded",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "recommended_coverage",
+      "status": "PASS",
+      "message": "All core fighting animation categories covered",
+      "details": null
+    },
+    {
+      "category": "animation",
+      "id": "npr_stepped_keys",
+      "status": "PASS",
+      "message": "11 clips use STEP (GGST limited-animation) interpolation",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "logic_fps",
+      "status": "PASS",
+      "message": "moves.json locked to 60Hz deterministic logic frames",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "frame_math",
+      "status": "PASS",
+      "message": "All 4 moves pass 60Hz frame-window checks",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "bone_bindings",
+      "status": "PASS",
+      "message": "All hitbox/hurtbox bone bindings exist in GLB skeleton",
+      "details": null
+    },
+    {
+      "category": "frame_data",
+      "id": "anim_clip_bindings",
+      "status": "PASS",
+      "message": "All move anim_clips matched GLB animations",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "grounding",
+      "status": "PASS",
+      "message": "Feet grounded cleanly at Y=-0.0214m",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "height_scale",
+      "status": "PASS",
+      "message": "Evaluated height 1.5367m matches spec 1.555m",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "skinning_weights",
+      "status": "PASS",
+      "message": "Skinning integrity clean (unskinned=0)",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "max_4_influences",
+      "status": "PASS",
+      "message": "All vertices within <=4 bone influences",
+      "details": null
+    },
+    {
+      "category": "blender_audit",
+      "id": "topology_manifold",
+      "status": "WARN",
+      "message": "11209 non-manifold edges detected (can cause Inverted Hull outline artifacts)",
+      "details": null
+    }
+  ]
+}

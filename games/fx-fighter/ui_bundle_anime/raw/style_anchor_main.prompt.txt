@@ -1,0 +1,15 @@
+Professional AAA game UI design sheet and key screen visual anchor for 'FX Fighter Kurumi' (fighting game, landscape layout).
+
+Subject: Complete cohesive fighting game UI style guide mockup for 'FX Fighter Kurumi', showcasing dual top health bar frames, center round timer emblem, bottom super combo gauge, sleek 9-slice modal panel, glossy primary and secondary arcade menu buttons, and metallic combat icons arranged harmoniously on a dark studio canvas.
+
+Art style: Cute vibrant 2026 Japanese TV anime fighting game UI inspired by FX Senshi Kurumi-chan, Granblue Fantasy Versus and Idolmaster pop anime style, glossy rounded pastel sakura pink (#FF7BC8), creamy white (#FFF7FD), mint sky cyan (#5CE1E6) and warm yen-gold (#FFD15C) cel-shaded frames, cute subtle anime sparkles, soft plum-violet outlines (#351E4D), clean playful anime arcade UI plating (NOT dark sci-fi cyberpunk metal).
+
+Material & shape language: glossy enameled candy resin with soft cream highlights and bouncy jelly bevels; plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles.
+
+Cohesive color palette: primary surface #2B1F42, border/metal #FF9CE3, primary accent #FF7BC8, secondary accent #5CE1E6.
+
+Composition: clean orthographic 2D game interface presentation with sharp edges, clear visual hierarchy, high contrast readability, balanced negative space, and consistent lighting from top-left.
+
+Keep placeholder UI zones visually clean without garbled gibberish text or watermarks.
+
+Avoid: blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background.
