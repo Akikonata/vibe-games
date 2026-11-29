@@ -23,55 +23,57 @@ const geoCache = new Map();
 const studGeoCache = new Map();
 
 /**
- * 构建贴合圆柱外侧的弧形扇面棱柱（带轻微缩缝缝隙与圆润倒角视觉）
- * 局部坐标系：沿 +Z 朝向圆柱外侧，Y 轴垂直中心对齐 [0, CELL_HEIGHT]
+ * 构建贴合圆柱外侧的弧形扇面棱柱（横纵 100% 紧密贴合零缝隙，仅保留极细微倒角高光折线）
+ * 局部坐标系：沿 +Z 朝向圆柱外侧，Y 轴垂直中心对齐 [-CELL_HEIGHT/2, +CELL_HEIGHT/2]
  */
-export function getCurvedBlockGeometry(cols, inset = 0.032) {
+export function getCurvedBlockGeometry(cols, inset = 0) {
   const key = `${cols}_${inset.toFixed(3)}`;
   if (geoCache.has(key)) return geoCache.get(key);
 
   const innerR = getTowerRadius(cols);
   const outerR = innerR + BLOCK_DEPTH;
   const fullAngle = (Math.PI * 2) / cols;
-  const gapAngle = Math.min(0.036, fullAngle * 0.07);
-  const halfA = (fullAngle - gapAngle) * 0.5;
-  const h = CELL_HEIGHT - inset * 1.4;
+  const bevelSize = 0.014;
+  const bevelThickness = 0.016;
 
-  // 在 XZ 平面画一个以 (0,0) 为圆心、朝向 +Z（角度从 -halfA 到 +halfA）的圆环扇形 Shape，再沿 Y 拉伸 + 倒角
+  // 精确扣除左右 bevelSize 带来的微小外扩角，让相邻两颗积木边缘严丝合缝贴合、零缝隙且不穿插
+  const bevelAngle = (bevelSize / outerR) * 1.6;
+  const halfA = Math.max(0.01, (fullAngle - bevelAngle) * 0.5);
+  const innerDepth = Math.max(0.1, CELL_HEIGHT - bevelThickness * 2);
+
+  // 在 XZ 平面画一个以 (0,0) 为圆心、朝向 +Z（角度从 -halfA 到 +halfA）的圆环扇形 Shape，再沿 Y 拉伸 + 细腻微倒角
   const segs = 10;
   const shape = new THREE.Shape();
 
-  // Shape 在 XY 平面，稍后 rotateX(-PI/2) 映射为 (x, -z) -> 我们直接按标准角构建后旋转对齐 +Z
   for (let i = 0; i <= segs; i++) {
     const a = -halfA + (i / segs) * (halfA * 2);
-    const x = Math.sin(a) * outerR;
-    const y = Math.cos(a) * outerR;
+    const x = Math.sin(a) * (outerR - bevelSize);
+    const y = Math.cos(a) * (outerR - bevelSize);
     if (i === 0) shape.moveTo(x, y);
     else shape.lineTo(x, y);
   }
   for (let i = segs; i >= 0; i--) {
     const a = -halfA + (i / segs) * (halfA * 2);
-    const x = Math.sin(a) * innerR;
-    const y = Math.cos(a) * innerR;
+    const x = Math.sin(a) * (innerR + bevelSize);
+    const y = Math.cos(a) * (innerR + bevelSize);
     shape.lineTo(x, y);
   }
   shape.closePath();
 
   const extrudeSettings = {
-    depth: h - 0.08,
+    depth: innerDepth,
     bevelEnabled: true,
-    bevelThickness: 0.04,
-    bevelSize: 0.025,
-    bevelSegments: 3,
+    bevelThickness,
+    bevelSize,
+    bevelSegments: 2,
     curveSegments: 8,
   };
 
   const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  // 将 Extrude 的 Z 高度旋转到 Y 轴，使扇形朝向 +Z 且 Y 居中在 [-h/2, +h/2]
+  // 将 Extrude 的 Z 高度旋转到 Y 轴，使扇形朝向 +Z 且总高度严格居中在 [-CELL_HEIGHT/2, +CELL_HEIGHT/2]
   geom.rotateX(-Math.PI / 2);
-  // 此时原 shape 的 +Y 变成了 -Z，再绕 Y 转 180° 让扇形正面朝 +Z
   geom.rotateY(Math.PI);
-  geom.translate(0, -(h - 0.08) * 0.5, 0);
+  geom.translate(0, -innerDepth * 0.5, 0);
   geom.computeVertexNormals();
 
   geoCache.set(key, geom);
