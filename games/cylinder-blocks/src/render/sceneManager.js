@@ -21,9 +21,9 @@ export class SceneManager {
     this.glbAssets = glbAssets;
     this.callbacks = callbacks;
 
-    this.cols = 12;
-    this.rows = 14;
-    this.dangerRow = 12;
+    this.cols = 24;
+    this.rows = 16;
+    this.dangerRow = 14;
 
     this.currentAngle = 0; // 圆柱当前 Y 旋转角（弧度）
     this.targetAngle = 0;
@@ -67,9 +67,9 @@ export class SceneManager {
 
     this.scene = new THREE.Scene();
 
-    this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    this.baseCamPos = new THREE.Vector3(0, 6.8, 19.6);
-    this.camLookY = 4.65;
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    this.baseCamPos = new THREE.Vector3(0, 6.2, 18.2);
+    this.camLookY = 5.0;
     this.camera.position.copy(this.baseCamPos);
     this.camera.lookAt(0, this.camLookY, 0);
 
@@ -134,7 +134,7 @@ export class SceneManager {
 
     this.fx = new FxManager(this.towerRoot, this.glbAssets);
 
-    this.refreshDecorModels({ cols: 20, rows: 14, dangerRow: 12, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
+    this.refreshDecorModels({ cols: 24, rows: 16, dangerRow: 14, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
   }
 
   refreshDecorModels({ cols, rows, dangerRow, coreHex = '#EED6BC', accentHex = '#FF8FA3', isCrownPass = false }) {
@@ -147,31 +147,32 @@ export class SceneManager {
 
     this._clearGroup(this.staticDecorGroup);
 
-    // 1. 圆柱核心温润原木柱芯（含竖向木格刻线 + 横向层线，让 360° 槽位清晰可读）
-    const coreGeo = new THREE.CylinderGeometry(r - 0.02, r - 0.02, towerH + 0.15, cols, 1);
+    // 1. 开放式不封顶原木柱芯（顶端开放无实体封盖，留出通透上方空间）
+    const visibleCoreH = (dangerRow + 1.2) * CELL_HEIGHT;
+    const coreGeo = new THREE.CylinderGeometry(r - 0.02, r - 0.02, visibleCoreH, cols, 1, false);
     const coreMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(coreHex),
       roughness: 0.62,
       metalness: 0.04,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    coreMesh.position.y = BASE_Y_OFFSET + towerH * 0.5;
+    coreMesh.position.y = BASE_Y_OFFSET + visibleCoreH * 0.5;
     coreMesh.receiveShadow = true;
     this.staticDecorGroup.add(coreMesh);
 
-    // 柔和清晰的竖向列槽导向线 + 横向层环刻线，让 360° 网格对齐一眼可读
+    // 柔和清晰的竖向列槽导向线 + 横向层环刻线
     const vLineMat = new THREE.LineBasicMaterial({ color: '#9E6E47', transparent: true, opacity: 0.42 });
     for (let c = 0; c < cols; c++) {
       const a = ((c + 0.5) / cols) * Math.PI * 2;
       const pts = [
         new THREE.Vector3(Math.sin(a) * (r + 0.008), BASE_Y_OFFSET, Math.cos(a) * (r + 0.008)),
-        new THREE.Vector3(Math.sin(a) * (r + 0.008), BASE_Y_OFFSET + towerH, Math.cos(a) * (r + 0.008)),
+        new THREE.Vector3(Math.sin(a) * (r + 0.008), BASE_Y_OFFSET + visibleCoreH, Math.cos(a) * (r + 0.008)),
       ];
       this.staticDecorGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), vLineMat));
     }
-    const hLineMat = new THREE.LineBasicMaterial({ color: '#A87850', transparent: true, opacity: 0.26 });
-    const ringSegs = Math.max(36, cols * 3);
-    for (let row = 1; row < rows; row++) {
+    const hLineMat = new THREE.LineBasicMaterial({ color: '#A87850', transparent: true, opacity: 0.25 });
+    const ringSegs = Math.max(48, cols * 3);
+    for (let row = 1; row <= dangerRow; row++) {
       const y = BASE_Y_OFFSET + row * CELL_HEIGHT;
       const pts = [];
       for (let i = 0; i <= ringSegs; i++) {
@@ -181,64 +182,89 @@ export class SceneManager {
       this.staticDecorGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), hLineMat));
     }
 
-    // 顶部警戒红线环（dangerRow）
-    const dangerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(r + BLOCK_DEPTH + 0.08, 0.032, 10, 56),
-      new THREE.MeshStandardMaterial({
-        color: '#FF5E7E',
-        emissive: '#FF3B66',
-        emissiveIntensity: 0.5,
+    // 2. 虚拟上限警戒面（开放式不封顶，仅用晶莹半透明全息警戒环面 + 虚线光环标示封顶高度）
+    const ceilingY = BASE_Y_OFFSET + dangerRow * CELL_HEIGHT;
+    const outerR = r + BLOCK_DEPTH;
+    const ceilingGroup = new THREE.Group();
+    ceilingGroup.position.y = ceilingY;
+
+    // 极淡半透明全息上限圆环面（标出虚拟上限平面）
+    const limitDisc = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.02, outerR + 0.14, 64),
+      new THREE.MeshBasicMaterial({
+        color: isCrownPass ? '#FFD166' : '#FF7F9E',
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
       })
     );
-    dangerRing.rotation.x = Math.PI / 2;
-    dangerRing.position.y = BASE_Y_OFFSET + dangerRow * CELL_HEIGHT;
-    this.staticDecorGroup.add(dangerRing);
-    this.dangerRing = dangerRing;
+    limitDisc.rotation.x = -Math.PI / 2;
+    ceilingGroup.add(limitDisc);
 
-    // 2. Tripo 3D 原木旋转圆盘底座
-    const baseModel = this.glbAssets.instantiate('tower_base', (r + BLOCK_DEPTH) * 2.38);
+    // 精致虚线发光上限环（围绕外圈一格一格闪烁）
+    const dashCount = cols;
+    const dashGeo = new THREE.BoxGeometry((outerR * 2 * Math.PI) / cols * 0.56, 0.036, 0.045);
+    const dashMat = new THREE.MeshBasicMaterial({
+      color: isCrownPass ? '#FFBE0B' : '#FF5E7E',
+      transparent: true,
+      opacity: 0.86,
+    });
+    for (let i = 0; i < dashCount; i++) {
+      const a = (i / dashCount) * Math.PI * 2;
+      const dash = new THREE.Mesh(dashGeo, dashMat);
+      dash.position.set(Math.sin(a) * (outerR + 0.1), 0, Math.cos(a) * (outerR + 0.1));
+      dash.rotation.y = a;
+      ceilingGroup.add(dash);
+    }
+
+    // 细内发光环
+    const innerGlowRing = new THREE.Mesh(
+      new THREE.TorusGeometry(outerR + 0.1, 0.018, 8, 64),
+      new THREE.MeshBasicMaterial({
+        color: isCrownPass ? '#FFE066' : '#FF9EB5',
+        transparent: true,
+        opacity: 0.55,
+      })
+    );
+    innerGlowRing.rotation.x = Math.PI / 2;
+    ceilingGroup.add(innerGlowRing);
+
+    this.staticDecorGroup.add(ceilingGroup);
+    this.dangerRing = ceilingGroup;
+    this.crownNode = null;
+
+    // 3. Tripo 3D 原木旋转圆盘底座
+    const baseModel = this.glbAssets.instantiate('tower_base', outerR * 2.32);
     baseModel.position.y = 0;
     this.staticDecorGroup.add(baseModel);
 
-    // 3. 顶部原木封盖 + Tripo 3D 发条风车皇冠雕塑
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(r + 0.16, r + 0.22, 0.24, 36),
-      new THREE.MeshStandardMaterial({
-        color: isCrownPass ? '#FFD166' : '#E2B686',
-        roughness: isCrownPass ? 0.25 : 0.45,
-        metalness: isCrownPass ? 0.35 : 0.05,
-      })
-    );
-    cap.position.y = BASE_Y_OFFSET + towerH + 0.12;
-    cap.castShadow = true;
-    this.staticDecorGroup.add(cap);
-
-    this.crownNode = this.glbAssets.instantiate('tower_crown', isCrownPass ? 2.5 : 2.1);
-    this.crownNode.position.y = BASE_Y_OFFSET + towerH + 0.2;
-    if (isCrownPass) {
-      // 皇冠特权卡金色微光环
-      const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(r * 0.72, 0.055, 10, 36),
-        new THREE.MeshStandardMaterial({ color: '#FFE066', emissive: '#FFAA00', emissiveIntensity: 0.65 })
-      );
-      halo.rotation.x = Math.PI / 2;
-      halo.position.y = 0.28;
-      this.crownNode.add(halo);
-    }
-    this.staticDecorGroup.add(this.crownNode);
-
-    // 腾出左右视野后拉近镜头，让主角圆柱塔与 1:1 方形积木更加饱满大气
+    // 精确包围盒自适应定焦：无顶部封盖后垂直视野更通透，完整呈现底座到开放虚拟上限面！
     this._updateCameraFraming();
   }
 
   _updateCameraFraming() {
-    const aspect = this.camera ? this.camera.aspect : 0.55;
-    const baseZ = this.cols >= 24 ? 18.8 : this.cols >= 22 ? 17.6 : 16.4;
-    const narrowBoost = aspect < 0.52 ? (0.52 - aspect) * 12.0 : 0;
-    this.baseCamPos.set(0, 6.2, baseZ + narrowBoost);
-    this.camLookY = 4.3;
+    if (!this.camera) return;
+    const aspect = Math.max(0.45, this.camera.aspect || 0.8);
+    const outerR = getTowerRadius(this.cols) + BLOCK_DEPTH;
+    // 完整可视垂直高度：底部底座(0) -> 开放虚拟上限面 + 上方悬停积木余白
+    const topY = BASE_Y_OFFSET + (this.dangerRow + 2.4) * CELL_HEIGHT;
+    const totalH = topY + 0.45;
+    const midY = topY * 0.49;
+
+    const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
+    const tanHalfV = Math.tan(vFovRad * 0.5);
+    const tanHalfH = tanHalfV * aspect;
+
+    // 垂直完整不裁顶底
+    const distV = (totalH * 0.53) / tanHalfV + outerR * 0.95;
+    // 水平完整且尽量近景显得粗壮大气
+    const needHalfW = outerR * 1.38;
+    const distH = needHalfW / tanHalfH + outerR * 0.45;
+
+    const camZ = Math.max(distV, distH);
+    this.baseCamPos.set(0, midY + 1.1, camZ);
+    this.camLookY = midY - 0.1;
   }
 
   /**
@@ -297,8 +323,8 @@ export class SceneManager {
 
     const { piece, anchorCol, dropRow, previewClearRows, valid } = aimPreview;
     const isClearHighlight = previewClearRows.length > 0;
-    // 将悬停积木放在塔身上部清晰视野内（绝不顶出顶部 HUD），方便一眼对比悬停块与下方落点
-    const hoverBaseRow = Math.min(this.dangerRow - 1.2, Math.max((dropRow >= 0 ? dropRow : 0) + 4.2, 8.2));
+    // 悬停积木舒适悬浮在虚拟上限面稍下方/上方清晰视野内
+    const hoverBaseRow = Math.min(this.dangerRow - 1.5, Math.max((dropRow >= 0 ? dropRow : 0) + 4.2, 9.8));
     this._lastHoverBaseRow = hoverBaseRow;
 
     const guideOuterR = getTowerRadius(this.cols) + BLOCK_DEPTH * 0.55;
@@ -554,8 +580,8 @@ export class SceneManager {
   resize() {
     const parent = this.canvas.parentElement;
     if (!parent) return;
-    const w = Math.max(240, parent.clientWidth);
-    const h = Math.max(320, parent.clientHeight);
+    const w = Math.max(200, parent.clientWidth);
+    const h = Math.max(200, parent.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -580,10 +606,9 @@ export class SceneManager {
       this.currentAngle += (this.targetAngle - this.currentAngle) * Math.min(1, dt * 16);
       this.towerRoot.rotation.y = this.currentAngle;
 
-      // 2. 顶部风车皇冠常驻慢转 + 消层欢快狂转
-      if (this.crownNode) {
-        this.crownSpinBoost = Math.max(0, this.crownSpinBoost - dt * 10);
-        this.crownNode.rotation.y += (0.55 + this.crownSpinBoost) * dt;
+      // 2. 虚拟上限警戒环慢速旋转呼应开放柱顶
+      if (this.dangerRing) {
+        this.dangerRing.rotation.y += 0.18 * dt;
       }
 
       // 3. 顶部悬停积木轻微悬浮呼吸

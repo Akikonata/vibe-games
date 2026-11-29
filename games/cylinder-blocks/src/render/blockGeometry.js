@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { BLOCK_COLORS, CELL_TYPES, RAINBOW_COLOR } from '../core/constants.js';
 
-export const CELL_HEIGHT = 0.62;
-export const BLOCK_DEPTH = 0.52;
+export const CELL_HEIGHT = 0.52;
+export const BLOCK_DEPTH = 0.45;
 
 /**
  * 严格 1:1 正方形外弧面公式：
@@ -85,8 +85,8 @@ export function getCurvedBlockGeometry(cols, inset = 0) {
  */
 export function getStudGeometry() {
   if (studGeoCache.has('stud')) return studGeoCache.get('stud');
-  // 居中单颗圆润乐高 1×1 方块凸点，视觉强化 1:1 正方形单格感
-  const g = new THREE.CylinderGeometry(0.155, 0.165, 0.085, 20);
+  // 居中单颗圆润乐高 1×1 方块凸点（随 0.52 精致颗粒等比缩放）
+  const g = new THREE.CylinderGeometry(0.13, 0.138, 0.072, 20);
   g.rotateX(Math.PI / 2); // 朝向 +Z
   studGeoCache.set('stud', g);
   return g;
@@ -252,29 +252,29 @@ export function createUnifiedObstacleMesh(cols, type, hp = 1, glbAssets = null) 
     brick.receiveShadow = true;
     group.add(brick);
 
-    // 2. 外弧面立体加固木框 + X 形交叉木板条（经典游戏木箱强辨识造型）
+    // 2. 外弧面立体加固木框 + X 形交叉木板条（按 0.52 颗粒等比精致缩放，严丝合缝不越界）
     const frameMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#8E5122'),
       roughness: 0.52,
       metalness: 0.08,
     });
-    const faceZ = outerR + 0.015;
-    const barT = 0.075;
-    const span = 0.52;
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(span, barT, 0.045), frameMat);
-    topBar.position.set(0, 0.22, faceZ);
-    const botBar = new THREE.Mesh(new THREE.BoxGeometry(span, barT, 0.045), frameMat);
-    botBar.position.set(0, -0.22, faceZ);
-    const leftBar = new THREE.Mesh(new THREE.BoxGeometry(barT, span, 0.045), frameMat);
-    leftBar.position.set(-0.22, 0, faceZ);
-    const rightBar = new THREE.Mesh(new THREE.BoxGeometry(barT, span, 0.045), frameMat);
-    rightBar.position.set(0.22, 0, faceZ);
+    const faceZ = outerR + 0.012;
+    const barT = 0.062;
+    const span = 0.44;
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(span, barT, 0.038), frameMat);
+    topBar.position.set(0, 0.185, faceZ);
+    const botBar = new THREE.Mesh(new THREE.BoxGeometry(span, barT, 0.038), frameMat);
+    botBar.position.set(0, -0.185, faceZ);
+    const leftBar = new THREE.Mesh(new THREE.BoxGeometry(barT, span, 0.038), frameMat);
+    leftBar.position.set(-0.185, 0, faceZ);
+    const rightBar = new THREE.Mesh(new THREE.BoxGeometry(barT, span, 0.038), frameMat);
+    rightBar.position.set(0.185, 0, faceZ);
 
-    const diag1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.068, 0.036), frameMat);
-    diag1.position.set(0, 0, faceZ - 0.005);
+    const diag1 = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.056, 0.03), frameMat);
+    diag1.position.set(0, 0, faceZ - 0.004);
     diag1.rotation.z = Math.PI / 4;
-    const diag2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.068, 0.036), frameMat);
-    diag2.position.set(0, 0, faceZ - 0.005);
+    const diag2 = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.056, 0.03), frameMat);
+    diag2.position.set(0, 0, faceZ - 0.004);
     diag2.rotation.z = -Math.PI / 4;
     group.add(topBar, botBar, leftBar, rightBar, diag1, diag2);
 
@@ -286,14 +286,14 @@ export function createUnifiedObstacleMesh(cols, type, hp = 1, glbAssets = null) 
       roughness: 0.22,
       metalness: 0.55,
     });
-    const rivetGeo = new THREE.SphereGeometry(0.036, 10, 10);
-    for (const [rx, ry] of [[-0.21, 0.21], [0.21, 0.21], [-0.21, -0.21], [0.21, -0.21]]) {
+    const rivetGeo = new THREE.SphereGeometry(0.03, 10, 10);
+    for (const [rx, ry] of [[-0.175, 0.175], [0.175, 0.175], [-0.175, -0.175], [0.175, -0.175]]) {
       const rv = new THREE.Mesh(rivetGeo, brassMat);
-      rv.position.set(rx, ry, faceZ + 0.024);
+      rv.position.set(rx, ry, faceZ + 0.02);
       group.add(rv);
     }
-    const lockPlate = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), brassMat);
-    lockPlate.position.set(0, 0, faceZ + 0.035);
+    const lockPlate = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), brassMat);
+    lockPlate.position.set(0, 0, faceZ + 0.028);
     lockPlate.scale.set(1, 1, 0.55);
     lockPlate.userData.cratePulse = true;
     group.add(lockPlate);

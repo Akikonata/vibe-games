@@ -33,8 +33,8 @@ const GOAL_META = {
 };
 
 export class HudView {
-  constructor(rootEl, uiBundle, callbacks) {
-    this.root = rootEl;
+  constructor(slots, uiBundle, callbacks) {
+    this.slots = slots;
     this.ui = uiBundle;
     this.cb = callbacks;
     this._buildDom();
@@ -49,7 +49,7 @@ export class HudView {
   }
 
   _buildDom() {
-    this.root.innerHTML = `
+    this.slots.top.innerHTML = `
       <header class="hud-top">
         <div class="hud-top-row">
           <div class="hud-left-actions">
@@ -84,7 +84,7 @@ export class HudView {
 
           <div class="hud-next-box" title="下一块预览">
             <span class="next-label">下块</span>
-            <canvas id="hud-next-canvas" width="54" height="54"></canvas>
+            <canvas id="hud-next-canvas" width="46" height="46"></canvas>
           </div>
         </div>
 
@@ -98,7 +98,9 @@ export class HudView {
           </div>
         </div>
       </header>
+    `;
 
+    this.slots.overlay.innerHTML = `
       <div class="hud-center-banners">
         <div class="clear-preview-toast hidden" id="hud-clear-preview">✨ 满圈消层就绪！轻点直落</div>
         <div class="tool-targeting-banner hidden" id="hud-tool-banner">
@@ -107,15 +109,13 @@ export class HudView {
         </div>
         <div class="combo-float-layer" id="hud-float-layer"></div>
       </div>
+    `;
 
+    this.slots.bottom.innerHTML = `
       <footer class="hud-bottom">
-        <div class="hud-tip-line" id="hud-tip-line">左右拖动转塔 · 轻点屏幕直接落块</div>
-
         <div class="hud-controls-row">
-          <button type="button" class="ctrl-mini-btn" id="btn-turn-left" aria-label="向左转塔">⟲</button>
           <button type="button" class="btn-ui btn-secondary-ui ctrl-rotate-btn" id="btn-rotate-piece">↻ 旋转积木</button>
           <button type="button" class="btn-ui btn-primary-ui ctrl-drop-btn" id="btn-drop-piece">⬇ 轻点落块</button>
-          <button type="button" class="ctrl-mini-btn" id="btn-turn-right" aria-label="向右转塔">⟳</button>
         </div>
 
         <div class="hud-props-bar" id="hud-props-bar">
@@ -130,37 +130,38 @@ export class HudView {
       </footer>
     `;
 
-    // 绑定事件
-    this.root.querySelector('#btn-open-map').addEventListener('click', () => this.cb.onOpenMap?.());
-    this.root.querySelector('#hud-level-pill').addEventListener('click', () => this.cb.onOpenMap?.());
-    this.root.querySelector('#btn-open-shop').addEventListener('click', () => this.cb.onOpenShop?.());
-    this.root.querySelector('#btn-audio-toggle').addEventListener('click', () => this.cb.onToggleAudio?.());
-    this.root.querySelector('#btn-rotate-piece').addEventListener('click', () => this.cb.onRotatePiece?.());
-    this.root.querySelector('#btn-drop-piece').addEventListener('click', () => this.cb.onDropPiece?.());
-    this.root.querySelector('#btn-turn-left').addEventListener('click', () => this.cb.onTurnStep?.(-1));
-    this.root.querySelector('#btn-turn-right').addEventListener('click', () => this.cb.onTurnStep?.(1));
-    this.root.querySelector('#btn-cancel-tool').addEventListener('click', () => this.cb.onCancelTool?.());
+    const q = (sel) =>
+      this.slots.top.querySelector(sel) ||
+      this.slots.overlay.querySelector(sel) ||
+      this.slots.bottom.querySelector(sel);
 
-    this.root.querySelectorAll('.prop-slot-btn').forEach((btn) => {
+    q('#btn-open-map').addEventListener('click', () => this.cb.onOpenMap?.());
+    q('#hud-level-pill').addEventListener('click', () => this.cb.onOpenMap?.());
+    q('#btn-open-shop').addEventListener('click', () => this.cb.onOpenShop?.());
+    q('#btn-audio-toggle').addEventListener('click', () => this.cb.onToggleAudio?.());
+    q('#btn-rotate-piece').addEventListener('click', () => this.cb.onRotatePiece?.());
+    q('#btn-drop-piece').addEventListener('click', () => this.cb.onDropPiece?.());
+    q('#btn-cancel-tool').addEventListener('click', () => this.cb.onCancelTool?.());
+
+    this.slots.bottom.querySelectorAll('.prop-slot-btn').forEach((btn) => {
       btn.addEventListener('click', () => this.cb.onClickProp?.(btn.dataset.prop));
     });
 
-    this.elLevelNum = this.root.querySelector('#hud-level-num');
-    this.elLevelBadge = this.root.querySelector('#hud-level-badge');
-    this.elCoinVal = this.root.querySelector('#hud-coin-val');
-    this.elMovesBox = this.root.querySelector('#hud-moves-box');
-    this.elMovesVal = this.root.querySelector('#hud-moves-val');
-    this.elGoalsWrap = this.root.querySelector('#hud-goals-wrap');
-    this.elNextCanvas = this.root.querySelector('#hud-next-canvas');
-    this.elChapterLabel = this.root.querySelector('#hud-chapter-label');
-    this.elFeverText = this.root.querySelector('#hud-fever-text');
-    this.elFeverFill = this.root.querySelector('#hud-fever-fill');
-    this.elClearPreview = this.root.querySelector('#hud-clear-preview');
-    this.elToolBanner = this.root.querySelector('#hud-tool-banner');
-    this.elToolBannerText = this.root.querySelector('#hud-tool-banner-text');
-    this.elTipLine = this.root.querySelector('#hud-tip-line');
-    this.elFloatLayer = this.root.querySelector('#hud-float-layer');
-    this.elAudioBtn = this.root.querySelector('#btn-audio-toggle');
+    this.elLevelNum = q('#hud-level-num');
+    this.elLevelBadge = q('#hud-level-badge');
+    this.elCoinVal = q('#hud-coin-val');
+    this.elMovesBox = q('#hud-moves-box');
+    this.elMovesVal = q('#hud-moves-val');
+    this.elGoalsWrap = q('#hud-goals-wrap');
+    this.elNextCanvas = q('#hud-next-canvas');
+    this.elChapterLabel = q('#hud-chapter-label');
+    this.elFeverText = q('#hud-fever-text');
+    this.elFeverFill = q('#hud-fever-fill');
+    this.elClearPreview = q('#hud-clear-preview');
+    this.elToolBanner = q('#hud-tool-banner');
+    this.elToolBannerText = q('#hud-tool-banner-text');
+    this.elFloatLayer = q('#hud-float-layer');
+    this.elAudioBtn = q('#btn-audio-toggle');
   }
 
   render(snapshot, storeData) {
@@ -230,8 +231,6 @@ export class HudView {
       this.elToolBanner.classList.add('hidden');
     }
 
-    this.elTipLine.textContent = level.tip;
-
     // 渲染 Next 方块小图
     this._drawNextPiece(nextQueue?.[0]);
 
@@ -240,7 +239,7 @@ export class HudView {
       ? (clearN === 0 ? 'rainbow' : 'mallet')
       : null;
 
-    this.root.querySelectorAll('.prop-slot-btn').forEach((btn) => {
+    this.slots.bottom.querySelectorAll('.prop-slot-btn').forEach((btn) => {
       const pid = btn.dataset.prop;
       const count = storeData.props[pid] || 0;
       const badge = btn.querySelector('.prop-count');

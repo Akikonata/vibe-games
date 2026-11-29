@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>旋木奇塔 · 3D 马卡龙圆柱方块（1000关）</title>
-  <link rel="stylesheet" href="./styles/main.css?v=20261130h" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261130i" />
   <script type="importmap">
     {
       "imports": {
@@ -15,8 +15,12 @@
 </head>
 <body>
   <div id="app">
-    <canvas id="three-canvas"></canvas>
-    <div id="hud-layer"></div>
+    <div id="hud-top-slot"></div>
+    <div id="stage-viewport">
+      <canvas id="three-canvas"></canvas>
+      <div id="stage-overlay-slot"></div>
+    </div>
+    <div id="hud-bottom-slot"></div>
 
     <!-- 治愈马卡龙开屏封面 -->
     <div class="splash-overlay" id="splash-overlay">
@@ -47,6 +51,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=20261130h"></script>
+  <script type="module" src="./src/main.js?v=20261130i"></script>
 </body>
 </html>

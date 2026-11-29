@@ -17,7 +17,11 @@ import { loadUiBundle } from './ui/ui_bundle_loader.js';
 
 const appRoot = document.getElementById('app');
 const canvasEl = document.getElementById('three-canvas');
-const hudLayerEl = document.getElementById('hud-layer');
+const hudSlots = {
+  top: document.getElementById('hud-top-slot'),
+  overlay: document.getElementById('stage-overlay-slot'),
+  bottom: document.getElementById('hud-bottom-slot'),
+};
 const splashEl = document.getElementById('splash-overlay');
 const splashStatusEl = document.getElementById('splash-status');
 const splashPlayBtn = document.getElementById('splash-play-btn');
@@ -413,7 +417,7 @@ async function boot() {
     uiBundle = bundleRes;
     applyUiAssetsStyling(uiBundle);
 
-    hud = new HudView(hudLayerEl, uiBundle, {
+    hud = new HudView(hudSlots, uiBundle, {
       onOpenMap: openMap,
       onOpenShop: openShop,
       onToggleAudio: () => {
@@ -462,6 +466,9 @@ async function boot() {
     });
 
     bindKeyboard();
+
+    // HUD 挂载完毕后触发一次精确 resize，确保三段式中间 3D 视窗拿到最终像素高度
+    sceneMgr.resize();
 
     // 预加载当前进度关作为开屏背景的活体 3D 塔！
     const initLv = Math.min(1000, Math.max(1, store.data.currentLevel || 1));

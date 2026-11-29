@@ -42,7 +42,9 @@ html, body {
   max-width: 540px;
   margin: 0 auto;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 30%, var(--bg-top) 0%, var(--bg-bottom) 100%);
   box-shadow: 0 0 60px rgba(96, 52, 24, 0.18);
   transition: background 0.5s ease;
 }
@@ -51,6 +53,20 @@ html, body {
   body {
     background: linear-gradient(135deg, #F6E2D3 0%, #EAD6EE 50%, #D9F0EC 100%);
   }
+}
+
+#hud-top-slot {
+  flex: 0 0 auto;
+  z-index: 10;
+  padding: max(8px, env(safe-area-inset-top)) 10px 4px;
+}
+
+#stage-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  width: 100%;
+  overflow: hidden;
 }
 
 #three-canvas {
@@ -66,25 +82,28 @@ html, body {
   cursor: grabbing;
 }
 
-#hud-layer {
+#stage-overlay-slot {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  z-index: 8;
 }
 
-#hud-layer button {
+#stage-overlay-slot button {
   pointer-events: auto;
 }
 
-/* ---------- 顶部 HUD ---------- */
+#hud-bottom-slot {
+  flex: 0 0 auto;
+  z-index: 10;
+  padding: 4px 10px max(10px, env(safe-area-inset-bottom));
+}
+
+/* ---------- 顶部 HUD（紧凑精致，给中间 3D 视窗腾出最大空间） ---------- */
 .hud-top {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .hud-top-row {
@@ -467,54 +486,27 @@ html, body {
 .hud-bottom {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.hud-tip-line {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: #7A4B2E;
-  background: rgba(255, 250, 242, 0.8);
-  padding: 4px 12px;
-  border-radius: 999px;
-  align-self: center;
-  max-width: 96%;
+  gap: 6px;
 }
 
 .hud-controls-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-.ctrl-mini-btn {
-  width: 44px;
-  height: 46px;
-  border-radius: 16px;
-  border: 2.5px solid #D9A773;
-  background: linear-gradient(180deg, #FFFDF8 0%, #F7DFC3 100%);
-  box-shadow: 0 4px 0 #C18954;
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--wood-dark);
-  cursor: pointer;
-}
-
-.ctrl-mini-btn:active { transform: translateY(2px); }
-
-.ctrl-rotate-btn { flex: 1; height: 48px; font-size: 15px; }
-.ctrl-drop-btn { flex: 1.25; height: 48px; font-size: 16px; }
+.ctrl-rotate-btn { flex: 1; height: 46px; font-size: 15px; }
+.ctrl-drop-btn { flex: 1.25; height: 46px; font-size: 16px; }
 
 .hud-props-bar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
-  padding: 8px;
-  border-radius: 22px;
-  background: rgba(255, 250, 242, 0.92);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgba(255, 250, 242, 0.94);
   border: 2.5px solid #E4BA8C;
-  box-shadow: 0 8px 20px rgba(109, 66, 38, 0.16);
+  box-shadow: 0 6px 16px rgba(109, 66, 38, 0.14);
 }
 
 .prop-slot-btn {

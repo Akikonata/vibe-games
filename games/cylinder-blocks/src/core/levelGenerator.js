@@ -34,21 +34,21 @@ export function getPinBadge(pinType) {
 }
 
 function chooseCols(levelId, chapterId, pinType) {
-  // 默认 20 列/圈（1:1 完美方形积木且圆柱粗壮敦实），高阶章节涵盖 18 / 20 / 22 / 24 列
-  if (levelId <= 500) return 20;
+  // 默认 24 列/圈（1:1 严格方形且圆柱更粗壮，正面多展示两列），高阶章节涵盖 22 / 24 / 26 / 28 列
+  if (levelId <= 500) return 24;
   if (chapterId === 6) {
-    return (levelId % 2 === 0) ? 22 : 18;
+    return (levelId % 2 === 0) ? 26 : 22;
   }
   if (chapterId === 7 || chapterId === 8) {
-    return (pinType === 'boss' || levelId % 3 === 0) ? 22 : 20;
+    return (pinType === 'boss' || levelId % 3 === 0) ? 26 : 24;
   }
   if (chapterId === 9) {
-    return (pinType === 'boss' || pinType === 'super_pin') ? 24 : 22;
+    return (pinType === 'boss' || pinType === 'super_pin') ? 28 : 26;
   }
   // Chapter 10 (901-1000)
-  if (levelId === 1000) return 24;
-  if (pinType === 'boss') return 22;
-  return (levelId % 4 === 0) ? 22 : 20;
+  if (levelId === 1000) return 28;
+  if (pinType === 'boss') return 26;
+  return (levelId % 4 === 0) ? 26 : 24;
 }
 
 export function generateLevel(levelId) {
@@ -60,8 +60,8 @@ export function generateLevel(levelId) {
   const rng = createPRNG(id * 7919 + 104729);
 
   const cols = chooseCols(id, chapterId, pinType);
-  const rows = 14;
-  const dangerRow = 12;
+  const rows = 16;
+  const dangerRow = 14;
 
   // 允许的方块池
   const basePieces = ['I', 'O', 'T', 'L', 'J', 'S', 'Z'];
@@ -87,7 +87,7 @@ export function generateLevel(levelId) {
     return true;
   };
 
-  // 第 1 关：精心编排的新手爽关（底层已预填 10/12，只需落 1 块即可立刻体验 360° 满圈爆裂！）
+  // 第 1 关：精心编排的新手爽关（预置 3 排丰满底盘，落 1 块立刻触发 360° 满圈爆裂！）
   if (id === 1) {
     for (let c = 0; c < cols; c++) {
       if (c !== 0 && c !== 1) {
@@ -95,8 +95,13 @@ export function generateLevel(levelId) {
       }
     }
     for (let c = 0; c < cols; c++) {
-      if (c !== 0 && c !== 1 && c !== 6 && c !== 7) {
+      if (c !== 0 && c !== 1 && c !== 8 && c !== 9) {
         putCell(1, c, CELL_TYPES.NORMAL, (c + 2) % BLOCK_COLORS.length, 1);
+      }
+    }
+    for (let c = 2; c < cols - 2; c++) {
+      if (c % 5 !== 0) {
+        putCell(2, c, CELL_TYPES.NORMAL, (c + 4) % BLOCK_COLORS.length, 1);
       }
     }
     return {
@@ -109,7 +114,7 @@ export function generateLevel(levelId) {
       cols,
       rows,
       dangerRow,
-      maxMoves: 14,
+      maxMoves: 16,
       goals: [{ type: 'rings', target: 2, label: '消除整圈' }],
       initialCells,
       piecePool: ['O', 'I', 'L', 'T', 'MINI3', 'CORNER3'],
@@ -163,13 +168,13 @@ export function generateLevel(levelId) {
   // ---- 常规 & 高阶 3 ~ 1000 关确定性构建 ----
   const progression = Math.min(1, (id - 1) / 999);
 
-  // 预置基础地形层数（从底向上连续支撑，保证不悬空）
-  let baseRows = 2;
-  if (pinType === 'relax') baseRows = 2;
-  else if (pinType === 'normal') baseRows = id > 120 ? 3 : 2;
-  else if (pinType === 'hard_pin') baseRows = id > 200 ? 4 : 3;
-  else if (pinType === 'super_pin') baseRows = id > 100 ? 4 : 3;
-  else if (pinType === 'boss') baseRows = id >= 500 ? 5 : 4;
+  // 预置基础地形层数（比原先多加 1~2 排，底盘更有厚重积木塔层次感且严格落地无悬空）
+  let baseRows = 4;
+  if (pinType === 'relax') baseRows = 3;
+  else if (pinType === 'normal') baseRows = id > 120 ? 4 : 3;
+  else if (pinType === 'hard_pin') baseRows = id > 200 ? 5 : 4;
+  else if (pinType === 'super_pin') baseRows = id > 100 ? 5 : 4;
+  else if (pinType === 'boss') baseRows = id >= 500 ? 6 : 5;
 
   // 在底层 0..baseRows-1 放置预置方块：
   // 爽关/常规关采用「连续友好缺口」，让玩家旋转圆柱一眼找到嵌槽爽感；
@@ -295,13 +300,13 @@ export function generateLevel(levelId) {
     goals.push({ type: 'stone', target: stoneCount, label: '击碎发条石' });
   }
 
-  // ---- 步数预算（适配 16–22 列大圆柱每圈体积与锯齿卡点节奏）----
-  const prefilledCredit = Math.floor(initialCells.length * 0.52);
+  // ---- 步数预算（适配 22–28 列大圆柱 + 丰满 3–6 排预置底盘）----
+  const prefilledCredit = Math.floor(initialCells.length * 0.56);
   const effectiveCellsNeeded = Math.max(
-    cols * 1.9,
+    cols * 1.8,
     ringTarget * cols - prefilledCredit + frostCount * 1.4 + stoneCount * 2.0 + starpodCount * 1.6
   );
-  const idealMoves = Math.ceil(effectiveCellsNeeded / 2.4);
+  const idealMoves = Math.ceil(effectiveCellsNeeded / 2.45);
 
   // 锯齿波浪乘数：爽关畅快连消，常规关顺手有挑战，*5 / *9 卡点关精准卡在临门一脚
   const budgetMult =
@@ -313,7 +318,7 @@ export function generateLevel(levelId) {
 
   const maxMoves = Math.max(
     18,
-    Math.min(64, Math.round(idealMoves * budgetMult))
+    Math.min(74, Math.round(idealMoves * budgetMult))
   );
 
   // 紧张度参数（供 tensionDirector 控制发牌心理落差）
