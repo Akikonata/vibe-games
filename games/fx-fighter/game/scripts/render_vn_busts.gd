@@ -12,7 +12,7 @@ const OUTLINE_SHADER := preload("res://shaders/npr_outline.gdshader")
 const CHAR_LIST := ["kurumi", "mochiko", "mebuki", "yasuko"]
 
 const EMOTIONS := [
-	{"suffix": "", "anim": "idle", "seek": 0.0, "yaw_off": 0.0, "cam_z": 2.48, "y_off": -0.02, "rim_mult": 0.24, "rim_tint": Color(1, 1, 1, 0), "key_tint": Color(1.0, 0.98, 0.95), "face_idx": 0},
+	{"suffix": "", "anim": "vn_pose", "seek": 0.0, "yaw_off": 0.0, "cam_z": 2.48, "y_off": -0.02, "rim_mult": 0.24, "rim_tint": Color(1, 1, 1, 0), "key_tint": Color(1.0, 0.98, 0.95), "face_idx": 0},
 	{"suffix": "_angry", "anim": "punch", "seek": 0.06, "yaw_off": 8.0, "cam_z": 2.52, "y_off": -0.03, "rim_mult": 0.56, "rim_tint": Color(1.0, 0.30, 0.48, 1.0), "key_tint": Color(1.0, 0.92, 0.90), "face_idx": 2},
 	{"suffix": "_happy", "anim": "victory", "seek": 0.34, "yaw_off": -6.0, "cam_z": 2.68, "y_off": 0.02, "rim_mult": 0.44, "rim_tint": Color(1.0, 0.86, 0.34, 1.0), "key_tint": Color(1.0, 0.99, 0.92), "face_idx": 1},
 	{"suffix": "_panic", "anim": "guard", "seek": 0.04, "yaw_off": 6.0, "cam_z": 2.42, "y_off": -0.04, "rim_mult": 0.54, "rim_tint": Color(0.32, 0.74, 1.0, 1.0), "key_tint": Color(0.86, 0.92, 1.0), "face_idx": 4},
@@ -106,11 +106,9 @@ func _ready() -> void:
 			var em: Dictionary = EMOTIONS[e_idx]
 			var anim_name: String = str(em["anim"])
 			var seek_t: float = float(em["seek"])
-			# Mochiko's fighting idle raises her right hand directly in front of her face;
-			# use poised victory frame at the exact same unified -76 deg camera yaw so her face is unobstructed!
-			if e_idx == 0 and cid == "mochiko" and ap != null and ap.has_animation("victory"):
-				anim_name = "victory"
-				seek_t = 0.18
+			# All 4 characters now use clean PoseWear-referenced vn_pose for normal busts (face 100% unobstructed!)
+			if e_idx == 2 and cid == "mebuki":
+				seek_t = 0.34
 			root.rotation_degrees = Vector3(0.0, base_yaw + float(em["yaw_off"]), 0.0)
 			key_light.light_color = em["key_tint"]
 			var r_tint: Color = em["rim_tint"]

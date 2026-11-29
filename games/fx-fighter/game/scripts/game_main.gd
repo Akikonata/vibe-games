@@ -446,6 +446,12 @@ func _reset_training_positions() -> void:
 
 func _on_vn_finished() -> void:
 	if _mode == Mode.PRE_STORY:
+		_p1_buf.reset()
+		_p2_buf.reset()
+		if _p1 != null and is_instance_valid(_p1):
+			_p1.reset_for_round(Vector3(-1.4, 0.0, 0.9), Vector3(1.4, 0.0, -0.9), true)
+		if _p2 != null and is_instance_valid(_p2):
+			_p2.reset_for_round(Vector3(1.4, 0.0, -0.9), Vector3(-1.4, 0.0, 0.9), true)
 		_ui.show_battle(_cur_char_id, _cur_ch, false, 1, 0, 0, false)
 		_ui.update_hud(_p1, _p2, _round_timer, 0, 0, 0.0)
 		_mode = Mode.ROUND_INTRO
@@ -742,10 +748,9 @@ func _process(delta: float) -> void:
 				_p2.yaw_rad = lerp_angle(_p2.yaw_rad, -2.06 if not p1_spk else -2.46, minf(1.0, dt * 7.5))
 				_p1._sync_transform()
 				_p2._sync_transform()
-				# Keep both characters in smooth looping IDLE during pre/post VN dialogue so arms & head
-				# never freeze awkwardly overhead from a finished one-shot VICTORY clip!
-				_p1.state = FighterActor.State.IDLE
-				_p2.state = FighterActor.State.IDLE
+				# Use PoseWear-referenced living showcase pose (vn_pose) during pre/post VN dialogue!
+				_p1.state = FighterActor.State.SHOWCASE
+				_p2.state = FighterActor.State.SHOWCASE
 				_p1.state_frame += 1
 				_p2.state_frame += 1
 				_p1._update_animation()
@@ -753,8 +758,8 @@ func _process(delta: float) -> void:
 				_p1.step_vn_acting(dt, p1_spk, vn_emo, vn_typ, vn_el)
 				_p2.step_vn_acting(dt, not p1_spk, vn_emo, vn_typ, vn_el)
 			else:
-				_p1.state = FighterActor.State.VICTORY if _mode == Mode.POST_STORY else FighterActor.State.IDLE
-				_p2.state = FighterActor.State.KO if _mode == Mode.POST_STORY else FighterActor.State.IDLE
+				_p1.state = FighterActor.State.VICTORY if _mode == Mode.POST_STORY else FighterActor.State.SHOWCASE
+				_p2.state = FighterActor.State.KO if _mode == Mode.POST_STORY else FighterActor.State.SHOWCASE
 				_p1.state_frame += 1
 				_p2.state_frame += 1
 				_p1._update_animation()
@@ -1091,20 +1096,31 @@ func _apply_hit_outcome(attacker: FighterActor, defender: FighterActor, move: Di
 		_audio.play_sfx("hit_light")
 		_spawn_popup(hit_pos, "-¥%d" % int(dmg), Color(1.0, 0.98, 1.0), 18)
 
-	_hitstop_frames = 4 if blocked else (11 if str(move.get("clip", "")) == "super" else (8 if is_counter else (7 if is_heavy else 4)))
+	var is_super_hit := (str(move.get("clip", "")) == "super")
+	var is_super_finisher := is_super_hit and bool(move.get("knockdown", false))
+	_hitstop_frames = 4 if blocked else (16 if is_super_finisher else (11 if is_super_hit else (8 if is_counter else (7 if is_heavy else 4))))
 	_hitstop_defender = null if blocked else defender
-	_shake_amp = 0.05 if blocked else (0.28 if str(move.get("clip", "")) == "super" else (0.20 if is_counter else (0.14 if is_heavy else 0.06)))
+	_shake_amp = 0.05 if blocked else (0.36 if is_super_finisher else (0.28 if is_super_hit else (0.20 if is_counter else (0.14 if is_heavy else 0.06))))
 	# ZZZ / Strive Dynamic Impact Squash & Stretch + Translational Camera Punch + FOV Micro-Zoom!
 	if not blocked:
 		var strike_dir := (defender.get_pos_3d() - attacker.get_pos_3d())
 		strike_dir.y = 0.0
 		strike_dir = strike_dir.normalized() if strike_dir.length_squared() > 0.01 else Vector3.RIGHT
-		if str(move.get("clip", "")) == "super" or is_counter:
-			_cam_fov_offset = minf(_cam_fov_offset, -4.6)
-			_cam_punch_vec = strike_dir * 0.24 + Vector3(0.0, -0.06, 0.0)
-			attacker.trigger_impact_squash(Vector3(1.07, 0.95, 1.07))
-			defender.trigger_impact_squash(Vector3(0.89, 1.10, 0.89))
+		if is_super_hit or is_counter:
+			_cam_fov_offset = minf(_cam_fov_offset, -6.4 if is_super_finisher else -4.8)
+			_cam_punch_vec = strike_dir * (0.32 if is_super_finisher else 0.24) + Vector3(0.0, -0.08, 0.0)
+			attacker.trigger_impact_squash(Vector3(1.09, 0.94, 1.09))
+			defender.trigger_impact_squash(Vector3(0.86, 1.14, 0.86))
 			_vfx.spawn_dust(defender.get_pos_3d())
+			if is_super_hit:
+				_postfx.trigger_shockwave(_world_to_screen_uv(hit_pos), 0.092 if is_super_finisher else 0.058, 2.5)
+				_postfx.trigger_chromatic(0.030 if is_super_finisher else 0.020, 0.22 if is_super_finisher else 0.14)
+				if is_super_finisher:
+					_postfx.trigger_impact_frame(attacker.char_cfg["accent"], 0.080)
+					_postfx.trigger_speedlines(Color(1.0, 0.92, 0.48), 0.58)
+					_vfx.spawn_ground_crack(defender.get_pos_3d(), attacker.char_cfg["accent"], 3.6, 0.85)
+					_rumble(attacker.player_idx, 0.85, 0.95, 0.26)
+					_rumble(defender.player_idx, 0.95, 1.0, 0.30)
 		elif is_heavy:
 			_cam_fov_offset = minf(_cam_fov_offset, -2.4)
 			_cam_punch_vec = strike_dir * 0.15
@@ -1142,16 +1158,20 @@ func _apply_hit_outcome(attacker: FighterActor, defender: FighterActor, move: Di
 
 
 func _on_super_flash(attacker: FighterActor, super_name: String) -> void:
-	_hitstop_frames = 24
-	_super_zoom_timer = 0.82
+	_hitstop_frames = 28
+	_super_zoom_timer = 1.24
 	_super_focus_pos = attacker.get_pos_3d()
-	_shake_amp = 0.24
+	_shake_amp = 0.32
 	_audio.play_sfx("super_flash", 0.02, 1.0)
-	_stage.trigger_super_flash(0.95)
+	_stage.trigger_super_flash(1.42)
+	_vfx.spawn_super_charge_aura(attacker.get_pos_3d(), attacker.char_id)
 	_vfx.spawn_nanpin_flash(attacker.get_pos_3d())
-	_postfx.trigger_impact_frame(attacker.char_cfg["accent"], 0.070)
-	_postfx.trigger_shockwave(_world_to_screen_uv(attacker.get_pos_3d() + Vector3(0.0, 1.05, 0.0)), 0.075)
-	_postfx.trigger_speedlines(Color(1.0, 0.92, 0.65), 0.55)
+	_vfx.spawn_mesh_afterimage(attacker.capture_posed_mesh_snapshots(), attacker.char_cfg["accent"], 0.42)
+	_postfx.trigger_impact_frame(attacker.char_cfg["accent"], 0.088)
+	_postfx.trigger_shockwave(_world_to_screen_uv(attacker.get_pos_3d() + Vector3(0.0, 1.08, 0.0)), 0.096, 2.2)
+	_postfx.trigger_chromatic(0.030, 0.28)
+	_postfx.trigger_speedlines(attacker.char_cfg["accent"], 0.95)
+	_rumble(attacker.player_idx, 0.80, 0.92, 0.26)
 	_ui.show_super_cutin(attacker.char_id, super_name, attacker == _p1)
 
 
@@ -1234,9 +1254,27 @@ func _update_camera(dt: float) -> void:
 		look_pt = mid + Vector3(0.0, 1.05, 0.0)
 	elif _super_zoom_timer > 0.0:
 		_super_zoom_timer = maxf(0.0, _super_zoom_timer - dt)
-		var side_v := (p2_p - p1_p).normalized().rotated(Vector3.UP, 0.72)
-		desired_pos = _super_focus_pos - side_v * 2.55 + Vector3(0.0, 1.45, 0.0)
-		look_pt = _super_focus_pos + Vector3(0.0, 1.08, 0.0)
+		var sup_prog := clampf(1.0 - _super_zoom_timer / 1.24, 0.0, 1.0)
+		var duel_n := (p2_p - p1_p)
+		duel_n.y = 0.0
+		duel_n = duel_n.normalized() if duel_n.length_squared() > 0.01 else Vector3.RIGHT
+		if sup_prog < 0.36:
+			# Phase 1 (Super Flash Freeze): Heroic low-angle orbiting close-up around caster & blazing sky pillar!
+			var p1_t := sup_prog / 0.36
+			var orbit_a := lerpf(0.52, 0.96, p1_t)
+			var side_v := duel_n.rotated(Vector3.UP, orbit_a)
+			desired_pos = _super_focus_pos - side_v * 2.10 + Vector3(0.0, 1.18, 0.0)
+			look_pt = _super_focus_pos + Vector3(0.0, 1.16, 0.0)
+			desired_fov = 31.0
+		else:
+			# Phase 2 (Ultimate Unleash): Wide kinetic pan showcasing colossal 3D arena VFX & target detonation!
+			var p2_t := (sup_prog - 0.36) / 0.64
+			var orbit_b := lerpf(0.96, 1.42, p2_t)
+			var side_v2 := duel_n.rotated(Vector3.UP, orbit_b)
+			var track_pt := _super_focus_pos.lerp(mid, clampf(p2_t * 1.4, 0.0, 1.0))
+			desired_pos = track_pt - side_v2 * lerpf(2.85, 4.15, p2_t) + Vector3(0.0, lerpf(1.42, 1.92, p2_t), 0.0)
+			look_pt = track_pt + Vector3(0.0, 1.08, 0.0)
+			desired_fov = lerpf(49.0, 44.0, p2_t)
 	elif _p1.state == FighterActor.State.THROW_LOCK or _p2.state == FighterActor.State.THROW_LOCK:
 		var thrower := _p1 if _p1.state == FighterActor.State.THROW_LOCK else _p2
 		var t_pos := thrower.get_pos_3d()

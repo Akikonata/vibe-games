@@ -31,6 +31,7 @@ enum State {
 	KO,
 	ATTACK,
 	VICTORY,
+	SHOWCASE,
 }
 
 var player_idx: int = 0
@@ -344,6 +345,17 @@ func reset_for_round(start_pos: Vector3, look_target: Vector3, keep_meter: bool 
 	_spring_vel = Vector2.ZERO
 	_last_clip_played = ""
 	_last_state_token = -1
+	_vn_cur_pitch = 0.0
+	_vn_cur_yaw = 0.0
+	_vn_cur_roll = 0.0
+	_vn_cur_spine = 0.0
+	_vn_last_written_rot.clear()
+	_vn_anim_base_rot.clear()
+	_set_face_atlas_expr(0, 0, 1.0, 1.0)
+	var is_dark_mat := (char_id == "yasuko" or char_id == "mochiko")
+	for sm in _cel_mats:
+		sm.set_shader_parameter("lit_brightness", 0.98 if is_dark_mat else 1.0)
+		sm.set_shader_parameter("rim_intensity", 0.22 if is_dark_mat else 0.30)
 	for tr in _limb_trails.values():
 		if is_instance_valid(tr):
 			tr.clear_trail()
@@ -631,6 +643,10 @@ func _consume_in(input: Dictionary, key: String) -> bool:
 
 func step_logic(input: Dictionary, opponent: FighterActor, vfx: VfxManager, on_attack_check: Callable, on_super_flash: Callable, on_event: Callable = Callable()) -> void:
 	var dt := 1.0 / LOGIC_FPS
+	if state == State.SHOWCASE:
+		state = State.IDLE
+		state_frame = 1
+		_last_state_token = -1
 	if invuln_frames > 0:
 		invuln_frames -= 1
 	if nanpin_debuff_timer > 0.0:
@@ -662,8 +678,8 @@ func step_logic(input: Dictionary, opponent: FighterActor, vfx: VfxManager, on_a
 			if _dodge_ghost_cd <= 0:
 				_dodge_ghost_cd = 5
 				vfx.spawn_mesh_afterimage(capture_posed_mesh_snapshots(), char_cfg["accent"], 0.22)
-		elif state == State.ATTACK and active_move_key == "super" and state_frame in [6, 12, 18]:
-			vfx.spawn_mesh_afterimage(capture_posed_mesh_snapshots(), char_cfg["accent"], 0.34)
+		elif state == State.ATTACK and active_move_key == "super" and state_frame in [3, 6, 9, 12, 16, 20]:
+			vfx.spawn_mesh_afterimage(capture_posed_mesh_snapshots(), char_cfg["accent"], 0.42)
 
 	var move_vec: Vector3 = input.get("move_vec", Vector3.ZERO)
 	var want_guard: bool = bool(input.get("guard", false))
@@ -1351,6 +1367,9 @@ func _update_animation() -> void:
 			clip = "ko"; loop = false; blend_sec = 0.05
 		State.VICTORY:
 			clip = "victory"; loop = false; blend_sec = 0.14
+		State.SHOWCASE:
+			clip = "vn_pose" if (_anim_player != null and _anim_player.has_animation("vn_pose")) else "idle"
+			loop = true; blend_sec = 0.16
 		State.ATTACK:
 			clip = str(active_move.get("clip", "punch"))
 			loop = false; blend_sec = 0.04
@@ -1696,11 +1715,18 @@ func _apply_npr_cel(root_node: Node, stage_cfg: Dictionary) -> void:
 		_skinned_meshes.append(mi)
 		if mi.get_blend_shape_count() > 0:
 			_face_meshes.append(mi)
+		var mi_name_l := mi.name.to_lower()
+		# Only skip outline on Mochiko's fully sleeve-enclosed inner arms (Kurumi's bare forearms are exposed and need crisp anime outlines!)
+		var is_inner_arm_proxy := ("mochiko_innerarm" in mi_name_l)
 		for s in range(mi.mesh.get_surface_count()):
 			var src_mat = mi.get_active_material(s)
+			var surf_name: String = str(mi.mesh.surface_get_name(s)).to_lower()
+			var mat_name: String = str(src_mat.resource_name).to_lower() if src_mat != null else ""
+			var is_face_slot: bool = ("faceexpr" in surf_name) or ("faceexpr" in mat_name) or (mi.get_blend_shape_count() > 0 and s == 1)
 			var sm := ShaderMaterial.new()
 			sm.shader = NPR_SHADER
-			sm.next_pass = outline_mat
+			# Never extrude dark inverted-hull outline on hidden inner-arm proxies OR interior FaceExprMat (prevents dark eye-socket rings on closed/happy eyes!)
+			sm.next_pass = null if (is_inner_arm_proxy or is_face_slot) else outline_mat
 			sm.set_shader_parameter("cel_bands", 3)
 			sm.set_shader_parameter("shadow_threshold", 0.34)
 			sm.set_shader_parameter("shadow_softness", 0.08)
@@ -1727,9 +1753,6 @@ func _apply_npr_cel(root_node: Node, stage_cfg: Dictionary) -> void:
 				sm.set_shader_parameter("base_color", src_mat.albedo_color)
 			mi.set_surface_override_material(s, sm)
 			_cel_mats.append(sm)
-			var surf_name: String = str(mi.mesh.surface_get_name(s)).to_lower()
-			var mat_name: String = str(src_mat.resource_name).to_lower() if src_mat != null else ""
-			var is_face_slot: bool = ("faceexpr" in surf_name) or ("faceexpr" in mat_name) or (mi.get_blend_shape_count() > 0 and s == 1)
 			if is_face_slot:
 				_face_cel_mats.append(sm)
 	_init_face_atlas_rig()

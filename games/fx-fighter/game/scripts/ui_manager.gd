@@ -200,9 +200,17 @@ var _banner_sub: Label
 var _banner_timer: float = 0.0
 var _cutin_band: ColorRect
 var _cutin_band_mat: ShaderMaterial
+var _cutin_bar_top: ColorRect
+var _cutin_bar_bot: ColorRect
+var _cutin_trim_t: ColorRect
+var _cutin_trim_b: ColorRect
+var _cutin_flash_rect: ColorRect
+var _cutin_bust_echo: TextureRect
 var _cutin_bust: TextureRect
+var _cutin_text_col: VBoxContainer
 var _cutin_art_hdr: TextureRect
 var _cutin_title: Label
+var _cutin_sub: Label
 var _cutin_timer: float = 0.0
 var _popups: Array[Dictionary] = []
 
@@ -1302,10 +1310,13 @@ func _refresh_story_select_ui() -> void:
 func _build_vn_overlay() -> void:
 	_vn_overlay = Control.new()
 	_vn_overlay.visible = false
+	_vn_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_vn_overlay.gui_input.connect(_on_vn_overlay_gui_input)
 	_ui_root.add_child(_vn_overlay)
 	_vn_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top_bar := PanelContainer.new()
+	top_bar.mouse_filter = Control.MOUSE_FILTER_PASS
 	var top_st := StyleBoxFlat.new()
 	top_st.bg_color = Color(0.16, 0.09, 0.26, 0.90)
 	top_st.border_color = Color(1.0, 0.58, 0.84, 0.95)
@@ -1317,13 +1328,14 @@ func _build_vn_overlay() -> void:
 	top_bar.offset_top = 0; top_bar.offset_bottom = 52
 
 	var top_hb := HBoxContainer.new()
+	top_hb.mouse_filter = Control.MOUSE_FILTER_PASS
 	top_bar.add_child(top_hb)
 	var story_tag := Label.new()
 	story_tag.text = "★ STORY MODE · 剧情演出"
 	story_tag.add_theme_font_size_override("font_size", 14)
 	story_tag.add_theme_color_override("font_color", Color(1.0, 0.72, 0.90))
 	top_hb.add_child(story_tag)
-	var sp_top := Control.new(); sp_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top_hb.add_child(sp_top)
+	var sp_top := Control.new(); sp_top.mouse_filter = Control.MOUSE_FILTER_IGNORE; sp_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top_hb.add_child(sp_top)
 	_vn_ch_badge = Label.new()
 	_vn_ch_badge.add_theme_font_size_override("font_size", 16)
 	_vn_ch_badge.add_theme_color_override("font_color", Color(1.0, 0.98, 1.0))
@@ -1338,6 +1350,7 @@ func _build_vn_overlay() -> void:
 
 	# Aspect-locked VN Dialogue Wrapper (exact 1120:240 = 4.6667 ratio -> ZERO distortion on 4:3, 16:10, 16:9, or 21:9 ultrawide!)
 	var vn_arc := AspectRatioContainer.new()
+	vn_arc.mouse_filter = Control.MOUSE_FILTER_PASS
 	vn_arc.ratio = 1120.0 / 240.0
 	vn_arc.stretch_mode = AspectRatioContainer.STRETCH_FIT
 	vn_arc.alignment_horizontal = AspectRatioContainer.ALIGNMENT_CENTER
@@ -1347,6 +1360,7 @@ func _build_vn_overlay() -> void:
 	vn_arc.offset_left = 24; vn_arc.offset_right = -24; vn_arc.offset_top = -242; vn_arc.offset_bottom = -8
 
 	var vn_box_host := Control.new()
+	vn_box_host.mouse_filter = Control.MOUSE_FILTER_PASS
 	vn_arc.add_child(vn_box_host)
 
 	# Anchor P1 & BOSS busts directly behind the centered aspect-locked dialogue box so waists NEVER float in ultrawide!
@@ -1362,6 +1376,7 @@ func _build_vn_overlay() -> void:
 	vn_box_host.add_child(_vn_boss_sprite)
 
 	_vn_dlg_panel = PanelContainer.new()
+	_vn_dlg_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var vn_sb := _ui_panel_sb("panel_vn_dialogue", 64.0, 50.0, Color(0.15, 0.09, 0.24, 0.94), Color(1.0, 0.58, 0.84))
 	if vn_sb is StyleBoxTexture:
 		var vsb := vn_sb as StyleBoxTexture
@@ -1374,10 +1389,12 @@ func _build_vn_overlay() -> void:
 	_vn_dlg_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var dv := VBoxContainer.new()
+	dv.mouse_filter = Control.MOUSE_FILTER_PASS
 	dv.add_theme_constant_override("separation", 4)
 	_vn_dlg_panel.add_child(dv)
 
 	_vn_text_lbl = Label.new()
+	_vn_text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vn_text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_vn_text_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_vn_text_lbl.add_theme_font_size_override("font_size", 21)
@@ -1388,6 +1405,7 @@ func _build_vn_overlay() -> void:
 
 	# Minimalist Refined Dark-Velvet & Gold-Hairline VN Action Bar (replaces overly flashy floral icons!)
 	var btn_r := HBoxContainer.new()
+	btn_r.mouse_filter = Control.MOUSE_FILTER_PASS
 	btn_r.alignment = BoxContainer.ALIGNMENT_END
 	btn_r.add_theme_constant_override("separation", 8)
 	dv.add_child(btn_r)
@@ -1407,19 +1425,21 @@ func _build_vn_overlay() -> void:
 	b_skip.pressed.connect(skip_vn)
 	btn_r.add_child(b_skip)
 
-	var b_next := _make_vn_clean_button("继续 ▸", "下一句 (Enter / A)", Vector2(88, 30), true)
+	var b_next := _make_vn_clean_button("继续 ▸", "下一句 (左键 / Enter / Space / A)", Vector2(88, 30), true)
 	_vn_next_icon = null
 	b_next.pressed.connect(advance_vn)
 	btn_r.add_child(b_next)
 
 	# Anchor speaker nameplate directly to the aspect-locked dialogue box top-left so it NEVER drifts on ultrawide!
 	_vn_nameplate = PanelContainer.new()
+	_vn_nameplate.mouse_filter = Control.MOUSE_FILTER_PASS
 	vn_box_host.add_child(_vn_nameplate)
 	_vn_nameplate.anchor_left = 0.035; _vn_nameplate.anchor_right = 0.035
 	_vn_nameplate.anchor_top = 0.0; _vn_nameplate.anchor_bottom = 0.0
 	_vn_nameplate.offset_left = 0; _vn_nameplate.offset_right = 290; _vn_nameplate.offset_top = -24; _vn_nameplate.offset_bottom = 22
 
 	var np_hb := HBoxContainer.new()
+	np_hb.mouse_filter = Control.MOUSE_FILTER_PASS
 	np_hb.add_theme_constant_override("separation", 10)
 	_vn_nameplate.add_child(np_hb)
 
@@ -1456,11 +1476,25 @@ func _build_vn_overlay() -> void:
 	lv_log.add_child(_vn_log_lbl)
 
 
+var _vn_open_msec: int = 0
+
+
+func _on_vn_overlay_gui_input(event: InputEvent) -> void:
+	if not _vn_overlay.visible:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if Time.get_ticks_msec() - _vn_open_msec < 120:
+			return
+		_vn_overlay.accept_event()
+		advance_vn()
+
+
 func start_vn_dialogue(p1_id: String, boss_id: String, ch_title: String, lines: Array) -> void:
 	_vn_p1_id = p1_id; _vn_boss_id = boss_id; _vn_lines = lines; _vn_idx = 0
 	_vn_history_lines.clear()
 	_vn_log_modal.visible = false
 	_vn_auto_timer = 0.0
+	_vn_open_msec = Time.get_ticks_msec()
 	_vn_ch_badge.text = ch_title
 	_hud_screen.visible = false
 	_vn_p1_sprite.texture = _vn_bust_tex(p1_id, "normal")
@@ -1675,6 +1709,9 @@ func _show_vn_line() -> void:
 func _finish_vn() -> void:
 	_vn_overlay.visible = false
 	_vn_log_modal.visible = false
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	dialogue_finished_signal.emit()
 
 
@@ -2293,63 +2330,108 @@ func _build_cutin_layer() -> void:
 	_ui_root.add_child(_cutin_layer)
 	_cutin_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	# Cinema Letterbox Bars (Top & Bottom sleek obsidian frame -> instant anime movie feel!)
+	_cutin_bar_top = ColorRect.new()
+	_cutin_bar_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutin_bar_top.color = Color(0.03, 0.01, 0.06, 0.94)
+	_cutin_layer.add_child(_cutin_bar_top)
+	_cutin_bar_top.anchor_left = 0.0; _cutin_bar_top.anchor_right = 1.0
+	_cutin_bar_top.anchor_top = 0.0; _cutin_bar_top.anchor_bottom = 0.0
+	_cutin_bar_top.offset_top = 0.0; _cutin_bar_top.offset_bottom = 68.0
+
+	_cutin_bar_bot = ColorRect.new()
+	_cutin_bar_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutin_bar_bot.color = Color(0.03, 0.01, 0.06, 0.94)
+	_cutin_layer.add_child(_cutin_bar_bot)
+	_cutin_bar_bot.anchor_left = 0.0; _cutin_bar_bot.anchor_right = 1.0
+	_cutin_bar_bot.anchor_top = 1.0; _cutin_bar_bot.anchor_bottom = 1.0
+	_cutin_bar_bot.offset_top = -68.0; _cutin_bar_bot.offset_bottom = 0.0
+
 	_cutin_band = ColorRect.new()
+	_cutin_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cutin_band.clip_contents = true
-	_cutin_band.color = Color(0.18, 0.06, 0.28, 0.92)
+	_cutin_band.color = Color(0.18, 0.06, 0.28, 0.95)
 	_cutin_band_mat = ShaderMaterial.new()
 	_cutin_band_mat.shader = SPEEDLINE_SHADER
-	_cutin_band_mat.set_shader_parameter("speed", 7.2)
-	_cutin_band_mat.set_shader_parameter("density", 44.0)
+	_cutin_band_mat.set_shader_parameter("speed", 9.6)
+	_cutin_band_mat.set_shader_parameter("density", 56.0)
 	_cutin_band.material = _cutin_band_mat
 	_cutin_layer.add_child(_cutin_band)
 	_cutin_band.anchor_left = 0.0; _cutin_band.anchor_right = 1.0
 	_cutin_band.anchor_top = 0.5; _cutin_band.anchor_bottom = 0.5
 	_cutin_band.offset_left = 0.0; _cutin_band.offset_right = 0.0
-	_cutin_band.offset_top = -126.0; _cutin_band.offset_bottom = 126.0
+	_cutin_band.offset_top = -148.0; _cutin_band.offset_bottom = 148.0
 
-	var trim_t := ColorRect.new(); trim_t.color = Color(1.0, 0.88, 0.36); _cutin_band.add_child(trim_t)
-	trim_t.anchor_left = 0.0; trim_t.anchor_right = 1.0; trim_t.anchor_top = 0.0; trim_t.anchor_bottom = 0.0
-	trim_t.offset_left = 0.0; trim_t.offset_right = 0.0; trim_t.offset_top = 0.0; trim_t.offset_bottom = 6.0
-	var trim_b := ColorRect.new(); trim_b.color = Color(1.0, 0.46, 0.80); _cutin_band.add_child(trim_b)
-	trim_b.anchor_left = 0.0; trim_b.anchor_right = 1.0; trim_b.anchor_top = 1.0; trim_b.anchor_bottom = 1.0
-	trim_b.offset_left = 0.0; trim_b.offset_right = 0.0; trim_b.offset_top = -6.0; trim_b.offset_bottom = 0.0
+	_cutin_trim_t = ColorRect.new(); _cutin_trim_t.mouse_filter = Control.MOUSE_FILTER_IGNORE; _cutin_trim_t.color = Color(1.0, 0.90, 0.36); _cutin_band.add_child(_cutin_trim_t)
+	_cutin_trim_t.anchor_left = 0.0; _cutin_trim_t.anchor_right = 1.0; _cutin_trim_t.anchor_top = 0.0; _cutin_trim_t.anchor_bottom = 0.0
+	_cutin_trim_t.offset_left = 0.0; _cutin_trim_t.offset_right = 0.0; _cutin_trim_t.offset_top = 0.0; _cutin_trim_t.offset_bottom = 8.0
+	_cutin_trim_b = ColorRect.new(); _cutin_trim_b.mouse_filter = Control.MOUSE_FILTER_IGNORE; _cutin_trim_b.color = Color(1.0, 0.46, 0.80); _cutin_band.add_child(_cutin_trim_b)
+	_cutin_trim_b.anchor_left = 0.0; _cutin_trim_b.anchor_right = 1.0; _cutin_trim_b.anchor_top = 1.0; _cutin_trim_b.anchor_bottom = 1.0
+	_cutin_trim_b.offset_left = 0.0; _cutin_trim_b.offset_right = 0.0; _cutin_trim_b.offset_top = -8.0; _cutin_trim_b.offset_bottom = 0.0
+
+	# Glowing Echo Afterimage Portrait + HUGE Unclipped Burst-Out Heroine Bust (breaks above & below the band!)
+	_cutin_bust_echo = TextureRect.new()
+	_cutin_bust_echo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutin_bust_echo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cutin_bust_echo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cutin_layer.add_child(_cutin_bust_echo)
+	_cutin_bust_echo.anchor_left = 0.0; _cutin_bust_echo.anchor_right = 0.0
+	_cutin_bust_echo.anchor_top = 0.5; _cutin_bust_echo.anchor_bottom = 0.5
+	_cutin_bust_echo.offset_left = 20.0; _cutin_bust_echo.offset_right = 520.0; _cutin_bust_echo.offset_top = -255.0; _cutin_bust_echo.offset_bottom = 265.0
 
 	_cutin_bust = TextureRect.new()
+	_cutin_bust.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cutin_bust.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cutin_bust.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cutin_band.add_child(_cutin_bust)
+	_cutin_layer.add_child(_cutin_bust)
 	_cutin_bust.anchor_left = 0.0; _cutin_bust.anchor_right = 0.0
 	_cutin_bust.anchor_top = 0.5; _cutin_bust.anchor_bottom = 0.5
-	_cutin_bust.offset_left = 44.0; _cutin_bust.offset_right = 384.0; _cutin_bust.offset_top = -132.0; _cutin_bust.offset_bottom = 158.0
+	_cutin_bust.offset_left = 10.0; _cutin_bust.offset_right = 470.0; _cutin_bust.offset_top = -235.0; _cutin_bust.offset_bottom = 250.0
 
-	var text_col := VBoxContainer.new()
-	text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	text_col.add_theme_constant_override("separation", 10)
-	_cutin_band.add_child(text_col)
-	text_col.anchor_left = 0.0; text_col.anchor_right = 1.0
-	text_col.anchor_top = 0.0; text_col.anchor_bottom = 1.0
-	text_col.offset_left = 408.0; text_col.offset_right = -36.0; text_col.offset_top = 12.0; text_col.offset_bottom = -12.0
+	_cutin_text_col = VBoxContainer.new()
+	_cutin_text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutin_text_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cutin_text_col.add_theme_constant_override("separation", 8)
+	_cutin_band.add_child(_cutin_text_col)
+	_cutin_text_col.anchor_left = 0.0; _cutin_text_col.anchor_right = 1.0
+	_cutin_text_col.anchor_top = 0.0; _cutin_text_col.anchor_bottom = 1.0
+	_cutin_text_col.offset_left = 440.0; _cutin_text_col.offset_right = -44.0; _cutin_text_col.offset_top = 12.0; _cutin_text_col.offset_bottom = -12.0
 
 	# 1:1 Native-Aspect Anime Art Header ("极·奥义发动!!") — ZERO scale distortion!
 	var sup_tex := _combat_tex("txt_super_art")
-	_cutin_art_hdr = _make_aspect_sprite(sup_tex, 98.0)
-	text_col.add_child(_cutin_art_hdr)
+	_cutin_art_hdr = _make_aspect_sprite(sup_tex, 108.0)
+	_cutin_text_col.add_child(_cutin_art_hdr)
 
 	var skill_pill := PanelContainer.new()
 	skill_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	skill_pill.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.04, 0.24, 0.88), Color(1.0, 0.86, 0.36, 0.96), 14, 3))
-	text_col.add_child(skill_pill)
+	skill_pill.add_theme_stylebox_override("panel", _make_box(Color(0.10, 0.03, 0.20, 0.92), Color(1.0, 0.88, 0.38, 0.98), 16, 3))
+	_cutin_text_col.add_child(skill_pill)
 
 	_cutin_title = Label.new()
 	_cutin_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cutin_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cutin_title.add_theme_font_override("font", _display_font)
-	_cutin_title.add_theme_font_size_override("font_size", 32)
-	_cutin_title.add_theme_color_override("font_color", Color(1.0, 0.98, 0.84))
+	_cutin_title.add_theme_font_size_override("font_size", 36)
+	_cutin_title.add_theme_color_override("font_color", Color(1.0, 0.99, 0.86))
 	_cutin_title.add_theme_color_override("font_outline_color", Color(0.88, 0.14, 0.48))
-	_cutin_title.add_theme_constant_override("outline_size", 9)
+	_cutin_title.add_theme_constant_override("outline_size", 10)
 	skill_pill.add_child(_cutin_title)
+
+	_cutin_sub = Label.new()
+	_cutin_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cutin_sub.add_theme_font_override("font", _display_font)
+	_cutin_sub.add_theme_font_size_override("font_size", 19)
+	_cutin_sub.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+	_cutin_sub.add_theme_color_override("font_outline_color", Color(0.10, 0.02, 0.18))
+	_cutin_sub.add_theme_constant_override("outline_size", 6)
+	_cutin_text_col.add_child(_cutin_sub)
+
+	# Full-screen blinding activation sheen flash (decays cleanly in 0.22s!)
+	_cutin_flash_rect = ColorRect.new()
+	_cutin_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutin_flash_rect.color = Color(1.0, 0.98, 0.92, 0.0)
+	_cutin_layer.add_child(_cutin_flash_rect)
+	_cutin_flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _clear_floating_popups() -> void:
@@ -2362,25 +2444,106 @@ func _clear_floating_popups() -> void:
 
 func show_super_cutin(char_id: String, super_name: String, is_p1: bool) -> void:
 	_clear_floating_popups()
-	_cutin_bust.texture = _vn_bust_tex(char_id, "angry")
+	if _banner_layer != null:
+		_banner_layer.visible = false
+		_banner_timer = 0.0
+	var themes := {
+		"kurumi": {
+			"top": Color(0.24, 0.03, 0.18, 0.95), "bot": Color(0.58, 0.06, 0.34, 0.95),
+			"streak": Color(1.0, 0.68, 0.92, 0.78), "gold": Color(0.22, 1.0, 0.72, 0.90),
+			"outline": Color(0.92, 0.14, 0.48), "echo": Color(1.0, 0.36, 0.74, 0.58),
+			"quote": "「全仓 25 倍 · 瑞郎黑天鹅降临!!」",
+		},
+		"mochiko": {
+			"top": Color(0.10, 0.04, 0.28, 0.95), "bot": Color(0.28, 0.08, 0.56, 0.95),
+			"streak": Color(0.76, 0.56, 1.0, 0.78), "gold": Color(0.26, 0.98, 1.0, 0.92),
+			"outline": Color(0.42, 0.14, 0.88), "echo": Color(0.32, 0.94, 1.0, 0.56),
+			"quote": "「正态分布 ±3σ · 绝对均值回归!!」",
+		},
+		"mebuki": {
+			"top": Color(0.30, 0.10, 0.02, 0.95), "bot": Color(0.62, 0.24, 0.04, 0.95),
+			"streak": Color(1.0, 0.90, 0.36, 0.82), "gold": Color(1.0, 0.50, 0.16, 0.92),
+			"outline": Color(0.86, 0.32, 0.04), "echo": Color(1.0, 0.84, 0.22, 0.58),
+			"quote": "「黑田火箭筒全开 · 爆益直冲云霄!!」",
+		},
+		"yasuko": {
+			"top": Color(0.24, 0.02, 0.06, 0.96), "bot": Color(0.56, 0.04, 0.16, 0.96),
+			"streak": Color(1.0, 0.24, 0.42, 0.82), "gold": Color(1.0, 0.84, 0.32, 0.90),
+			"outline": Color(0.86, 0.06, 0.22), "echo": Color(1.0, 0.16, 0.36, 0.60),
+			"quote": "「全网流量炎上 · 强制停牌休市!!」",
+		},
+	}
+	var th: Dictionary = themes.get(char_id, themes["kurumi"])
+	var bust_tex := _vn_bust_tex(char_id, "angry")
+	_cutin_bust.texture = bust_tex
+	_cutin_bust_echo.texture = bust_tex
 	_cutin_bust.flip_h = not is_p1
+	_cutin_bust_echo.flip_h = not is_p1
+	_cutin_bust_echo.modulate = th["echo"]
 	_cutin_title.text = super_name
+	_cutin_title.add_theme_color_override("font_outline_color", th["outline"])
+	_cutin_sub.text = str(th["quote"])
+	_cutin_trim_t.color = th["gold"]
+	_cutin_trim_b.color = th["streak"]
 	_cutin_layer.visible = true
-	_cutin_timer = 0.82
+	_cutin_layer.modulate.a = 1.0
+	_cutin_timer = 1.08
+
 	if _cutin_band_mat != null:
-		_cutin_band_mat.set_shader_parameter("flash_mix", 0.9)
+		_cutin_band_mat.set_shader_parameter("bg_top", th["top"])
+		_cutin_band_mat.set_shader_parameter("bg_bot", th["bot"])
+		_cutin_band_mat.set_shader_parameter("streak_color", th["streak"])
+		_cutin_band_mat.set_shader_parameter("gold_color", th["gold"])
+		_cutin_band_mat.set_shader_parameter("flash_mix", 1.0)
 		var ftw := create_tween()
-		ftw.tween_method(func(v: float): _cutin_band_mat.set_shader_parameter("flash_mix", v), 0.9, 0.0, 0.24)
-	# Dynamic anime slam-in for bust and 极·奥义发动!! art header!
-	_cutin_bust.offset_left = -160.0
-	_cutin_bust.offset_right = 180.0
+		ftw.tween_method(func(v: float): _cutin_band_mat.set_shader_parameter("flash_mix", v), 1.0, 0.0, 0.26)
+
+	# Full-screen white-gold activation sheen flash!
+	_cutin_flash_rect.color = Color(1.0, 0.98, 0.92, 0.58)
+	var fl_tw := create_tween()
+	fl_tw.tween_property(_cutin_flash_rect, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# Letterbox bars slam in from screen edges!
+	_cutin_bar_top.offset_top = -68.0; _cutin_bar_top.offset_bottom = 0.0
+	_cutin_bar_bot.offset_top = 0.0; _cutin_bar_bot.offset_bottom = 68.0
+	# Band vertical slit opens explosively!
+	_cutin_band.offset_top = -22.0; _cutin_band.offset_bottom = 22.0
+
 	var tw := create_tween()
-	tw.tween_property(_cutin_bust, "offset_left", 44.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(_cutin_bust, "offset_right", 384.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.set_parallel(true)
+	tw.tween_property(_cutin_bar_top, "offset_top", 0.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cutin_bar_top, "offset_bottom", 68.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cutin_bar_bot, "offset_top", -68.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cutin_bar_bot, "offset_bottom", 0.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cutin_band, "offset_top", -148.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_cutin_band, "offset_bottom", 148.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+	# Side-matched heroic bust + glowing echo slam-in (left for 1P, right for 2P!)
+	if is_p1:
+		_cutin_bust.anchor_left = 0.0; _cutin_bust.anchor_right = 0.0
+		_cutin_bust_echo.anchor_left = 0.0; _cutin_bust_echo.anchor_right = 0.0
+		_cutin_text_col.offset_left = 440.0; _cutin_text_col.offset_right = -40.0
+		_cutin_bust.offset_left = -280.0; _cutin_bust.offset_right = 180.0
+		_cutin_bust_echo.offset_left = -360.0; _cutin_bust_echo.offset_right = 140.0
+		tw.tween_property(_cutin_bust, "offset_left", 16.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust, "offset_right", 476.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust_echo, "offset_left", 52.0, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust_echo, "offset_right", 552.0, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	else:
+		_cutin_bust.anchor_left = 1.0; _cutin_bust.anchor_right = 1.0
+		_cutin_bust_echo.anchor_left = 1.0; _cutin_bust_echo.anchor_right = 1.0
+		_cutin_text_col.offset_left = 40.0; _cutin_text_col.offset_right = -440.0
+		_cutin_bust.offset_left = -180.0; _cutin_bust.offset_right = 280.0
+		_cutin_bust_echo.offset_left = -140.0; _cutin_bust_echo.offset_right = 360.0
+		tw.tween_property(_cutin_bust, "offset_left", -476.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust, "offset_right", -16.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust_echo, "offset_left", -552.0, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cutin_bust_echo, "offset_right", -52.0, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
 	if _cutin_art_hdr != null:
 		_cutin_art_hdr.pivot_offset = _cutin_art_hdr.custom_minimum_size * 0.5
-		_cutin_art_hdr.scale = Vector2(1.42, 1.42)
-		tw.parallel().tween_property(_cutin_art_hdr, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_cutin_art_hdr.scale = Vector2(1.56, 1.56)
+		tw.tween_property(_cutin_art_hdr, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _build_banner_layer() -> void:
@@ -3032,8 +3195,11 @@ func update_hud(p1: FighterActor, p2: FighterActor, timer_sec: float, p1_combo: 
 			_banner_layer.visible = false
 	if _cutin_timer > 0.0:
 		_cutin_timer -= dt
+		if _cutin_timer < 0.20:
+			_cutin_layer.modulate.a = clampf(_cutin_timer / 0.20, 0.0, 1.0)
 		if _cutin_timer <= 0.0:
 			_cutin_layer.visible = false
+			_cutin_layer.modulate.a = 1.0
 	if _p1_callout_timer > 0.0:
 		_p1_callout_timer -= dt
 		if _p1_callout_timer <= 0.0:

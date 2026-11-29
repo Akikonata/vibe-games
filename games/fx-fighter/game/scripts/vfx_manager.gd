@@ -541,8 +541,66 @@ func spawn_hit_spark(pos: Vector3, style: String, is_block: bool, is_counter: bo
 	})
 
 
+func spawn_super_charge_aura(origin: Vector3, char_id: String) -> void:
+	"""Blazing Super-Flash Activation Domain: 4.2m Hex/Shock Floor Circle + 4.8m Sky Pillar + Spark Burst (Rich Saturated Neon, Zero Whiteout!)."""
+	var pal := {
+		"kurumi": [Color(1.0, 0.22, 0.58), Color(0.16, 0.96, 0.66)],
+		"mochiko": [Color(0.56, 0.28, 1.0), Color(0.18, 0.92, 1.0)],
+		"mebuki": [Color(1.0, 0.76, 0.12), Color(1.0, 0.36, 0.08)],
+		"yasuko": [Color(1.0, 0.10, 0.28), Color(0.92, 0.14, 0.72)],
+	}
+	var cols: Array = pal.get(char_id, [Color(1.0, 0.26, 0.62), Color(1.0, 0.84, 0.28)])
+	var c1: Color = cols[0]
+	var c2: Color = cols[1]
+
+	spawn_transient_light(origin + Vector3(0.0, 1.4, 0.0), c1, 3.6, 8.5, 0.52)
+	spawn_ground_crack(origin, c1, 3.4, 0.85)
+	spawn_textured_gpu_burst(origin + Vector3(0.0, 1.0, 0.0), "vfx_spark_streak.png", c2, 34, 8.2, Vector2(0.12, 0.42), 0.45)
+	if char_id == "kurumi":
+		spawn_textured_gpu_burst(origin + Vector3(0.0, 1.2, 0.0), "vfx_petal.png", Color(1.0, 0.56, 0.82), 36, 5.8, Vector2(0.15, 0.15), 0.85, -2.0, 180.0, true)
+	elif char_id == "mebuki":
+		spawn_textured_gpu_burst(origin + Vector3(0.0, 1.1, 0.0), "vfx_coin_yen.png", Color(1.0, 0.82, 0.18), 34, 6.8, Vector2(0.18, 0.18), 0.75, -7.2, 150.0, false)
+	else:
+		spawn_textured_gpu_burst(origin + Vector3(0.0, 1.1, 0.0), "vfx_kline_glyph.png", c2, 28, 6.0, Vector2(0.16, 0.34), 0.68, 2.8, 110.0)
+
+	# 1. Ground Magic / Chart Domain Circle + Outer Expanding Shockwave
+	var dom := Node3D.new()
+	dom.position = Vector3(origin.x, 0.06, origin.z)
+	add_child(dom)
+
+	var rune := MeshInstance3D.new()
+	rune.mesh = MeshFactory.get_ground_disc(4.2)
+	rune.material_override = _make_tex_mat("vfx_hex_rune.png", c1, c2, 0.0, 2.1)
+	dom.add_child(rune)
+
+	var ring := MeshInstance3D.new()
+	ring.mesh = MeshFactory.get_ground_disc(3.0)
+	ring.position = Vector3(0.0, 0.04, 0.0)
+	ring.material_override = _make_tex_mat("vfx_shock_ring.png", c2, Color(1.0, 0.96, 0.92), 2.0, 2.2)
+	dom.add_child(ring)
+
+	# 2. Towering 4.8m Skyward Activation Energy Pillar (crisp color saturation!)
+	var pillar := MeshInstance3D.new()
+	pillar.mesh = MeshFactory.get_spiral_vortex(4.8, 0.36, 1.38, 2.5)
+	pillar.material_override = _make_tex_mat("vfx_slash_brush.png", c1, c2, 0.0, 2.1, Vector2(1.8, -3.6), Vector2(2.4, 2.0))
+	dom.add_child(pillar)
+
+	var core_cyl := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.16; cyl.bottom_radius = 0.38; cyl.height = 4.8
+	core_cyl.mesh = cyl
+	core_cyl.position = Vector3(0.0, 2.4, 0.0)
+	core_cyl.material_override = _make_aura_mat(c1, c2, 8.0, 16.0, 2.0, 0.62)
+	dom.add_child(core_cyl)
+
+	_effects.append({
+		"node": dom, "age": 0.0, "life": 0.48,
+		"scale_from": 0.56, "scale_to": 1.32, "spin": 5.4, "vel": Vector3.ZERO,
+	})
+
+
 func spawn_signature_vfx(style: String, origin: Vector3, fwd: Vector3) -> void:
-	"""4 Bespoke Heroine Signature VFX Themes (Zero Primitive Torus/Cylinder Look!)."""
+	"""4 Bespoke Heroine Signature VFX Themes + Rich Saturated Cinema-Grade 3D Ultimates (Zero HDR Whiteout!)."""
 	var root_fx := Node3D.new()
 	root_fx.position = origin
 	_orient_to_dir(root_fx, fwd)
@@ -551,127 +609,259 @@ func spawn_signature_vfx(style: String, origin: Vector3, fwd: Vector3) -> void:
 	var hdir := Vector3(fwd.x, 0.0, fwd.z).normalized()
 
 	if style == "kurumi_shoryu" or style == "super_kurumi":
-		# KURUMI: Sakura-Electric Rising Spiral Tornado + Sweeping K-Line Crescent Blades + Sakura Petals & K-Line Glyphs!
+		# KURUMI: Regular Shoryu vs Colossal 《极 · 瑞郎黑天鹅一亿追证》 (Dual-Helix 5.2m Tornado + 6 Rising 3D K-Line Pillars + Sakura Blizzard!)
 		var is_sup := (style == "super_kurumi")
-		var c1 := Color(1.0, 0.32, 0.64) if is_sup else Color(0.18, 0.98, 0.62)
-		var c2 := Color(0.24, 1.0, 0.72) if is_sup else Color(1.0, 0.44, 0.76)
-		spawn_transient_light(origin + hdir * 0.5 + Vector3(0.0, 1.2, 0.0), c1, 4.8 if is_sup else 3.4, 6.8, 0.44)
-		spawn_ground_crack(origin + hdir * 0.45, c1, 2.8 if is_sup else 2.0, 0.60)
-		spawn_textured_gpu_burst(origin + hdir * 0.45 + Vector3(0.0, 0.9, 0.0), "vfx_kline_glyph.png", c1, 24 if is_sup else 14, 5.4, Vector2(0.16, 0.32), 0.62, 2.4, 85.0)
-		spawn_textured_gpu_burst(origin + hdir * 0.45 + Vector3(0.0, 1.1, 0.0), "vfx_petal.png", Color(1.0, 0.64, 0.84), 28 if is_sup else 16, 4.8, Vector2(0.14, 0.14), 0.72, -2.6, 140.0, true)
+		var c1 := Color(1.0, 0.18, 0.56) if is_sup else Color(0.18, 0.98, 0.62)
+		var c2 := Color(0.12, 0.96, 0.66) if is_sup else Color(1.0, 0.44, 0.76)
+		spawn_transient_light(origin + hdir * 0.7 + Vector3(0.0, 1.5, 0.0), c1, 4.0 if is_sup else 3.2, 10.0 if is_sup else 6.8, 0.78 if is_sup else 0.44)
+		spawn_ground_crack(origin + hdir * 0.55, c1, 4.0 if is_sup else 2.0, 0.92 if is_sup else 0.60)
+		spawn_textured_gpu_burst(origin + hdir * 0.55 + Vector3(0.0, 1.0, 0.0), "vfx_kline_glyph.png", c2, 46 if is_sup else 14, 7.2 if is_sup else 5.4, Vector2(0.18, 0.38) if is_sup else Vector2(0.16, 0.32), 0.88 if is_sup else 0.62, 3.2, 115.0)
+		spawn_textured_gpu_burst(origin + hdir * 0.55 + Vector3(0.0, 1.2, 0.0), "vfx_petal.png", Color(1.0, 0.54, 0.80), 68 if is_sup else 16, 6.6 if is_sup else 4.8, Vector2(0.16, 0.16) if is_sup else Vector2(0.14, 0.14), 1.02 if is_sup else 0.72, -2.2, 180.0, true)
 
 		var vortex := MeshInstance3D.new()
-		vortex.mesh = MeshFactory.get_spiral_vortex(3.1 if is_sup else 2.2, 0.22, 1.12 if is_sup else 0.78, 2.0)
-		vortex.position = Vector3(0.45, 0.08, 0.0)
-		vortex.material_override = _make_tex_mat("vfx_slash_brush.png", c1, Color(1.0, 0.98, 0.94), 0.0, 2.8 if is_sup else 2.4, Vector2(1.4, -2.6), Vector2(2.0, 1.5))
+		vortex.mesh = MeshFactory.get_spiral_vortex(5.2 if is_sup else 2.2, 0.28 if is_sup else 0.22, 1.65 if is_sup else 0.78, 3.0 if is_sup else 2.0)
+		vortex.position = Vector3(0.55, 0.08, 0.0)
+		vortex.material_override = _make_tex_mat("vfx_slash_brush.png", c1, Color(1.0, 0.88, 0.94), 0.0, 2.0 if is_sup else 2.2, Vector2(1.8, -3.4), Vector2(2.6, 2.0))
 		root_fx.add_child(vortex)
 
-		for k in range(3 if is_sup else 2):
+		if is_sup:
+			spawn_textured_gpu_burst(origin + hdir * 0.65 + Vector3(0.0, 1.4, 0.0), "vfx_spark_streak.png", Color(1.0, 0.86, 0.32), 38, 8.8, Vector2(0.13, 0.42), 0.58)
+			# Inner Counter-Rotating Emerald K-Line Vortex!
+			var inner_v := MeshInstance3D.new()
+			inner_v.mesh = MeshFactory.get_spiral_vortex(4.8, 0.14, 0.98, 3.5)
+			inner_v.position = Vector3(0.55, 0.12, 0.0)
+			inner_v.rotation_degrees.y = 90.0
+			inner_v.material_override = _make_tex_mat("vfx_slash_brush.png", c2, Color(0.85, 1.0, 0.95), 0.0, 2.1, Vector2(-2.2, -4.0), Vector2(2.2, 2.0))
+			root_fx.add_child(inner_v)
+
+			# Ground Glowing Domain Rune!
+			var rune := MeshInstance3D.new()
+			rune.mesh = MeshFactory.get_ground_disc(4.8)
+			rune.position = Vector3(0.55, 0.06, 0.0)
+			rune.material_override = _make_tex_mat("vfx_hex_rune.png", c1, c2, 0.0, 2.1)
+			root_fx.add_child(rune)
+
+			# 6 Towering 3D Glowing Candlestick Bars (Swiss Franc Black Swan Flash-Crash Pillars!)
+			for bi in range(6):
+				var ang := float(bi) * TAU / 6.0 + 0.3
+				var is_bull := (bi % 2 == 0)
+				var bcol := Color(0.10, 0.95, 0.58) if is_bull else Color(1.0, 0.12, 0.40)
+				var bar := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				var bh := 2.2 + float(bi % 3) * 0.75
+				bm.size = Vector3(0.22, bh, 0.22)
+				bar.mesh = bm
+				bar.position = Vector3(0.55 + cos(ang) * 1.65, bh * 0.5, sin(ang) * 1.65)
+				bar.material_override = _make_aura_mat(bcol, bcol.lightened(0.45), 6.0, 14.0, 2.1, 0.78)
+				root_fx.add_child(bar)
+
+			# Apex Starburst Detonation!
+			var star := MeshInstance3D.new()
+			star.mesh = MeshFactory.get_crossed_starburst(2.1)
+			star.position = Vector3(0.65, 2.0, 0.0)
+			star.material_override = _make_tex_mat("vfx_starburst.png", c1, Color(1.0, 0.92, 0.96), 2.0, 2.2)
+			root_fx.add_child(star)
+
+		for k in range(5 if is_sup else 2):
 			var fan := MeshInstance3D.new()
-			fan.mesh = MeshFactory.get_crescent_fan(220.0, 0.36 + float(k) * 0.14, 1.24 + float(k) * 0.18, 26, 0.22)
-			fan.position = Vector3(0.45, 0.55 + float(k) * 0.68, 0.0)
-			fan.rotation_degrees = Vector3(24.0, float(k) * 120.0, 16.0)
-			fan.material_override = _make_tex_mat("vfx_slash_brush.png", c1 if k % 2 == 0 else c2, Color(1.0, 0.98, 0.94), 1.0, 3.0, Vector2(-2.0, 0.0))
+			fan.mesh = MeshFactory.get_crescent_fan(235.0 if is_sup else 220.0, 0.44 + float(k) * 0.14, (1.60 if is_sup else 1.24) + float(k) * 0.18, 28, 0.24)
+			fan.position = Vector3(0.55, 0.45 + float(k) * (0.62 if is_sup else 0.68), 0.0)
+			fan.rotation_degrees = Vector3(22.0 + float(k % 2) * 14.0, float(k) * 74.0, 16.0 - float(k % 3) * 12.0)
+			fan.material_override = _make_tex_mat("vfx_slash_brush.png", c1 if k % 2 == 0 else c2, Color(1.0, 0.92, 0.96), 1.0, 2.1 if is_sup else 2.6, Vector2(-2.6, 0.0))
 			root_fx.add_child(fan)
 
 		_effects.append({
-			"node": root_fx, "age": 0.0, "life": 0.52 if is_sup else 0.38,
-			"scale_from": 0.68, "scale_to": 1.32 if is_sup else 1.16, "spin": 6.5,
-			"vel": hdir * 0.65 + Vector3(0.0, 0.85, 0.0),
+			"node": root_fx, "age": 0.0, "life": 0.88 if is_sup else 0.38,
+			"scale_from": 0.64, "scale_to": 1.42 if is_sup else 1.16, "spin": 7.6 if is_sup else 6.5,
+			"vel": hdir * (0.90 if is_sup else 0.65) + Vector3(0.0, 0.55, 0.0),
 		})
 
 	elif style == "mebuki_flurry" or style == "super_mebuki":
-		# MEBUKI: Golden High-Leverage Multi-Angle Crossed Crescent Blade Barrage + Yen Coin Burst + Starbursts!
+		# MEBUKI: Regular Flurry vs Colossal 《极 · 黑田火箭筒大冲撞》 (7-Blade Mach Rocket Cone + 72 Yen Coins + Dual Starbursts + Shock Rings!)
 		var is_sup := (style == "super_mebuki")
-		var cnt := 5 if is_sup else 3
-		spawn_transient_light(origin + hdir * 0.8 + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.82, 0.22), 4.6 if is_sup else 3.0, 6.2, 0.38)
-		spawn_ground_crack(origin + hdir * 0.75, Color(1.0, 0.82, 0.24), 2.5 if is_sup else 1.8, 0.50)
-		spawn_textured_gpu_burst(origin + hdir * 0.7 + Vector3(0.0, 1.0, 0.0), "vfx_coin_yen.png", Color(1.0, 0.86, 0.26), 28 if is_sup else 16, 6.4, Vector2(0.18, 0.18), 0.64, -7.8, 130.0, false)
-		spawn_textured_gpu_burst(origin + hdir * 0.7 + Vector3(0.0, 1.0, 0.0), "vfx_spark_streak.png", Color(1.0, 0.92, 0.42), 26 if is_sup else 16, 7.6, Vector2(0.12, 0.36), 0.38)
+		var cnt := 7 if is_sup else 3
+		spawn_transient_light(origin + hdir * 1.1 + Vector3(0.0, 1.3, 0.0), Color(1.0, 0.72, 0.12), 4.2 if is_sup else 3.0, 10.5 if is_sup else 6.2, 0.76 if is_sup else 0.38)
+		spawn_ground_crack(origin + hdir * 0.85, Color(1.0, 0.70, 0.14), 3.8 if is_sup else 1.8, 0.88 if is_sup else 0.50)
+		spawn_textured_gpu_burst(origin + hdir * 0.9 + Vector3(0.0, 1.1, 0.0), "vfx_coin_yen.png", Color(1.0, 0.80, 0.16), 72 if is_sup else 16, 8.0 if is_sup else 6.4, Vector2(0.20, 0.20) if is_sup else Vector2(0.18, 0.18), 0.94 if is_sup else 0.64, -7.2, 165.0, false)
+		spawn_textured_gpu_burst(origin + hdir * 0.9 + Vector3(0.0, 1.1, 0.0), "vfx_spark_streak.png", Color(1.0, 0.82, 0.24), 56 if is_sup else 16, 9.8 if is_sup else 7.6, Vector2(0.14, 0.46) if is_sup else Vector2(0.12, 0.36), 0.58 if is_sup else 0.38)
 
 		for i in range(cnt):
 			var fan := MeshInstance3D.new()
-			fan.mesh = MeshFactory.get_crescent_fan(205.0, 0.38, 1.36 if is_sup else 1.08, 26, 0.14)
-			fan.position = Vector3(0.45 + float(i) * 0.22, 0.72 + float(i % 3) * 0.26, 0.0)
-			fan.rotation_degrees = Vector3(-40.0 + float(i) * 28.0, float(i) * 18.0, -24.0 + float(i) * 16.0)
-			var col_s := Color(1.0, 0.84, 0.20) if i % 2 == 0 else Color(1.0, 0.46, 0.16)
-			fan.material_override = _make_tex_mat("vfx_slash_brush.png", col_s, Color(1.0, 0.99, 0.92), 1.0, 3.0, Vector2(-2.4, 0.0))
+			fan.mesh = MeshFactory.get_crescent_fan(220.0 if is_sup else 205.0, 0.42, (1.78 if is_sup else 1.08) + float(i % 3) * 0.16, 28, 0.18)
+			fan.position = Vector3(0.55 + float(i) * (0.30 if is_sup else 0.22), 0.62 + float(i % 4) * 0.26, (float(i % 2) - 0.5) * (0.32 if is_sup else 0.0))
+			fan.rotation_degrees = Vector3(-48.0 + float(i) * 22.0, float(i) * 16.0, -32.0 + float(i) * 14.0)
+			var col_s := Color(1.0, 0.78, 0.12) if i % 2 == 0 else Color(1.0, 0.34, 0.06)
+			fan.material_override = _make_tex_mat("vfx_slash_brush.png", col_s, Color(1.0, 0.94, 0.76), 1.0, 2.2 if is_sup else 2.8, Vector2(-3.2, 0.0))
 			root_fx.add_child(fan)
 
 		var star := MeshInstance3D.new()
-		star.mesh = MeshFactory.get_crossed_starburst(1.55 if is_sup else 1.05)
-		star.position = Vector3(0.95, 1.02, 0.0)
-		star.material_override = _make_tex_mat("vfx_starburst.png", Color(1.0, 0.84, 0.24), Color(1.0, 1.0, 0.94), 2.0, 3.2)
+		star.mesh = MeshFactory.get_crossed_starburst(2.25 if is_sup else 1.05)
+		star.position = Vector3(1.45 if is_sup else 0.95, 1.12, 0.0)
+		star.material_override = _make_tex_mat("vfx_starburst.png", Color(1.0, 0.74, 0.14), Color(1.0, 0.95, 0.78), 2.0, 2.3 if is_sup else 3.0)
 		root_fx.add_child(star)
 
+		if is_sup:
+			# Blazing Mach Rocket Cone Vortex + 3 Sonic Boom Shock Rings!
+			var cone := MeshInstance3D.new()
+			cone.mesh = MeshFactory.get_spiral_vortex(4.4, 0.20, 1.18, 3.0)
+			cone.position = Vector3(0.35, 1.05, 0.0)
+			cone.rotation_degrees = Vector3(0.0, 0.0, -90.0)
+			cone.material_override = _make_tex_mat("vfx_slash_brush.png", Color(1.0, 0.52, 0.08), Color(1.0, 0.94, 0.72), 0.0, 2.1, Vector2(2.2, -4.5), Vector2(2.4, 2.0))
+			root_fx.add_child(cone)
+
+			for ri in range(3):
+				var sring := MeshInstance3D.new()
+				sring.mesh = MeshFactory.get_ground_disc(2.1 + float(ri) * 0.55)
+				sring.position = Vector3(0.65 + float(ri) * 1.15, 1.05, 0.0)
+				sring.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+				sring.material_override = _make_tex_mat("vfx_shock_ring.png", Color(1.0, 0.74, 0.14), Color(1.0, 0.96, 0.80), 2.0, 2.1)
+				root_fx.add_child(sring)
+
+			var star2 := MeshInstance3D.new()
+			star2.mesh = MeshFactory.get_crossed_starburst(1.75)
+			star2.position = Vector3(2.85, 1.08, 0.0)
+			star2.material_override = _make_tex_mat("vfx_starburst.png", Color(1.0, 0.38, 0.08), Color(1.0, 0.92, 0.74), 2.0, 2.2)
+			root_fx.add_child(star2)
+
 		_effects.append({
-			"node": root_fx, "age": 0.0, "life": 0.44 if is_sup else 0.32,
-			"scale_from": 0.78, "scale_to": 1.32, "spin": 0.0,
-			"vel": hdir * (3.4 if is_sup else 2.2),
+			"node": root_fx, "age": 0.0, "life": 0.78 if is_sup else 0.32,
+			"scale_from": 0.74, "scale_to": 1.42 if is_sup else 1.32, "spin": 0.0,
+			"vel": hdir * (4.0 if is_sup else 2.2),
 		})
 
 	elif style == "yasuko_chop" or style == "super_yasuko":
-		# YASUKO: Wicked Crimson Ink-Brush X-Crossed Crescent Slashes + Warning Ground Crack + Sparks!
+		# YASUKO: Regular Chop vs Colossal 《极 · 全网炎上强制休市》 (4-Blade Crimson X-Arena Rend + Twin 4.8m Flame Pillars + Warning Domain!)
 		var is_sup := (style == "super_yasuko")
-		spawn_transient_light(origin + hdir * 0.75 + Vector3(0.0, 1.05, 0.0), Color(1.0, 0.18, 0.34), 4.8 if is_sup else 3.2, 6.2, 0.38)
-		spawn_ground_crack(origin + hdir * 0.78, Color(1.0, 0.20, 0.36), 2.6 if is_sup else 1.8, 0.56)
-		spawn_textured_gpu_burst(origin + hdir * 0.75 + Vector3(0.0, 1.0, 0.0), "vfx_spark_streak.png", Color(1.0, 0.22, 0.38), 30 if is_sup else 18, 7.0, Vector2(0.13, 0.38), 0.42)
+		spawn_transient_light(origin + hdir * 1.0 + Vector3(0.0, 1.4, 0.0), Color(1.0, 0.10, 0.26), 4.2 if is_sup else 3.2, 10.5 if is_sup else 6.2, 0.82 if is_sup else 0.38)
+		spawn_ground_crack(origin + hdir * 0.95, Color(1.0, 0.12, 0.28), 4.2 if is_sup else 1.8, 0.92 if is_sup else 0.56)
+		spawn_textured_gpu_burst(origin + hdir * 0.95 + Vector3(0.0, 1.1, 0.0), "vfx_spark_streak.png", Color(1.0, 0.14, 0.32), 60 if is_sup else 18, 9.2 if is_sup else 7.0, Vector2(0.14, 0.44) if is_sup else Vector2(0.13, 0.38), 0.64 if is_sup else 0.42)
 
-		var angles := [Vector3(82.0, 0.0, -34.0), Vector3(-76.0, 0.0, 34.0)] if is_sup else [Vector3(84.0, 0.0, -30.0)]
-		for a_deg in angles:
+		var angles := [
+			Vector3(82.0, 0.0, -38.0), Vector3(-78.0, 0.0, 38.0),
+			Vector3(64.0, 22.0, -52.0), Vector3(-62.0, -22.0, 52.0),
+		] if is_sup else [Vector3(84.0, 0.0, -30.0)]
+		for idx_a in range(angles.size()):
+			var a_deg: Vector3 = angles[idx_a]
 			var blade := MeshInstance3D.new()
-			blade.mesh = MeshFactory.get_crescent_fan(220.0 if is_sup else 195.0, 0.42, 1.45 if is_sup else 1.15, 28, 0.18)
-			blade.position = Vector3(0.62, 1.06, 0.0)
+			blade.mesh = MeshFactory.get_crescent_fan(240.0 if is_sup else 195.0, 0.44, (2.25 if is_sup else 1.15) + float(idx_a % 2) * 0.20, 30, 0.24)
+			blade.position = Vector3(0.85 + float(idx_a % 2) * 0.35, 1.15, 0.0)
 			blade.rotation_degrees = a_deg
-			blade.material_override = _make_tex_mat("vfx_slash_brush.png", Color(1.0, 0.16, 0.32), Color(1.0, 0.92, 0.94), 1.0, 3.2, Vector2(-2.2, 0.0))
+			var bcol := Color(1.0, 0.08, 0.24) if idx_a % 2 == 0 else Color(0.86, 0.08, 0.72)
+			blade.material_override = _make_tex_mat("vfx_slash_brush.png", bcol, Color(1.0, 0.88, 0.92), 1.0, 2.3 if is_sup else 3.0, Vector2(-3.0, 0.0))
 			root_fx.add_child(blade)
 
 		var star := MeshInstance3D.new()
-		star.mesh = MeshFactory.get_crossed_starburst(1.65 if is_sup else 1.10)
-		star.position = Vector3(0.86, 1.02, 0.0)
-		star.material_override = _make_tex_mat("vfx_starburst.png", Color(1.0, 0.20, 0.38), Color(1.0, 0.96, 0.92), 2.0, 3.2)
+		star.mesh = MeshFactory.get_crossed_starburst(2.25 if is_sup else 1.10)
+		star.position = Vector3(1.05 if is_sup else 0.86, 1.15, 0.0)
+		star.material_override = _make_tex_mat("vfx_starburst.png", Color(1.0, 0.12, 0.30), Color(1.0, 0.90, 0.92), 2.0, 2.3 if is_sup else 3.0)
 		root_fx.add_child(star)
 
+		if is_sup:
+			spawn_textured_gpu_burst(origin + hdir * 1.0 + Vector3(0.0, 1.2, 0.0), "vfx_kline_glyph.png", Color(1.0, 0.14, 0.30), 42, 7.6, Vector2(0.18, 0.38), 0.84, 2.2, 130.0)
+			# Giant Crimson Floor Warning Domain + Vertical Shockwave Ring!
+			var rune := MeshInstance3D.new()
+			rune.mesh = MeshFactory.get_ground_disc(4.8)
+			rune.position = Vector3(0.95, 0.06, 0.0)
+			rune.material_override = _make_tex_mat("vfx_hex_rune.png", Color(1.0, 0.10, 0.24), Color(1.0, 0.44, 0.16), 0.0, 2.2)
+			root_fx.add_child(rune)
+
+			var vring := MeshInstance3D.new()
+			vring.mesh = MeshFactory.get_ground_disc(3.2)
+			vring.position = Vector3(1.05, 1.15, 0.0)
+			vring.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+			vring.material_override = _make_tex_mat("vfx_shock_ring.png", Color(1.0, 0.12, 0.30), Color(1.0, 0.84, 0.86), 2.0, 2.1)
+			root_fx.add_child(vring)
+
+			# Twin Towering 4.8m Crimson Flame-War Energy Pillars flanking the X-Rend!
+			for side_s in [-1.0, 1.0]:
+				var pil := MeshInstance3D.new()
+				pil.mesh = MeshFactory.get_spiral_vortex(4.8, 0.22, 0.86, 3.0)
+				pil.position = Vector3(1.15, 0.06, side_s * 1.45)
+				pil.material_override = _make_tex_mat("vfx_slash_brush.png", Color(1.0, 0.10, 0.24), Color(1.0, 0.52, 0.18), 0.0, 2.2, Vector2(1.8 * side_s, -4.0), Vector2(2.2, 2.0))
+				root_fx.add_child(pil)
+
 		_effects.append({
-			"node": root_fx, "age": 0.0, "life": 0.44 if is_sup else 0.30,
-			"scale_from": 0.68, "scale_to": 1.38 if is_sup else 1.16, "spin": 0.0,
-			"vel": hdir * 1.8 + Vector3(0.0, -0.22, 0.0),
+			"node": root_fx, "age": 0.0, "life": 0.84 if is_sup else 0.30,
+			"scale_from": 0.68, "scale_to": 1.42 if is_sup else 1.16, "spin": 0.0,
+			"vel": hdir * (2.0 if is_sup else 1.8) + Vector3(0.0, -0.08, 0.0),
 		})
 
 	elif style == "super_mochiko":
-		# MOCHIKO: Triple-Rail Holographic Bollinger Railgun + Hexagonal Muzzle Portal + Spiral Energy Sheath!
-		spawn_transient_light(origin + hdir * 1.8 + Vector3(0.0, 1.1, 0.0), Color(0.64, 0.44, 1.0), 5.4, 8.0, 0.50)
-		spawn_textured_gpu_burst(origin + hdir * 1.4 + Vector3(0.0, 1.1, 0.0), "vfx_spark_streak.png", Color(0.30, 0.96, 1.0), 36, 7.6, Vector2(0.13, 0.40), 0.48)
+		# MOCHIKO: Colossal 《极 · ±3σ 绝对均值回归》 (Triple Concentric Hex Gates + 7.5m Dual-Helix Orbital Railgun + Singularity Detonation!)
+		spawn_transient_light(origin + hdir * 2.4 + Vector3(0.0, 1.2, 0.0), Color(0.50, 0.30, 1.0), 4.4, 11.5, 0.86)
+		spawn_ground_crack(origin + hdir * 0.6, Color(0.58, 0.32, 1.0), 3.8, 0.90)
+		spawn_textured_gpu_burst(origin + hdir * 2.2 + Vector3(0.0, 1.1, 0.0), "vfx_spark_streak.png", Color(0.20, 0.94, 1.0), 54, 9.6, Vector2(0.14, 0.46), 0.66)
+		spawn_textured_gpu_burst(origin + hdir * 2.8 + Vector3(0.0, 1.2, 0.0), "vfx_kline_glyph.png", Color(0.64, 0.38, 1.0), 36, 7.2, Vector2(0.16, 0.36), 0.82, 1.8, 120.0)
 
-		# Holographic Hex Portal Muzzle in front of Mochiko's palms
-		var portal := MeshInstance3D.new()
-		portal.mesh = MeshFactory.get_ground_disc(1.75)
-		portal.position = Vector3(0.75, 1.08, 0.0)
-		portal.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		portal.material_override = _make_tex_mat("vfx_hex_rune.png", Color(0.68, 0.42, 1.0), Color(0.32, 0.98, 1.0), 0.0, 3.0)
-		root_fx.add_child(portal)
+		# Floor ±3σ Probability Domain Rune!
+		var floor_r := MeshInstance3D.new()
+		floor_r.mesh = MeshFactory.get_ground_disc(4.8)
+		floor_r.position = Vector3(0.45, 0.06, 0.0)
+		floor_r.material_override = _make_tex_mat("vfx_hex_rune.png", Color(0.56, 0.28, 1.0), Color(0.20, 0.94, 1.0), 0.0, 2.2)
+		root_fx.add_child(floor_r)
 
-		# Horizontal Spiral Vortex Cannon Sheath!
-		var cannon := MeshInstance3D.new()
-		cannon.mesh = MeshFactory.get_spiral_vortex(4.2, 0.16, 0.58, 3.0)
-		cannon.position = Vector3(0.75, 1.08, 0.0)
-		cannon.rotation_degrees = Vector3(0.0, 0.0, -90.0)
-		cannon.material_override = _make_tex_mat("vfx_slash_brush.png", Color(0.66, 0.42, 1.0), Color(0.32, 0.98, 1.0), 0.0, 3.0, Vector2(1.5, -3.5), Vector2(2.0, 2.0))
-		root_fx.add_child(cannon)
+		# Triple Concentric Orbital Hex-Rune Accelerator Gates!
+		var gate_specs := [[0.72, 2.5], [1.45, 1.9], [2.25, 1.35]]
+		for gs in gate_specs:
+			var portal := MeshInstance3D.new()
+			portal.mesh = MeshFactory.get_ground_disc(float(gs[1]))
+			portal.position = Vector3(float(gs[0]), 1.08, 0.0)
+			portal.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+			portal.material_override = _make_tex_mat("vfx_hex_rune.png", Color(0.58, 0.30, 1.0), Color(0.22, 0.96, 1.0), 0.0, 2.2)
+			root_fx.add_child(portal)
 
-		# Core blinding beam
+		# Dual Counter-Rotating 7.5m Spiral Vortex Cannon Sheaths!
+		var cannon1 := MeshInstance3D.new()
+		cannon1.mesh = MeshFactory.get_spiral_vortex(7.5, 0.22, 0.90, 4.0)
+		cannon1.position = Vector3(0.75, 1.08, 0.0)
+		cannon1.rotation_degrees = Vector3(0.0, 0.0, -90.0)
+		cannon1.material_override = _make_tex_mat("vfx_slash_brush.png", Color(0.58, 0.28, 1.0), Color(0.22, 0.96, 1.0), 0.0, 2.1, Vector2(2.2, -4.8), Vector2(2.6, 2.4))
+		root_fx.add_child(cannon1)
+
+		var cannon2 := MeshInstance3D.new()
+		cannon2.mesh = MeshFactory.get_spiral_vortex(7.2, 0.12, 0.50, 4.5)
+		cannon2.position = Vector3(0.75, 1.08, 0.0)
+		cannon2.rotation_degrees = Vector3(45.0, 0.0, -90.0)
+		cannon2.material_override = _make_tex_mat("vfx_slash_brush.png", Color(0.20, 0.94, 1.0), Color(0.86, 0.98, 1.0), 0.0, 2.2, Vector2(-2.6, -5.2), Vector2(2.4, 2.2))
+		root_fx.add_child(cannon2)
+
+		# Crisp Cyan Core + Deep Violet Outer Plasma Beam (7.5m full-arena railgun!)
 		var core_b := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.11; cyl.bottom_radius = 0.11; cyl.height = 4.2
+		cyl.top_radius = 0.16; cyl.bottom_radius = 0.16; cyl.height = 7.5
 		core_b.mesh = cyl
-		core_b.position = Vector3(2.85, 1.08, 0.0)
+		core_b.position = Vector3(4.50, 1.08, 0.0)
 		core_b.rotation_degrees.z = 90.0
-		core_b.material_override = _make_aura_mat(Color(0.32, 0.96, 1.0), Color(1.0, 1.0, 1.0), 10.0, 22.0, 3.0, 0.92)
+		core_b.material_override = _make_aura_mat(Color(0.24, 0.96, 1.0), Color(0.92, 0.99, 1.0), 10.0, 22.0, 2.3, 0.90)
 		root_fx.add_child(core_b)
 
+		var outer_b := MeshInstance3D.new()
+		var cyl2 := CylinderMesh.new()
+		cyl2.top_radius = 0.38; cyl2.bottom_radius = 0.30; cyl2.height = 7.4
+		outer_b.mesh = cyl2
+		outer_b.position = Vector3(4.45, 1.08, 0.0)
+		outer_b.rotation_degrees.z = 90.0
+		outer_b.material_override = _make_aura_mat(Color(0.56, 0.24, 1.0), Color(0.24, 0.92, 1.0), 7.0, 16.0, 1.9, 0.44)
+		root_fx.add_child(outer_b)
+
+		# 4 Pulsing Shockwave Rings along the beam + Singularity Starburst Detonation!
+		for rx in [1.4, 2.9, 4.5, 6.2]:
+			var sring := MeshInstance3D.new()
+			sring.mesh = MeshFactory.get_ground_disc(2.0)
+			sring.position = Vector3(float(rx), 1.08, 0.0)
+			sring.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+			sring.material_override = _make_tex_mat("vfx_shock_ring.png", Color(0.22, 0.94, 1.0), Color(0.90, 0.98, 1.0), 2.0, 2.1)
+			root_fx.add_child(sring)
+
+		var sing := MeshInstance3D.new()
+		sing.mesh = MeshFactory.get_crossed_starburst(2.2)
+		sing.position = Vector3(3.4, 1.08, 0.0)
+		sing.material_override = _make_tex_mat("vfx_starburst.png", Color(0.24, 0.96, 1.0), Color(0.92, 0.98, 1.0), 2.0, 2.3)
+		root_fx.add_child(sing)
+
 		_effects.append({
-			"node": root_fx, "age": 0.0, "life": 0.52,
-			"scale_from": 0.85, "scale_to": 1.18, "spin": 0.0, "vel": Vector3.ZERO,
+			"node": root_fx, "age": 0.0, "life": 0.88,
+			"scale_from": 0.82, "scale_to": 1.22, "spin": 0.0, "vel": Vector3.ZERO,
 		})
 
 

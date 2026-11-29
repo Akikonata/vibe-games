@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_toon, specular_toon, cull_back, ambient_light_disabled;
+render_mode diffuse_toon, specular_toon, cull_disabled, ambient_light_disabled;
 
 // Next-Gen ZZZ / Granblue Fantasy Versus Anime Cel Shader (v3.0)
 // Strictly preserves canon face textures, pastel hair colors & outfits while fusing anime characters into PBR worlds:
@@ -73,6 +73,10 @@ vec3 _sample_face_cell(int idx, vec2 fuv) {
 }
 
 void fragment() {
+	// FaceExprMat is strictly front-facing so recessed eye/mouth back-walls NEVER poke through closed/happy eyes!
+	if (face_atlas_enable && !FRONT_FACING) {
+		discard;
+	}
 	vec4 tex = use_albedo_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = tex.rgb * base_color.rgb;
 
@@ -107,6 +111,12 @@ void fragment() {
 	col = mix(vec3(luma), col, tex_saturation);
 	col = clamp((col - 0.5) * tex_contrast + 0.5, vec3(0.0), vec3(1.0));
 
+	// Double-sided cloth safety: inner faces of open sleeves/skirts render softly shaded cloth instead of exposing black cull_front outline voids!
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+		col *= 0.84;
+	}
+
 	ALBEDO = mix(col, vec3(1.0), hit_flash * 0.85);
 	ROUGHNESS = 0.86;
 	METALLIC = 0.0;
@@ -133,9 +143,14 @@ void light() {
 	float atten = mix(0.68, 1.0, ATTENUATION);
 	float lit_val = ndotl * atten;
 
-	float band_main = smoothstep(shadow_threshold - shadow_softness, shadow_threshold + shadow_softness, lit_val);
+	// Anime-standard soft face lighting on FaceExprMat: prevents tiny 3D eyelid/socket creases from casting harsh curved shadow lines under closed/happy eyes!
+	float eff_soft = face_atlas_enable ? max(shadow_softness, 0.20) : shadow_softness;
+	float eff_thresh = face_atlas_enable ? (shadow_threshold * 0.72) : shadow_threshold;
+	float band_main = smoothstep(eff_thresh - eff_soft, eff_thresh + eff_soft, lit_val);
 	float cel = band_main;
-	if (cel_bands >= 3) {
+	if (face_atlas_enable) {
+		cel = mix(0.76, 1.0, band_main);
+	} else if (cel_bands >= 3) {
 		float mid_t = shadow_threshold * 0.55;
 		float band_mid = smoothstep(mid_t - shadow_softness, mid_t + shadow_softness, lit_val);
 		cel = mix(0.36, 0.74, band_mid);
