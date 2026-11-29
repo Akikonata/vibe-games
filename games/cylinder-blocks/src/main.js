@@ -467,7 +467,7 @@ async function boot() {
     const initLv = Math.min(1000, Math.max(1, store.data.currentLevel || 1));
     startLevel(initLv);
 
-    splashStatusEl.textContent = `已就绪 · 1000 关奇塔 · ${loadedGlbs}/9 个 Tripo 3D 模型在线`;
+    splashStatusEl.textContent = `已就绪 · 1000 关奇塔 · ${loadedGlbs} 个 Tripo 3D 模型在线`;
     splashPlayBtn.textContent = initLv > 1 ? `▶ 继续挑战第 ${initLv} 关` : '▶ 开始第 1 关冒险';
     splashPlayBtn.disabled = false;
 

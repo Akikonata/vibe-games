@@ -7,7 +7,6 @@ import { GLTFLoader } from '../../vendor/three/GLTFLoader.js';
 export const MODEL_KEYS = [
   'tower_base',
   'tower_crown',
-  'mascot_bear',
   'obstacle_crate',
   'obstacle_starpod',
   'obstacle_stone',

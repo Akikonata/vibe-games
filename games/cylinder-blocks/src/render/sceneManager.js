@@ -134,10 +134,7 @@ export class SceneManager {
 
     this.fx = new FxManager(this.towerRoot, this.glbAssets);
 
-    // 底座旁边加油的小熊工匠（不随塔疯狂旋转，始终留在左下角温暖陪伴）
-    this.mascotGroup = new THREE.Group();
-    this.scene.add(this.mascotGroup);
-    this.refreshDecorModels({ cols: 12, rows: 14, dangerRow: 12, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
+    this.refreshDecorModels({ cols: 20, rows: 14, dangerRow: 12, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
   }
 
   refreshDecorModels({ cols, rows, dangerRow, coreHex = '#EED6BC', accentHex = '#FF8FA3', isCrownPass = false }) {
@@ -149,7 +146,6 @@ export class SceneManager {
     const towerH = rows * CELL_HEIGHT;
 
     this._clearGroup(this.staticDecorGroup);
-    this._clearGroup(this.mascotGroup);
 
     // 1. 圆柱核心温润原木柱芯（含竖向木格刻线 + 横向层线，让 360° 槽位清晰可读）
     const coreGeo = new THREE.CylinderGeometry(r - 0.02, r - 0.02, towerH + 0.15, cols, 1);
@@ -233,22 +229,16 @@ export class SceneManager {
     }
     this.staticDecorGroup.add(this.crownNode);
 
-    // 4. 底座旁边的 Tripo 3D 小熊工匠吉祥物
-    this.mascotNode = this.glbAssets.instantiate('mascot_bear', 1.95);
-    this.mascotGroup.position.set(-(r + BLOCK_DEPTH + 0.85), 0.05, 1.5);
-    this.mascotGroup.rotation.y = 0.48;
-    this.mascotGroup.add(this.mascotNode);
-
-    // 自适应相机距离：让粗壮可爱的圆柱占据画面中央 C 位（约 55%~60% 宽），同时避开上下 HUD 遮挡
+    // 腾出左右视野后拉近镜头，让主角圆柱塔与 1:1 方形积木更加饱满大气
     this._updateCameraFraming();
   }
 
   _updateCameraFraming() {
     const aspect = this.camera ? this.camera.aspect : 0.55;
-    const baseZ = this.cols >= 24 ? 20.6 : this.cols >= 22 ? 19.4 : 18.2;
-    const narrowBoost = aspect < 0.56 ? (0.56 - aspect) * 14.0 : 0;
-    this.baseCamPos.set(0, 6.4, baseZ + narrowBoost);
-    this.camLookY = 4.35;
+    const baseZ = this.cols >= 24 ? 18.8 : this.cols >= 22 ? 17.6 : 16.4;
+    const narrowBoost = aspect < 0.52 ? (0.52 - aspect) * 12.0 : 0;
+    this.baseCamPos.set(0, 6.2, baseZ + narrowBoost);
+    this.camLookY = 4.3;
   }
 
   /**
@@ -596,20 +586,7 @@ export class SceneManager {
         this.crownNode.rotation.y += (0.55 + this.crownSpinBoost) * dt;
       }
 
-      // 3. 小熊工匠闲置呼吸 & 消层欢呼起跳
-      if (this.mascotNode) {
-        if (this.mascotCheerTimer > 0) {
-          this.mascotCheerTimer = Math.max(0, this.mascotCheerTimer - dt);
-          const hop = Math.abs(Math.sin(this.mascotCheerTimer * 14)) * 0.45;
-          this.mascotNode.position.y = hop;
-          this.mascotNode.rotation.z = Math.sin(this.mascotCheerTimer * 20) * 0.16;
-        } else {
-          this.mascotNode.position.y = Math.sin(this.elapsed * 2.4) * 0.04;
-          this.mascotNode.rotation.z = Math.sin(this.elapsed * 1.5) * 0.03;
-        }
-      }
-
-      // 4. 顶部悬停积木轻微悬浮呼吸
+      // 3. 顶部悬停积木轻微悬浮呼吸
       if (this.activePieceGroup.children.length > 0) {
         this.activePieceGroup.position.y = Math.sin(this.elapsed * 4.2) * 0.06;
       }
