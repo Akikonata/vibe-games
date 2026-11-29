@@ -4,12 +4,19 @@
 import * as THREE from 'three';
 import { BLOCK_COLORS, CELL_TYPES, RAINBOW_COLOR } from '../core/constants.js';
 
-export const CELL_HEIGHT = 0.68;
-export const BLOCK_DEPTH = 0.68;
+export const CELL_HEIGHT = 0.62;
+export const BLOCK_DEPTH = 0.52;
+
+/**
+ * 严格 1:1 正方形外弧面公式：
+ * 外弧面单格宽度 = (2π * outerR) / cols === CELL_HEIGHT，确保每一颗积木都是方方正正 1:1 绝不拉伸！
+ */
+export function getOuterRadius(cols) {
+  return (cols * CELL_HEIGHT) / (Math.PI * 2);
+}
 
 export function getTowerRadius(cols) {
-  // 大幅加粗圆柱半径（单格弧宽 ~1.02，12列半径 ~1.95），让马卡龙玩具圆柱塔圆润敦实饱满
-  return Math.max(1.68, (cols * 1.02) / (Math.PI * 2));
+  return Math.max(1.15, getOuterRadius(cols) - BLOCK_DEPTH);
 }
 
 const geoCache = new Map();
@@ -76,7 +83,8 @@ export function getCurvedBlockGeometry(cols, inset = 0.032) {
  */
 export function getStudGeometry() {
   if (studGeoCache.has('stud')) return studGeoCache.get('stud');
-  const g = new THREE.CylinderGeometry(0.13, 0.14, 0.1, 16);
+  // 居中单颗圆润乐高 1×1 方块凸点，视觉强化 1:1 正方形单格感
+  const g = new THREE.CylinderGeometry(0.155, 0.165, 0.085, 20);
   g.rotateX(Math.PI / 2); // 朝向 +Z
   studGeoCache.set('stud', g);
   return g;
@@ -209,15 +217,12 @@ export function createNormalCellMesh(cols, colorId, options = {}) {
     dot.position.set(0, 0, outerR);
     group.add(dot);
   } else {
-    const outerR = getTowerRadius(cols) + BLOCK_DEPTH + 0.03;
+    const outerR = getTowerRadius(cols) + BLOCK_DEPTH + 0.028;
     const studGeom = getStudGeometry();
-    const s1 = new THREE.Mesh(studGeom, mat);
-    s1.position.set(-0.2, 0, outerR);
-    s1.castShadow = true;
-    const s2 = new THREE.Mesh(studGeom, mat);
-    s2.position.set(0.2, 0, outerR);
-    s2.castShadow = true;
-    group.add(s1, s2);
+    const stud = new THREE.Mesh(studGeom, mat);
+    stud.position.set(0, 0, outerR);
+    stud.castShadow = true;
+    group.add(stud);
   }
   return group;
 }

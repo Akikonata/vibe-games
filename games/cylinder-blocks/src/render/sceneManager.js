@@ -245,10 +245,10 @@ export class SceneManager {
 
   _updateCameraFraming() {
     const aspect = this.camera ? this.camera.aspect : 0.55;
-    const baseZ = this.cols >= 16 ? 21.5 : this.cols >= 14 ? 20.0 : 18.2;
+    const baseZ = this.cols >= 24 ? 20.6 : this.cols >= 22 ? 19.4 : 18.2;
     const narrowBoost = aspect < 0.56 ? (0.56 - aspect) * 14.0 : 0;
-    this.baseCamPos.set(0, 6.8, baseZ + narrowBoost);
-    this.camLookY = 4.55;
+    this.baseCamPos.set(0, 6.4, baseZ + narrowBoost);
+    this.camLookY = 4.35;
   }
 
   /**
@@ -273,13 +273,13 @@ export class SceneManager {
           node.position.y = y;
           node.rotation.y = angle;
         } else if (cell.type === CELL_TYPES.CRATE) {
-          node = this._wrapGlbInCell('obstacle_crate', r, angle, y, 0.86);
+          node = this._wrapGlbInCell('obstacle_crate', r, angle, y, 0.62);
         } else if (cell.type === CELL_TYPES.STARPOD) {
-          node = this._wrapGlbInCell('obstacle_starpod', r, angle, y, 0.9);
+          node = this._wrapGlbInCell('obstacle_starpod', r, angle, y, 0.64);
           node.userData.floatAnim = true;
           node.userData.baseY = y;
         } else if (cell.type === CELL_TYPES.STONE) {
-          node = this._wrapGlbInCell('obstacle_stone', r, angle, y, cell.hp > 1 ? 0.88 : 0.74);
+          node = this._wrapGlbInCell('obstacle_stone', r, angle, y, cell.hp > 1 ? 0.64 : 0.55);
         } else {
           // FROST / GIFT 使用定制光泽材质积木
           node = createProceduralSpecialMesh(cols, cell.type, cell.hp);

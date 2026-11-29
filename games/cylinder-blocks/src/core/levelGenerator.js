@@ -34,20 +34,21 @@ export function getPinBadge(pinType) {
 }
 
 function chooseCols(levelId, chapterId, pinType) {
-  if (levelId <= 500) return 12;
+  // 默认 20 列/圈（1:1 完美方形积木且圆柱粗壮敦实），高阶章节涵盖 18 / 20 / 22 / 24 列
+  if (levelId <= 500) return 20;
   if (chapterId === 6) {
-    return (levelId % 2 === 0) ? 14 : 10;
+    return (levelId % 2 === 0) ? 22 : 18;
   }
   if (chapterId === 7 || chapterId === 8) {
-    return (pinType === 'boss' || levelId % 3 === 0) ? 14 : 12;
+    return (pinType === 'boss' || levelId % 3 === 0) ? 22 : 20;
   }
   if (chapterId === 9) {
-    return (pinType === 'boss' || pinType === 'super_pin') ? 16 : 14;
+    return (pinType === 'boss' || pinType === 'super_pin') ? 24 : 22;
   }
   // Chapter 10 (901-1000)
-  if (levelId === 1000) return 16;
-  if (pinType === 'boss') return 14;
-  return (levelId % 4 === 0) ? 14 : 12;
+  if (levelId === 1000) return 24;
+  if (pinType === 'boss') return 22;
+  return (levelId % 4 === 0) ? 22 : 20;
 }
 
 export function generateLevel(levelId) {
@@ -123,14 +124,14 @@ export function generateLevel(levelId) {
   // 第 2 关：教学锁链木箱
   if (id === 2) {
     for (let c = 0; c < cols; c++) {
-      if (c === 3 || c === 9) {
+      if (c === 4 || c === 13) {
         putCell(0, c, CELL_TYPES.CRATE, 0, 1);
       } else if (c !== 0 && c !== 1) {
         putCell(0, c, CELL_TYPES.NORMAL, c % BLOCK_COLORS.length, 1);
       }
     }
     for (let c = 0; c < cols; c++) {
-      if (c >= 4 && c <= 8) {
+      if (c >= 4 && c <= 14) {
         putCell(1, c, CELL_TYPES.NORMAL, (c + 1) % BLOCK_COLORS.length, 1);
       }
     }
@@ -144,7 +145,7 @@ export function generateLevel(levelId) {
       cols,
       rows,
       dangerRow,
-      maxMoves: 16,
+      maxMoves: 18,
       goals: [
         { type: 'rings', target: 2, label: '消除整圈' },
         { type: 'crate', target: 2, label: '击破木箱' },
@@ -177,9 +178,9 @@ export function generateLevel(levelId) {
   const clusterStart = Math.floor(rng() * cols);
   for (let r = 0; r < baseRows; r++) {
     const gapCount =
-      pinType === 'relax' ? 2 :
-      pinType === 'normal' ? randInt(rng, 2, 3) :
-      randInt(rng, 3, Math.min(4, Math.floor(cols / 3)));
+      pinType === 'relax' ? randInt(rng, 2, 3) :
+      pinType === 'normal' ? randInt(rng, 3, 4) :
+      randInt(rng, 4, Math.min(6, Math.floor(cols / 3.2)));
 
     const gapSet = new Set();
     if (pinType === 'relax' || pinType === 'normal' || r === 0) {
@@ -191,7 +192,7 @@ export function generateLevel(levelId) {
     } else {
       // 卡点关/Boss关上层：主缺口 + 对面 1 个精妙错位孤洞（精准卡在收尾临门一脚！）
       const mainStart = (clusterStart + r) % cols;
-      for (let g = 0; g < Math.max(2, gapCount - 1); g++) {
+      for (let g = 0; g < Math.max(3, gapCount - 1); g++) {
         gapSet.add((mainStart + g) % cols);
       }
       gapSet.add((mainStart + Math.floor(cols / 2)) % cols);
@@ -294,25 +295,25 @@ export function generateLevel(levelId) {
     goals.push({ type: 'stone', target: stoneCount, label: '击碎发条石' });
   }
 
-  // ---- 步数预算（基于俄罗斯方块实际跨层有效填充率校准）----
-  const prefilledCredit = Math.floor(initialCells.length * 0.45);
+  // ---- 步数预算（适配 16–22 列大圆柱每圈体积与锯齿卡点节奏）----
+  const prefilledCredit = Math.floor(initialCells.length * 0.52);
   const effectiveCellsNeeded = Math.max(
-    cols * 2.1,
+    cols * 1.9,
     ringTarget * cols - prefilledCredit + frostCount * 1.4 + stoneCount * 2.0 + starpodCount * 1.6
   );
-  const idealMoves = Math.ceil(effectiveCellsNeeded / 2.25);
+  const idealMoves = Math.ceil(effectiveCellsNeeded / 2.4);
 
   // 锯齿波浪乘数：爽关畅快连消，常规关顺手有挑战，*5 / *9 卡点关精准卡在临门一脚
   const budgetMult =
-    pinType === 'relax' ? 1.62 :
-    pinType === 'normal' ? 1.38 :
-    pinType === 'hard_pin' ? 1.12 :
-    pinType === 'super_pin' ? 1.04 :
-    1.18;
+    pinType === 'relax' ? 1.56 :
+    pinType === 'normal' ? 1.32 :
+    pinType === 'hard_pin' ? 1.06 :
+    pinType === 'super_pin' ? 0.98 :
+    1.12;
 
   const maxMoves = Math.max(
-    15,
-    Math.min(46, Math.round(idealMoves * budgetMult))
+    18,
+    Math.min(64, Math.round(idealMoves * budgetMult))
   );
 
   // 紧张度参数（供 tensionDirector 控制发牌心理落差）
