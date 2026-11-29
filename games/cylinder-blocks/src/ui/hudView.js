@@ -1,14 +1,35 @@
 // games/cylinder-blocks/src/ui/hudView.js
 // 局内顶部 HUD（关卡、目标进度、步数心跳预警、Fever 虹光条）+ 底部操作区（旋块/落块/Next预览 + 5大局内道具栏）
 
-import { BLOCK_COLORS, CELL_TYPES, PROPS_CONFIG, RAINBOW_COLOR } from '../core/constants.js';
+import { showToast } from '../../../../shared/web-ui.js';
+import { BLOCK_COLORS, PROPS_CONFIG, RAINBOW_COLOR } from '../core/constants.js';
 
-const GOAL_ICONS = {
-  rings: '⭕',
-  crate: '📦',
-  frost: '❄️',
-  starpod: '⭐',
-  stone: '⚙️',
+const GOAL_META = {
+  rings: {
+    icon: '⭕',
+    title: '消满整圈',
+    help: '把同一层绕圆柱填满一圈即可消除 1 圈！',
+  },
+  crate: {
+    icon: '📦',
+    title: '击破木箱',
+    help: '消除木箱所在层或上下相邻层，或用重锤/炸弹即可击碎木箱！',
+  },
+  frost: {
+    icon: '❄️',
+    title: '融化糖霜',
+    help: '糖霜冰块有 2 层耐久，消除相邻层 2 次或用炸弹即可融化！',
+  },
+  starpod: {
+    icon: '⭐',
+    title: '收集星胶囊',
+    help: '消除星光胶囊下方的积木让它落到最底层，或直接消除它所在层即可收集！',
+  },
+  stone: {
+    icon: '⚙️',
+    title: '击碎发条石',
+    help: '发条石块较坚硬，填满整层震伤 2 次或使用重锤/炸弹/激光环可击碎！',
+  },
 };
 
 export class HudView {
@@ -56,7 +77,10 @@ export class HudView {
             <strong class="moves-val" id="hud-moves-val">14</strong>
           </div>
 
-          <div class="hud-goals-wrap" id="hud-goals-wrap"></div>
+          <div class="hud-goals-panel">
+            <span class="goals-panel-title">🎯 本关通关目标（点击看说明）</span>
+            <div class="hud-goals-wrap" id="hud-goals-wrap"></div>
+          </div>
 
           <div class="hud-next-box" title="下一块预览">
             <span class="next-label">下块</span>
@@ -154,17 +178,28 @@ export class HudView {
     const isUrgent = movesLeft <= 4;
     this.elMovesBox.classList.toggle('urgent', isUrgent);
 
-    // 目标芯片
+    // 目标芯片：明确写出中文动作+进度，点击弹出通俗解释
     this.elGoalsWrap.innerHTML = goals.map((g) => {
+      const meta = GOAL_META[g.type] || { icon: '🎯', title: g.label || '完成目标', help: '达成全部目标即可过关！' };
       const done = g.current >= g.target;
       const rem = Math.max(0, g.target - g.current);
       return `
-        <div class="goal-chip ${done ? 'done' : ''} ${!done && rem === 1 && isUrgent ? 'almost' : ''}">
-          <span class="goal-icon">${GOAL_ICONS[g.type] || '🎯'}</span>
-          <span class="goal-text">${done ? '✓' : `${g.current}/${g.target}`}</span>
-        </div>
+        <button type="button" class="goal-chip ${done ? 'done' : ''} ${!done && rem === 1 && isUrgent ? 'almost' : ''}" data-goal-type="${g.type}" title="${meta.help}">
+          <span class="goal-icon">${meta.icon}</span>
+          <span class="goal-meta">
+            <span class="goal-title">${meta.title}</span>
+            <strong class="goal-text">${done ? '✓ 已达成' : `${g.current} / ${g.target}`}</strong>
+          </span>
+        </button>
       `;
     }).join('');
+
+    this.elGoalsWrap.querySelectorAll('.goal-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const meta = GOAL_META[chip.dataset.goalType];
+        if (meta) showToast(`${meta.icon} ${meta.title}：${meta.help}`, 2600);
+      });
+    });
 
     // Fever 虹光条
     this.elFeverFill.style.width = `${Math.min(100, fever)}%`;

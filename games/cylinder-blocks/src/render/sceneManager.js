@@ -202,54 +202,53 @@ export class SceneManager {
     this.dangerRing = dangerRing;
 
     // 2. Tripo 3D 原木旋转圆盘底座
-    const baseModel = this.glbAssets.instantiate('tower_base', (r + BLOCK_DEPTH) * 2.55);
+    const baseModel = this.glbAssets.instantiate('tower_base', (r + BLOCK_DEPTH) * 2.38);
     baseModel.position.y = 0;
     this.staticDecorGroup.add(baseModel);
 
     // 3. 顶部原木封盖 + Tripo 3D 发条风车皇冠雕塑
     const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(r + 0.14, r + 0.18, 0.22, 32),
+      new THREE.CylinderGeometry(r + 0.16, r + 0.22, 0.24, 36),
       new THREE.MeshStandardMaterial({
         color: isCrownPass ? '#FFD166' : '#E2B686',
         roughness: isCrownPass ? 0.25 : 0.45,
         metalness: isCrownPass ? 0.35 : 0.05,
       })
     );
-    cap.position.y = BASE_Y_OFFSET + towerH + 0.11;
+    cap.position.y = BASE_Y_OFFSET + towerH + 0.12;
     cap.castShadow = true;
     this.staticDecorGroup.add(cap);
 
-    this.crownNode = this.glbAssets.instantiate('tower_crown', isCrownPass ? 2.1 : 1.75);
-    this.crownNode.position.y = BASE_Y_OFFSET + towerH + 0.18;
+    this.crownNode = this.glbAssets.instantiate('tower_crown', isCrownPass ? 2.5 : 2.1);
+    this.crownNode.position.y = BASE_Y_OFFSET + towerH + 0.2;
     if (isCrownPass) {
       // 皇冠特权卡金色微光环
       const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(r * 0.72, 0.045, 10, 32),
+        new THREE.TorusGeometry(r * 0.72, 0.055, 10, 36),
         new THREE.MeshStandardMaterial({ color: '#FFE066', emissive: '#FFAA00', emissiveIntensity: 0.65 })
       );
       halo.rotation.x = Math.PI / 2;
-      halo.position.y = 0.25;
+      halo.position.y = 0.28;
       this.crownNode.add(halo);
     }
     this.staticDecorGroup.add(this.crownNode);
 
     // 4. 底座旁边的 Tripo 3D 小熊工匠吉祥物
-    this.mascotNode = this.glbAssets.instantiate('mascot_bear', 1.85);
-    this.mascotGroup.position.set(-(r + BLOCK_DEPTH + 1.15), 0.05, 1.35);
-    this.mascotGroup.rotation.y = 0.45;
+    this.mascotNode = this.glbAssets.instantiate('mascot_bear', 1.95);
+    this.mascotGroup.position.set(-(r + BLOCK_DEPTH + 0.85), 0.05, 1.5);
+    this.mascotGroup.rotation.y = 0.48;
     this.mascotGroup.add(this.mascotNode);
 
-    // 自适应相机距离：确保完整圆柱、顶部悬停块、底层积木、底座与小熊全部落在上下 HUD 安全区内
+    // 自适应相机距离：让粗壮可爱的圆柱占据画面中央 C 位（约 55%~60% 宽），同时避开上下 HUD 遮挡
     this._updateCameraFraming();
   }
 
   _updateCameraFraming() {
     const aspect = this.camera ? this.camera.aspect : 0.55;
-    const baseZ = this.cols >= 16 ? 21.8 : this.cols >= 14 ? 20.6 : 19.4;
-    // 竖屏窄画布适当再拉远，保证左右留白与小熊完整入镜
-    const narrowBoost = aspect < 0.62 ? (0.62 - aspect) * 14.0 : 0;
-    this.baseCamPos.set(0, 6.7, baseZ + narrowBoost);
-    this.camLookY = 4.65;
+    const baseZ = this.cols >= 16 ? 21.5 : this.cols >= 14 ? 20.0 : 18.2;
+    const narrowBoost = aspect < 0.56 ? (0.56 - aspect) * 14.0 : 0;
+    this.baseCamPos.set(0, 6.8, baseZ + narrowBoost);
+    this.camLookY = 4.55;
   }
 
   /**
@@ -274,13 +273,13 @@ export class SceneManager {
           node.position.y = y;
           node.rotation.y = angle;
         } else if (cell.type === CELL_TYPES.CRATE) {
-          node = this._wrapGlbInCell('obstacle_crate', r, angle, y, 0.68);
+          node = this._wrapGlbInCell('obstacle_crate', r, angle, y, 0.86);
         } else if (cell.type === CELL_TYPES.STARPOD) {
-          node = this._wrapGlbInCell('obstacle_starpod', r, angle, y, 0.72);
+          node = this._wrapGlbInCell('obstacle_starpod', r, angle, y, 0.9);
           node.userData.floatAnim = true;
           node.userData.baseY = y;
         } else if (cell.type === CELL_TYPES.STONE) {
-          node = this._wrapGlbInCell('obstacle_stone', r, angle, y, cell.hp > 1 ? 0.7 : 0.6);
+          node = this._wrapGlbInCell('obstacle_stone', r, angle, y, cell.hp > 1 ? 0.88 : 0.74);
         } else {
           // FROST / GIFT 使用定制光泽材质积木
           node = createProceduralSpecialMesh(cols, cell.type, cell.hp);

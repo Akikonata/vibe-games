@@ -48,7 +48,11 @@ function applyUiAssetsStyling(bundle) {
   const rootStyle = document.documentElement.style;
   const mapVar = (cssVar, assetId, state = 'normal') => {
     const url = bundle.assetUrl?.(assetId, state);
-    if (url) rootStyle.setProperty(cssVar, `url("${url}")`);
+    if (url) {
+      // 转为绝对 URL，避免写入 :root 后在 styles/main.css 中被按 styles/ 目录错误解析成 404
+      const absUrl = new URL(url, document.baseURI).href;
+      rootStyle.setProperty(cssVar, `url("${absUrl}")`);
+    }
   };
   mapVar('--ui-btn-primary-bg', 'btn_primary', 'normal');
   mapVar('--ui-btn-primary-hover', 'btn_primary', 'hover');
