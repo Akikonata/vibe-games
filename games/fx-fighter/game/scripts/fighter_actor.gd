@@ -212,7 +212,11 @@ func _cache_skeleton_bones() -> void:
 	_secondary_bones.clear()
 	if _skeleton == null:
 		return
-	var targets := ["Hip", "Head", "NeckTwist01", "NeckTwist02", "Spine02", "L_Hand", "R_Hand", "L_Foot", "R_Foot", "L_Forearm", "R_Forearm"]
+	var targets := [
+		"Hip", "Waist", "Spine01", "Spine02", "NeckTwist01", "NeckTwist02", "Head",
+		"L_Clavicle", "R_Clavicle", "L_Upperarm", "R_Upperarm", "L_Forearm", "R_Forearm",
+		"L_Hand", "R_Hand", "L_Foot", "R_Foot"
+	]
 	for bn in targets:
 		var idx := _skeleton.find_bone(bn)
 		if idx >= 0:
@@ -349,6 +353,9 @@ func reset_for_round(start_pos: Vector3, look_target: Vector3, keep_meter: bool 
 	_vn_cur_yaw = 0.0
 	_vn_cur_roll = 0.0
 	_vn_cur_spine = 0.0
+	_vn_cur_shrug = 0.0
+	_vn_cur_gest = 0.0
+	_vn_cur_gest_sway = 0.0
 	_vn_last_written_rot.clear()
 	_vn_anim_base_rot.clear()
 	_set_face_atlas_expr(0, 0, 1.0, 1.0)
@@ -1195,7 +1202,7 @@ func receive_hit(move: Dictionary, attacker: FighterActor, is_blocking: bool) ->
 
 
 func _update_procedural_physics(dt: float) -> void:
-	# 1. Dynamic locomotion inertia lean (tilts naturally into sprints, dodges & lunges!)
+	# Smooth locomotion inertia lean + subtle acceleration anticipation & turn-lead!
 	var fwd := get_fwd_3d()
 	var right := Vector3(-fwd.z, 0.0, fwd.x)
 	var fwd_v := vel.x * fwd.x + vel.z * fwd.z
@@ -1203,26 +1210,26 @@ func _update_procedural_physics(dt: float) -> void:
 	var target_pitch := 0.0
 	var target_roll := 0.0
 	if state in [State.WALK, State.DODGE, State.WAKEUP_ROLL]:
-		var lean_lim := 0.08 if state == State.WALK else 0.14
-		target_pitch = clampf(fwd_v * 0.016, -lean_lim, lean_lim)
-		target_roll = clampf(-side_v * 0.018, -lean_lim, lean_lim)
+		var lean_lim := 0.095 if state == State.WALK else 0.15
+		target_pitch = clampf(fwd_v * 0.019, -lean_lim, lean_lim)
+		target_roll = clampf(-side_v * 0.022, -lean_lim, lean_lim)
 	elif state == State.HITSTUN and juggle_count > 0 and pos_y > 0.15:
 		target_pitch = -0.35
 
-	_lean_pitch = lerpf(_lean_pitch, target_pitch, minf(1.0, dt * 11.0))
-	_lean_roll = lerpf(_lean_roll, target_roll, minf(1.0, dt * 11.0))
+	_lean_pitch = lerpf(_lean_pitch, target_pitch, minf(1.0, dt * 10.5))
+	_lean_roll = lerpf(_lean_roll, target_roll, minf(1.0, dt * 10.5))
 	_hit_react_pitch = lerpf(_hit_react_pitch, 0.0, minf(1.0, dt * 12.0))
 	_hit_react_roll = lerpf(_hit_react_roll, 0.0, minf(1.0, dt * 12.0))
 	_impact_scale = _impact_scale.lerp(Vector3.ONE, minf(1.0, dt * 15.0))
 
-	# 2. Second-order Spring-Damper driven by acceleration & turn rate for hair/head/stole overlap!
+	# 2. Second-order Spring-Damper driven by acceleration & turn rate for living torso/head inertia!
 	var accel := (vel - _prev_vel) / maxf(0.008, dt)
 	var yaw_delta := wrapf(yaw_rad - _prev_yaw, -PI, PI) / maxf(0.008, dt)
 	var local_ax := clampf(accel.x * fwd.x + accel.z * fwd.z, -24.0, 24.0)
-	var local_az := clampf(accel.x * right.x + accel.z * right.z + yaw_delta * 1.4, -24.0, 24.0)
-	var force := Vector2(-local_ax * 0.012, -local_az * 0.012)
-	var stiffness := 68.0
-	var damping := 10.5
+	var local_az := clampf(accel.x * right.x + accel.z * right.z + yaw_delta * 1.6, -24.0, 24.0)
+	var force := Vector2(-local_ax * 0.013, -local_az * 0.013)
+	var stiffness := 64.0
+	var damping := 10.0
 	_spring_vel += (force - _spring_pos * stiffness - _spring_vel * damping) * dt
 	_spring_pos += _spring_vel * dt
 	_spring_pos.x = clampf(_spring_pos.x, -0.22, 0.22)
@@ -1232,13 +1239,32 @@ func _update_procedural_physics(dt: float) -> void:
 
 
 func _update_secondary_bone_spring(_dt: float) -> void:
-	if _skeleton == null or _secondary_bones.is_empty():
+	if _skeleton == null or state == State.SHOWCASE:
 		return
-	var swing_q := Quaternion.from_euler(Vector3(_spring_pos.y * 0.45, 0.0, _spring_pos.x * 0.55))
-	for bid in _secondary_bones:
-		if bid >= 0 and bid < _skeleton.get_bone_count():
-			var base_q := _skeleton.get_bone_pose_rotation(bid)
-			_skeleton.set_bone_pose_rotation(bid, (base_q * swing_q).normalized())
+	# Non-compounding procedural spine/neck/head follow-through during combat movement & sudden stops!
+	var side_lead := clampf(-_lean_roll * 0.75, -0.10, 0.10)
+	var bone_deltas := {
+		"Spine02": Quaternion.from_euler(Vector3(_spring_pos.x * 0.22, side_lead * 0.55, _spring_pos.y * 0.20)),
+		"NeckTwist01": Quaternion.from_euler(Vector3(_spring_pos.x * 0.18, side_lead * 0.45, _spring_pos.y * 0.18)),
+		"Head": Quaternion.from_euler(Vector3(_spring_pos.x * 0.28, -side_lead * 0.35, _spring_pos.y * 0.25)),
+	}
+	for bname in bone_deltas.keys():
+		if not _bone_ids.has(bname):
+			continue
+		var bid: int = int(_bone_ids[bname])
+		if bid < 0 or bid >= _skeleton.get_bone_count():
+			continue
+		var cur_q := _skeleton.get_bone_pose_rotation(bid)
+		var base_q: Quaternion
+		if _vn_last_written_rot.has(bname) and cur_q.is_equal_approx(_vn_last_written_rot[bname]):
+			base_q = _vn_anim_base_rot[bname]
+		else:
+			base_q = cur_q
+			_vn_anim_base_rot[bname] = base_q
+		var dq: Quaternion = bone_deltas[bname]
+		var out_q := (base_q * dq).normalized()
+		_skeleton.set_bone_pose_rotation(bid, out_q)
+		_vn_last_written_rot[bname] = out_q
 
 
 func _update_limb_trails(dt: float) -> void:
@@ -1312,7 +1338,7 @@ func _update_animation() -> void:
 	var blend_sec := 0.11
 	match state:
 		State.IDLE:
-			clip = "idle"; loop = true; blend_sec = 0.12
+			clip = "idle"; loop = true; blend_sec = 0.16
 		State.WALK:
 			var wf := get_fwd_3d()
 			var wr := Vector3(-wf.z, 0.0, wf.x)
@@ -1344,46 +1370,48 @@ func _update_animation() -> void:
 			# Lock foot cadence 1:1 to real ground speed (ZERO ice-skating / foot-sliding!)
 			var nat_spd := 2.68 if clip == "walk" else (2.08 if clip == "walk_back" else 2.24)
 			_walk_speed_scale = clampf(hspd / nat_spd, 0.72, 1.42)
-			loop = true; blend_sec = 0.09
+			loop = true; blend_sec = 0.15
 		State.DODGE, State.WAKEUP_ROLL:
-			clip = "dodge"; loop = false; blend_sec = 0.04
+			clip = "dodge"; loop = false; blend_sec = 0.055
 		State.JUMP:
-			clip = "jump"; loop = false; blend_sec = 0.06
+			clip = "jump"; loop = false; blend_sec = 0.08
 		State.GUARD:
 			clip = "crouch_guard" if is_crouching_guard else "guard"
-			loop = true; blend_sec = 0.07
+			loop = true; blend_sec = 0.11
 		State.WALL_SPLAT:
-			clip = "wall_splat"; loop = false; blend_sec = 0.04
+			clip = "wall_splat"; loop = false; blend_sec = 0.05
 		State.THROW_LOCK:
-			clip = "throw_paired"; loop = false; blend_sec = 0.03
+			clip = "throw_paired"; loop = false; blend_sec = 0.04
 		State.THROWN:
-			clip = "thrown_paired"; loop = false; blend_sec = 0.03
+			clip = "thrown_paired"; loop = false; blend_sec = 0.04
 		State.HITSTUN:
 			clip = _hit_clip_override if _hit_clip_override != "" else "hit"
-			loop = false; blend_sec = 0.025
+			loop = false; blend_sec = 0.035
 		State.GUARD_CRUSH:
-			clip = "hit"; loop = false; blend_sec = 0.03
+			clip = "hit"; loop = false; blend_sec = 0.04
 		State.KNOCKDOWN, State.KO:
-			clip = "ko"; loop = false; blend_sec = 0.05
+			clip = "ko"; loop = false; blend_sec = 0.07
 		State.VICTORY:
-			clip = "victory"; loop = false; blend_sec = 0.14
+			clip = "victory"; loop = false; blend_sec = 0.20
 		State.SHOWCASE:
 			clip = "vn_pose" if (_anim_player != null and _anim_player.has_animation("vn_pose")) else "idle"
-			loop = true; blend_sec = 0.16
+			loop = true; blend_sec = 0.24
 		State.ATTACK:
 			clip = str(active_move.get("clip", "punch"))
-			loop = false; blend_sec = 0.04
+			loop = false; blend_sec = 0.045
 
 	var token := int(state) * 100 + (1 if is_crouching_guard else 0)
 	var force_restart := (token != _last_state_token) or (clip != _last_clip_played)
 	if force_restart:
+		var loco_clips := ["walk", "walk_back", "strafe_left", "strafe_right"]
+		var phase_sync := (_last_clip_played in loco_clips) and (clip in loco_clips) and (_last_clip_played != clip)
 		_last_state_token = token
-		_play_anim_smooth(clip, loop, blend_sec, true)
+		_play_anim_smooth(clip, loop, blend_sec, not phase_sync, phase_sync)
 	elif _anim_player != null and not _hitstop_frozen:
 		_anim_player.speed_scale = _walk_speed_scale if state == State.WALK else 1.0
 
 
-func _play_anim_smooth(clip_name: String, loop: bool, blend_sec: float, restart: bool) -> void:
+func _play_anim_smooth(clip_name: String, loop: bool, blend_sec: float, restart: bool, phase_sync: bool = false) -> void:
 	if _anim_player == null:
 		return
 	var pick := clip_name
@@ -1398,17 +1426,25 @@ func _play_anim_smooth(clip_name: String, loop: bool, blend_sec: float, restart:
 			pick = "punch" if clip_name in ["punch2", "throw", "overhead"] else ("kick" if clip_name in ["air_kick", "low_kick"] else ("walk" if clip_name == "dodge" else "hit"))
 	if not _anim_player.has_animation(pick):
 		return
+	var prev_phase := 0.0
+	if phase_sync and _anim_player.current_animation != "":
+		var cur_len := _anim_player.current_animation_length
+		if cur_len > 0.01:
+			prev_phase = clampf(fposmod(_anim_player.current_animation_position, cur_len) / cur_len, 0.0, 0.999)
 	var anim := _anim_player.get_animation(pick)
 	anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	_last_clip_played = clip_name
-	if restart or _anim_player.current_animation != pick:
+	if restart or phase_sync or _anim_player.current_animation != pick:
 		var use_blend := blend_sec
 		if (pick == "ko" and _kd_from_ground) or (pick == "idle" and _throw_exit_snap):
 			use_blend = 0.0
 		_anim_player.play(pick, use_blend)
 		if pick == "idle" and _throw_exit_snap:
 			_throw_exit_snap = false
-		if not loop:
+		if phase_sync and anim.length > 0.01:
+			# Preserve foot stride phase when gliding between walk/strafe/backstep -> ZERO leg snap!
+			_anim_player.seek(prev_phase * anim.length, false)
+		elif not loop:
 			if pick == "ko" and _kd_from_ground:
 				_anim_player.seek(0.76, true)  # Stay flat on ground after paired throw (ZERO pop-up replay!)
 				_kd_from_ground = false
@@ -1424,6 +1460,9 @@ var _vn_cur_pitch: float = 0.0
 var _vn_cur_yaw: float = 0.0
 var _vn_cur_roll: float = 0.0
 var _vn_cur_spine: float = 0.0
+var _vn_cur_shrug: float = 0.0
+var _vn_cur_gest: float = 0.0
+var _vn_cur_gest_sway: float = 0.0
 var _vn_bs_weights: Dictionary = {}
 
 
@@ -1504,65 +1543,116 @@ func step_vn_acting(dt: float, is_speaker: bool, emotion: String, is_typing: boo
 
 	_set_face_atlas_expr(eye_idx, mouth_idx, 1.0, 1.0)
 
-	# 3. Target skeletal head/neck/spine micro-expressions (radians)
-	# Tripo Head local frame: X=pitch (negative=chin UP "仰头", positive=nod DOWN), Y=yaw, Z=roll tilt!
+	# 3. Full expressive upper-body VN acting: Waist + Spine02 + Clavicles + Free Gesturing Arm + Neck/Head!
 	var t_pitch := 0.0
 	var t_yaw := 0.0
 	var t_roll := 0.0
 	var t_spine := 0.0
-	var react_pop := exp(-line_elapsed * 3.8)  # Crisp opening micro-impulse when line begins!
+	var t_shrug := 0.0
+	var t_gest := 0.0
+	var t_gest_sway := 0.0
+	var react_pop := exp(-line_elapsed * 3.4)  # Crisp opening acting impulse when line starts!
+	var phase_off := 1.75 if is_p2 else 0.0    # Independent non-synced breathing phase for P1 vs P2!
 
 	if is_speaker:
-		var talk_nod := sin(_vn_act_t * 6.4) * 0.055 if is_typing else sin(_vn_act_t * 1.9) * 0.022
+		var talk_nod := sin(_vn_act_t * 5.8 + phase_off) * 0.052 if is_typing else sin(_vn_act_t * 1.8 + phase_off) * 0.022
+		var talk_beat := sin(_vn_act_t * 5.2 + phase_off) * 0.11 if is_typing else sin(_vn_act_t * 1.5 + phase_off) * 0.04
 		match emotion:
 			"surprised":
 				t_pitch = -0.16 - 0.06 * react_pop + talk_nod * 0.4
-				t_roll = 0.08 * (1.0 if is_p2 else -1.0)
-				t_spine = -0.07 - 0.04 * react_pop
+				t_roll = 0.09 * (1.0 if is_p2 else -1.0)
+				t_spine = -0.10 - 0.05 * react_pop
+				t_shrug = 0.14 + 0.08 * react_pop
+				t_gest = 0.24 + 0.10 * react_pop
+				t_gest_sway = 0.12
 			"chin_up":
-				t_pitch = -0.15 + sin(_vn_act_t * 2.2) * 0.025 + talk_nod * 0.4
-				t_roll = -0.12 if is_p2 else 0.12
-				t_yaw = 0.06 if is_p2 else -0.06
-				t_spine = -0.05
+				t_pitch = -0.15 + sin(_vn_act_t * 2.1 + phase_off) * 0.025 + talk_nod * 0.35
+				t_roll = -0.13 if is_p2 else 0.13
+				t_yaw = 0.07 if is_p2 else -0.07
+				t_spine = -0.08
+				t_shrug = -0.05
+				t_gest = 0.16 + talk_beat * 0.55
+				t_gest_sway = -0.08
 			"happy":
-				t_pitch = -0.04 + sin(_vn_act_t * 4.8) * 0.06
-				t_roll = (0.12 if is_p2 else -0.12) + sin(_vn_act_t * 2.4) * 0.035
-				t_spine = 0.025
+				t_pitch = -0.04 + sin(_vn_act_t * 4.4 + phase_off) * 0.065
+				t_roll = (0.13 if is_p2 else -0.13) + sin(_vn_act_t * 2.3 + phase_off) * 0.045
+				t_spine = -0.02 + sin(_vn_act_t * 4.4 + phase_off) * 0.035
+				t_shrug = 0.07 + sin(_vn_act_t * 4.4 + phase_off) * 0.045
+				t_gest = 0.20 + talk_beat * 0.85
+				t_gest_sway = sin(_vn_act_t * 2.4 + phase_off) * 0.14
 			"angry":
 				t_pitch = 0.11 + 0.06 * react_pop + talk_nod * 1.0
-				t_roll = (-0.05 if is_p2 else 0.05)
-				t_spine = 0.09 + 0.035 * react_pop
+				t_roll = (-0.06 if is_p2 else 0.06) + sin(_vn_act_t * 9.5) * 0.015 * react_pop
+				t_spine = 0.12 + 0.05 * react_pop
+				t_shrug = 0.08 + 0.05 * react_pop
+				t_gest = 0.26 + 0.08 * react_pop + talk_beat * 0.70
+				t_gest_sway = -0.10 + sin(_vn_act_t * 14.0) * 0.025 * react_pop
 			"panic":
-				t_pitch = -0.11 + sin(_vn_act_t * 9.0) * 0.035
-				t_yaw = sin(_vn_act_t * 11.5) * 0.12 * maxf(0.35, react_pop)
-				t_roll = sin(_vn_act_t * 7.5) * 0.07
-				t_spine = -0.06
+				t_pitch = -0.10 + sin(_vn_act_t * 8.5 + phase_off) * 0.038
+				t_yaw = sin(_vn_act_t * 10.5) * 0.12 * maxf(0.35, react_pop)
+				t_roll = sin(_vn_act_t * 7.0) * 0.075
+				t_spine = -0.08 + sin(_vn_act_t * 7.0) * 0.025
+				t_shrug = 0.15 + sin(_vn_act_t * 11.0) * 0.04
+				t_gest = 0.18 + sin(_vn_act_t * 10.0) * 0.08
+				t_gest_sway = sin(_vn_act_t * 9.0) * 0.10
 			_:
 				t_pitch = -0.02 + talk_nod + 0.04 * react_pop
-				t_roll = (0.06 if is_p2 else -0.06) * sin(_vn_act_t * 1.3 + 0.4)
-				t_spine = 0.02 + sin(_vn_act_t * 1.8) * 0.015
+				t_roll = (0.07 if is_p2 else -0.07) * sin(_vn_act_t * 1.25 + phase_off)
+				t_spine = 0.03 + sin(_vn_act_t * 1.7 + phase_off) * 0.022
+				t_shrug = sin(_vn_act_t * 1.7 + phase_off) * 0.03
+				t_gest = 0.12 + talk_beat * 0.85
+				t_gest_sway = sin(_vn_act_t * 1.9 + phase_off) * 0.09
 	else:
-		t_pitch = 0.02 + sin(_vn_act_t * 1.6 + 1.2) * 0.03
-		t_yaw = -0.07 if is_p2 else 0.07
-		t_roll = (0.04 if is_p2 else -0.04) * sin(_vn_act_t * 1.1)
-		t_spine = sin(_vn_act_t * 1.5) * 0.015
+		# Attentive living listener with independent breathing & subtle empathetic posture shifts!
+		var listen_b := sin(_vn_act_t * 1.45 + phase_off)
+		t_pitch = 0.02 + listen_b * 0.032 + (0.04 if emotion == "angry" else (-0.04 if emotion == "surprised" else 0.0))
+		t_yaw = (-0.07 if is_p2 else 0.07) + sin(_vn_act_t * 0.85 + phase_off) * 0.03
+		t_roll = (0.05 if is_p2 else -0.05) * sin(_vn_act_t * 1.05 + phase_off)
+		t_spine = listen_b * 0.022 + (-0.03 if emotion in ["angry", "surprised"] else 0.0)
+		t_shrug = listen_b * 0.025 + (0.05 if emotion in ["surprised", "panic"] else 0.0)
+		t_gest = listen_b * 0.04
+		t_gest_sway = sin(_vn_act_t * 0.95 + phase_off) * 0.04
 
-	var sm_rate := minf(1.0, dt * 8.5)
+	var sm_rate := minf(1.0, dt * 7.8)
 	_vn_cur_pitch = clampf(lerpf(_vn_cur_pitch, t_pitch, sm_rate), -0.22, 0.20)
 	_vn_cur_yaw = clampf(lerpf(_vn_cur_yaw, t_yaw, sm_rate), -0.24, 0.24)
 	_vn_cur_roll = clampf(lerpf(_vn_cur_roll, t_roll, sm_rate), -0.20, 0.20)
-	_vn_cur_spine = clampf(lerpf(_vn_cur_spine, t_spine, sm_rate), -0.15, 0.15)
+	_vn_cur_spine = clampf(lerpf(_vn_cur_spine, t_spine, sm_rate), -0.16, 0.16)
+	_vn_cur_shrug = clampf(lerpf(_vn_cur_shrug, t_shrug, sm_rate), -0.12, 0.22)
+	_vn_cur_gest = clampf(lerpf(_vn_cur_gest, t_gest, sm_rate), -0.12, 0.34)
+	_vn_cur_gest_sway = clampf(lerpf(_vn_cur_gest_sway, t_gest_sway, sm_rate), -0.20, 0.20)
 
 	if _skeleton != null:
 		# CRITICAL: NEVER compound onto get_bone_pose_rotation() across frames!
-		# Compare current bone pose against our last written quaternion: if equal, AnimationPlayer did NOT
-		# overwrite it (e.g. non-looping VICTORY finished or two physics ticks between _process frames),
-		# so reuse the cached clean animation base rotation!
 		var micro_bones := {
-			"Spine02": Quaternion.from_euler(Vector3(_vn_cur_spine, 0.0, _vn_cur_roll * 0.25)),
-			"NeckTwist01": Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.40, _vn_cur_yaw * 0.40, _vn_cur_roll * 0.35)),
+			"Waist": Quaternion.from_euler(Vector3(_vn_cur_spine * 0.45, _vn_cur_yaw * 0.18, _vn_cur_roll * 0.22)),
+			"Spine02": Quaternion.from_euler(Vector3(_vn_cur_spine * 0.72, _vn_cur_yaw * 0.22, _vn_cur_roll * 0.28)),
+			"NeckTwist01": Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.42, _vn_cur_yaw * 0.40, _vn_cur_roll * 0.36)),
 			"Head": Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.65, _vn_cur_yaw * 0.65, _vn_cur_roll * 0.68)),
+			"L_Clavicle": Quaternion.from_euler(Vector3(0.0, 0.0, _vn_cur_shrug * 0.55)),
+			"R_Clavicle": Quaternion.from_euler(Vector3(0.0, 0.0, -_vn_cur_shrug * 0.55)),
 		}
+		# Per-character anatomically safe gesturing arm (NEVER pushes hip-anchored hands into torso/waist!):
+		if char_id == "kurumi":
+			# Kurumi: R hand anchored on hip -> animate FREE Left arm/forearm/hand expressively!
+			micro_bones["L_Upperarm"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.55, _vn_cur_gest_sway * 0.35, _vn_cur_gest * 0.30))
+			micro_bones["L_Forearm"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.75, 0.0, _vn_cur_gest_sway * 0.55))
+			micro_bones["L_Hand"] = Quaternion.from_euler(Vector3(_vn_cur_gest * 0.40, _vn_cur_gest_sway * 0.60, 0.0))
+		elif char_id == "mochiko":
+			# Mochiko: R hand gracefully poised near chest -> subtle expressive R forearm/hand + relaxed L wrist!
+			micro_bones["R_Forearm"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.52, _vn_cur_gest_sway * 0.38, 0.0))
+			micro_bones["R_Hand"] = Quaternion.from_euler(Vector3(_vn_cur_gest * 0.35, _vn_cur_gest_sway * 0.50, 0.0))
+			micro_bones["L_Hand"] = Quaternion.from_euler(Vector3(_vn_cur_gest * 0.22, -_vn_cur_gest_sway * 0.30, 0.0))
+		elif char_id == "yasuko":
+			# Yasuko: L hand on hip -> animate FREE Right arm/forearm/hand cheekily!
+			micro_bones["R_Upperarm"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.55, -_vn_cur_gest_sway * 0.35, -_vn_cur_gest * 0.28))
+			micro_bones["R_Forearm"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.70, 0.0, -_vn_cur_gest_sway * 0.50))
+			micro_bones["R_Hand"] = Quaternion.from_euler(Vector3(_vn_cur_gest * 0.38, -_vn_cur_gest_sway * 0.55, 0.0))
+		else:
+			# Mebuki: Both hands anchored on hips -> lively Clavicle bounce + subtle outward elbow flair (keeps hands locked on hips!)
+			micro_bones["L_Clavicle"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.22, 0.0, _vn_cur_shrug * 0.85))
+			micro_bones["R_Clavicle"] = Quaternion.from_euler(Vector3(-_vn_cur_gest * 0.22, 0.0, -_vn_cur_shrug * 0.85))
+
 		for bname in micro_bones.keys():
 			if not _bone_ids.has(bname):
 				continue
