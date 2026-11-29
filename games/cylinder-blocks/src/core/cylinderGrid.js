@@ -151,6 +151,29 @@ export class CylinderGrid {
   }
 
   /**
+   * 预判本次满圈消除将会直接击破或震伤的障碍坐标（用于木箱/障碍高亮锁定预警）
+   */
+  previewAffectedObstacles(previewClearRows) {
+    if (!previewClearRows || previewClearRows.length === 0) return [];
+    const affectedRows = new Set();
+    for (const r of previewClearRows) {
+      affectedRows.add(r);
+      if (r - 1 >= 0) affectedRows.add(r - 1);
+      if (r + 1 < this.rows) affectedRows.add(r + 1);
+    }
+    const list = [];
+    for (const r of affectedRows) {
+      for (let c = 0; c < this.cols; c++) {
+        const cell = this.cells[r][c];
+        if (cell && cell.type !== CELL_TYPES.NORMAL) {
+          list.push({ row: r, col: c, type: cell.type });
+        }
+      }
+    }
+    return list;
+  }
+
+  /**
    * 检查是否有一整圈已满（不含未破甲的高血量发条石块）
    */
   findFullRows() {

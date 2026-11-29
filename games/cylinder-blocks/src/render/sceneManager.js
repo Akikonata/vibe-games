@@ -8,7 +8,7 @@ import {
   BLOCK_DEPTH,
   CELL_HEIGHT,
   createNormalCellMesh,
-  createProceduralSpecialMesh,
+  createUnifiedObstacleMesh,
   getTowerRadius,
 } from './blockGeometry.js';
 import { FxManager } from './fxManager.js';
@@ -270,22 +270,12 @@ export class SceneManager {
 
         if (cell.type === CELL_TYPES.NORMAL) {
           node = createNormalCellMesh(cols, cell.colorId, { isRainbow: cell.isRainbow });
-          node.position.y = y;
-          node.rotation.y = angle;
-        } else if (cell.type === CELL_TYPES.CRATE) {
-          node = this._wrapGlbInCell('obstacle_crate', r, angle, y, 0.62);
-        } else if (cell.type === CELL_TYPES.STARPOD) {
-          node = this._wrapGlbInCell('obstacle_starpod', r, angle, y, 0.64);
-          node.userData.floatAnim = true;
-          node.userData.baseY = y;
-        } else if (cell.type === CELL_TYPES.STONE) {
-          node = this._wrapGlbInCell('obstacle_stone', r, angle, y, cell.hp > 1 ? 0.64 : 0.55);
         } else {
-          // FROST / GIFT 使用定制光泽材质积木
-          node = createProceduralSpecialMesh(cols, cell.type, cell.hp);
-          node.position.y = y;
-          node.rotation.y = angle;
+          // 所有障碍/目标块统一采用与普通积木严丝合缝的弧形方砖基座 + 立体装饰与目标动态光效
+          node = createUnifiedObstacleMesh(cols, cell.type, cell.hp, this.glbAssets);
         }
+        node.position.y = y;
+        node.rotation.y = angle;
 
         // 标记网格坐标，供重锤 / 炸弹 / 激光环 Raycaster 精准点选
         node.traverse((ch) => {
@@ -373,6 +363,7 @@ export class SceneManager {
     }
 
     // 若本次落点将直接触发满圈消除，在对应整圈高度上加一道亮金预览光环！
+    // 同时对将被震碎/击破的木箱与障碍块套上醒目的红金脉冲锁定光框！
     if (isClearHighlight) {
       const r = getTowerRadius(this.cols) + BLOCK_DEPTH + 0.12;
       for (const clearRow of previewClearRows) {
@@ -388,6 +379,17 @@ export class SceneManager {
         previewRing.position.y = BASE_Y_OFFSET + (clearRow + 0.5) * CELL_HEIGHT;
         previewRing.userData.pulse = true;
         this.ghostGroup.add(previewRing);
+      }
+
+      const affected = aimPreview.previewAffectedObstacles || [];
+      for (const ob of affected) {
+        const obAngle = (ob.col / this.cols) * Math.PI * 2;
+        const lockMesh = createNormalCellMesh(this.cols, 2, { isGhost: true, isClearHighlight: true });
+        lockMesh.position.y = BASE_Y_OFFSET + (ob.row + 0.5) * CELL_HEIGHT;
+        lockMesh.rotation.y = obAngle;
+        lockMesh.scale.setScalar(1.045);
+        lockMesh.userData.ghostPulse = true;
+        this.ghostGroup.add(lockMesh);
       }
     }
   }
@@ -612,12 +614,20 @@ export class SceneManager {
         this.activePieceGroup.position.y = Math.sin(this.elapsed * 4.2) * 0.06;
       }
 
-      // 5. 星光胶囊柔和浮动 & 满圈流光环脉冲
-      for (const ch of this.gridGroup.children) {
-        if (ch.userData.floatAnim) {
-          ch.position.y = ch.userData.baseY + Math.sin(this.elapsed * 3.8 + ch.rotation.y) * 0.04;
+      // 5. 障碍块目标光效呼吸（木箱金扣脉动 + 发条齿轮转动 + 星光胶囊内部自转）
+      this.gridGroup.traverse((obj) => {
+        if (obj.userData.cratePulse) {
+          const s = 1 + Math.sin(this.elapsed * 4.5) * 0.16;
+          obj.scale.set(s, s, 0.55);
+          obj.rotation.z = Math.sin(this.elapsed * 2.5) * 0.25;
+        } else if (obj.userData.crateGlowEdge && obj.material) {
+          obj.material.opacity = 0.48 + (Math.sin(this.elapsed * 4.0) * 0.5 + 0.5) * 0.5;
+        } else if (obj.userData.spinZ) {
+          obj.rotation.z += dt * 1.4;
+        } else if (obj.userData.spinY) {
+          obj.rotation.y += dt * 1.8;
         }
-      }
+      });
       for (const ch of this.ghostGroup.children) {
         if (ch.userData.pulse) {
           const s = 1 + Math.sin(this.elapsed * 8) * 0.028;

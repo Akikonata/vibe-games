@@ -124,6 +124,32 @@ function handlePostOutcome(result) {
       hud.spawnFloatingText(`🎁 礼盒惊喜 +${summary.bonusMoves} 步！`, 'mint');
       store.addCoins(summary.bonusCoins || 0);
     }
+
+    // 木箱/糖霜/星光胶囊/发条石块击破时爆出专属粒子与飘字反馈
+    if (summary.removedCells?.length) {
+      const specialHits = summary.removedCells.filter((c) => c.type && c.type !== 'normal');
+      for (const sc of specialHits) {
+        const burstHex =
+          sc.type === 'crate' ? '#D69A64' :
+          sc.type === 'frost' ? '#9FE4FF' :
+          sc.type === 'starpod' ? '#FFE066' : '#B8A8D8';
+        sceneMgr.fx.spawnCellBurst(sc.row, sc.col, controller.level.cols, burstHex, 16, BASE_Y_OFFSET);
+      }
+      const crateHits = summary.destroyedByType?.crate || 0;
+      const starHits = summary.destroyedByType?.starpod || 0;
+      const frostHits = summary.destroyedByType?.frost || 0;
+      const stoneHits = summary.destroyedByType?.stone || 0;
+      if (crateHits > 0) {
+        audio.playMallet();
+        hud.spawnFloatingText(`📦 击破木箱 ×${crateHits}！`, 'gold');
+      } else if (starHits > 0) {
+        hud.spawnFloatingText(`⭐ 收集星胶囊 ×${starHits}！`, 'rainbow');
+      } else if (frostHits > 0) {
+        hud.spawnFloatingText(`❄️ 融化糖霜 ×${frostHits}！`, 'mint');
+      } else if (stoneHits > 0) {
+        hud.spawnFloatingText(`⚙️ 击碎发条石 ×${stoneHits}！`, 'gold');
+      }
+    }
   }
 
   syncVisuals();

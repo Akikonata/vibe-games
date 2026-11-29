@@ -101,10 +101,12 @@ export class GameController {
     const previewClearRows = dropRow >= 0
       ? this.grid.previewClearRows(this.currentPiece.cells, this.anchorCol, dropRow)
       : [];
+    const previewAffectedObstacles = this.grid.previewAffectedObstacles(previewClearRows);
     return {
       valid: dropRow >= 0,
       dropRow,
       previewClearRows,
+      previewAffectedObstacles,
       anchorCol: this.anchorCol,
       piece: this.currentPiece,
     };

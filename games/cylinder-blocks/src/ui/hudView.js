@@ -208,12 +208,14 @@ export class HudView {
       ? '✨ 黄金震障已就绪！下块附带破障波'
       : `🌈 虹光充能 ${fever}%`;
 
-    // 满圈流光预警条
+    // 满圈流光预警条（同步预告即将击破的木箱/障碍数量）
     const clearN = aimPreview?.previewClearRows?.length || 0;
+    const hitObsCount = aimPreview?.previewAffectedObstacles?.length || 0;
     if (clearN > 0 && !activeTool) {
+      const obsTip = hitObsCount > 0 ? ` ＋ 击破 ${hitObsCount} 个目标障碍！` : '';
       this.elClearPreview.textContent = clearN >= 2
-        ? `🔥 超级连消预警！轻点直落连消 ${clearN} 圈！`
-        : '✨ 满圈消层就绪！轻点屏幕咔哒直落';
+        ? `🔥 超级连消！轻点直落连消 ${clearN} 圈${obsTip}`
+        : `✨ 满圈就绪！轻点直落消 1 圈${obsTip}`;
       this.elClearPreview.classList.remove('hidden');
     } else {
       this.elClearPreview.classList.add('hidden');
