@@ -60,8 +60,8 @@ export function generateLevel(levelId) {
   const rng = createPRNG(id * 7919 + 104729);
 
   const cols = chooseCols(id, chapterId, pinType);
-  const rows = 12;
-  const dangerRow = 10;
+  const rows = 14;
+  const dangerRow = 12;
 
   // 允许的方块池
   const basePieces = ['I', 'O', 'T', 'L', 'J', 'S', 'Z'];

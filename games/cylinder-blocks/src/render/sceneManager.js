@@ -22,8 +22,8 @@ export class SceneManager {
     this.callbacks = callbacks;
 
     this.cols = 28;
-    this.rows = 12;
-    this.dangerRow = 10;
+    this.rows = 14;
+    this.dangerRow = 12;
 
     this.currentAngle = 0; // 圆柱当前 Y 旋转角（弧度）
     this.targetAngle = 0;
@@ -134,7 +134,7 @@ export class SceneManager {
 
     this.fx = new FxManager(this.towerRoot, this.glbAssets);
 
-    this.refreshDecorModels({ cols: 28, rows: 12, dangerRow: 10, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
+    this.refreshDecorModels({ cols: 28, rows: 14, dangerRow: 12, coreHex: '#EED6BC', accentHex: '#FF8FA3', isCrownPass: false });
   }
 
   refreshDecorModels({ cols, rows, dangerRow, coreHex = '#EED6BC', accentHex = '#FF8FA3', isCrownPass = false }) {
@@ -238,36 +238,36 @@ export class SceneManager {
     const baseGroup = new THREE.Group();
     const baseR = outerR + 0.24;
 
-    // 底层温润浅枫木主体圆盘
+    // 底层温润浅枫木主体圆盘（顶面 y = 0.48）
     const woodDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(baseR, baseR + 0.08, 0.36, 64),
+      new THREE.CylinderGeometry(baseR, baseR + 0.08, 0.40, 64),
       new THREE.MeshStandardMaterial({
         color: '#EBC89E',
         roughness: 0.42,
         metalness: 0.04,
       })
     );
-    woodDisc.position.y = 0.24;
+    woodDisc.position.y = 0.28;
     woodDisc.castShadow = true;
     woodDisc.receiveShadow = true;
     baseGroup.add(woodDisc);
 
-    // 顶部干净奶油白光滑台面
+    // 顶部干净奶油白光滑台面：中心 0.55 + 半高 0.07 === BASE_Y_OFFSET (0.62)，与第 0 层积木底面严丝合缝零遮挡！
     const creamTop = new THREE.Mesh(
-      new THREE.CylinderGeometry(baseR - 0.04, baseR, 0.14, 64),
+      new THREE.CylinderGeometry(baseR - 0.03, baseR, 0.14, 64),
       new THREE.MeshStandardMaterial({
         color: '#FFF9F0',
         roughness: 0.28,
         metalness: 0.02,
       })
     );
-    creamTop.position.y = 0.48;
+    creamTop.position.y = BASE_Y_OFFSET - 0.07;
     creamTop.receiveShadow = true;
     baseGroup.add(creamTop);
 
     // 外沿细腻香槟金圆环嵌条
     const goldTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(baseR + 0.015, 0.032, 12, 64),
+      new THREE.TorusGeometry(baseR + 0.015, 0.03, 12, 64),
       new THREE.MeshStandardMaterial({
         color: '#F3C969',
         roughness: 0.26,
@@ -275,7 +275,7 @@ export class SceneManager {
       })
     );
     goldTrim.rotation.x = Math.PI / 2;
-    goldTrim.position.y = 0.43;
+    goldTrim.position.y = BASE_Y_OFFSET - 0.13;
     baseGroup.add(goldTrim);
 
     // 柔和白色小圆垫脚（清爽收底）
@@ -374,8 +374,9 @@ export class SceneManager {
 
     const { piece, anchorCol, dropRow, previewClearRows, valid } = aimPreview;
     const isClearHighlight = previewClearRows.length > 0;
-    // 悬停积木舒适悬浮在 10 层柱身上部清晰视野内
-    const hoverBaseRow = Math.min(this.dangerRow - 1.4, Math.max((dropRow >= 0 ? dropRow : 0) + 3.0, 6.8));
+    // 悬停积木舒适悬浮在 12 层虚拟上限虚线环下方清晰视野内，不与顶部虚线环重叠
+    const maxDr = piece.cells.reduce((m, [, dr]) => Math.max(m, dr), 0);
+    const hoverBaseRow = Math.min(this.dangerRow - 1.35 - maxDr, Math.max((dropRow >= 0 ? dropRow : 0) + 3.0, 7.6));
     this._lastHoverBaseRow = hoverBaseRow;
 
     const guideOuterR = getTowerRadius(this.cols) + BLOCK_DEPTH * 0.55;
