@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/three/GLTFLoader.js';
 
 export const MODEL_KEYS = [
-  'tower_base',
   'obstacle_starpod',
   'prop_mallet',
   'prop_bomb',

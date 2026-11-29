@@ -34,21 +34,21 @@ export function getPinBadge(pinType) {
 }
 
 function chooseCols(levelId, chapterId, pinType) {
-  // 默认 24 列/圈（1:1 严格方形且圆柱更粗壮，正面多展示两列），高阶章节涵盖 22 / 24 / 26 / 28 列
-  if (levelId <= 500) return 24;
+  // 默认 28 列/圈（配合 10 层警戒高实现 0.72:1 饱满宽胖圆柱，彻底撑满左右视窗），高阶 26–32 列
+  if (levelId <= 500) return 28;
   if (chapterId === 6) {
-    return (levelId % 2 === 0) ? 26 : 22;
+    return (levelId % 2 === 0) ? 30 : 26;
   }
   if (chapterId === 7 || chapterId === 8) {
-    return (pinType === 'boss' || levelId % 3 === 0) ? 26 : 24;
+    return (pinType === 'boss' || levelId % 3 === 0) ? 30 : 28;
   }
   if (chapterId === 9) {
-    return (pinType === 'boss' || pinType === 'super_pin') ? 28 : 26;
+    return (pinType === 'boss' || pinType === 'super_pin') ? 32 : 30;
   }
   // Chapter 10 (901-1000)
-  if (levelId === 1000) return 28;
-  if (pinType === 'boss') return 26;
-  return (levelId % 4 === 0) ? 26 : 24;
+  if (levelId === 1000) return 32;
+  if (pinType === 'boss') return 30;
+  return (levelId % 4 === 0) ? 30 : 28;
 }
 
 export function generateLevel(levelId) {
@@ -60,8 +60,8 @@ export function generateLevel(levelId) {
   const rng = createPRNG(id * 7919 + 104729);
 
   const cols = chooseCols(id, chapterId, pinType);
-  const rows = 16;
-  const dangerRow = 14;
+  const rows = 12;
+  const dangerRow = 10;
 
   // 允许的方块池
   const basePieces = ['I', 'O', 'T', 'L', 'J', 'S', 'Z'];
@@ -168,13 +168,13 @@ export function generateLevel(levelId) {
   // ---- 常规 & 高阶 3 ~ 1000 关确定性构建 ----
   const progression = Math.min(1, (id - 1) / 999);
 
-  // 预置基础地形层数（比原先多加 1~2 排，底盘更有厚重积木塔层次感且严格落地无悬空）
-  let baseRows = 4;
+  // 预置基础地形层数（在 10 层紧凑警戒高内保持 3~5 排丰满底盘且留足操作空间）
+  let baseRows = 3;
   if (pinType === 'relax') baseRows = 3;
   else if (pinType === 'normal') baseRows = id > 120 ? 4 : 3;
-  else if (pinType === 'hard_pin') baseRows = id > 200 ? 5 : 4;
-  else if (pinType === 'super_pin') baseRows = id > 100 ? 5 : 4;
-  else if (pinType === 'boss') baseRows = id >= 500 ? 6 : 5;
+  else if (pinType === 'hard_pin') baseRows = 4;
+  else if (pinType === 'super_pin') baseRows = 4;
+  else if (pinType === 'boss') baseRows = 5;
 
   // 在底层 0..baseRows-1 放置预置方块：
   // 爽关/常规关采用「连续友好缺口」，让玩家旋转圆柱一眼找到嵌槽爽感；
@@ -317,8 +317,8 @@ export function generateLevel(levelId) {
     1.12;
 
   const maxMoves = Math.max(
-    18,
-    Math.min(74, Math.round(idealMoves * budgetMult))
+    20,
+    Math.min(86, Math.round(idealMoves * budgetMult))
   );
 
   // 紧张度参数（供 tensionDirector 控制发牌心理落差）

@@ -65,7 +65,7 @@ export function openLevelMapModal({ store, currentLevelId, onSelectLevel }) {
             <button type="button" class="qj-btn" data-jump="5">Lv.5 🔥卡点</button>
             <button type="button" class="qj-btn" data-jump="9">Lv.9 ⚡极难</button>
             <button type="button" class="qj-btn" data-jump="205">Lv.205 胶囊</button>
-            <button type="button" class="qj-btn" data-jump="505">Lv.505 22列</button>
+            <button type="button" class="qj-btn" data-jump="505">Lv.505 26列</button>
             <button type="button" class="qj-btn" data-jump="1000">Lv.1000 👑</button>
           </div>
         </div>

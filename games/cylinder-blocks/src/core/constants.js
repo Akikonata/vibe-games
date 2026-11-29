@@ -118,7 +118,7 @@ export const CHAPTERS = [
     coreHex: '#EED6BC',
     accentHex: '#FF8FA3',
     badge: '🍬',
-    desc: '经典 24 列粗壮原木圆柱塔，熟悉 360° 滑动转塔与锁链木箱破除。',
+    desc: '经典 28 列饱满粗壮圆柱塔，熟悉 360° 滑动转塔与锁链木箱破除。',
   },
   {
     id: 2,
@@ -171,14 +171,14 @@ export const CHAPTERS = [
   {
     id: 6,
     name: '天空蓝玩具城堡',
-    subtitle: '动态塔径 22 / 26 列',
+    subtitle: '动态塔径 26 / 30 列',
     range: [501, 600],
     bgTop: '#EFF8FF',
     bgBottom: '#CFEAFF',
     coreHex: '#D8E8F5',
     accentHex: '#4CAEEB',
     badge: '🏰',
-    desc: '22 列紧凑速战塔与 26 列宽幅巨塔交替变化，节奏大开大合。',
+    desc: '26 列紧凑塔与 30 列宽幅巨塔交替变化，节奏大开大合。',
   },
   {
     id: 7,
@@ -207,14 +207,14 @@ export const CHAPTERS = [
   {
     id: 9,
     name: '抹茶积木温室',
-    subtitle: '28 列巨型圆柱',
+    subtitle: '32 列巨型圆柱',
     range: [801, 900],
     bgTop: '#F2FAEE',
     bgBottom: '#D4EBC9',
     coreHex: '#DCE8D2',
     accentHex: '#69B55C',
     badge: '🌿',
-    desc: '26–28 列恢弘巨塔，融合全套障碍物，挑战空间大师极限。',
+    desc: '30–32 列恢弘巨塔，融合全套障碍物，挑战空间大师极限。',
   },
   {
     id: 10,

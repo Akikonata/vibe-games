@@ -78,8 +78,8 @@ const pinCounts = { tutorial: 0, relax: 0, normal: 0, hard_pin: 0, super_pin: 0,
 for (let id = 1; id <= TOTAL_LEVELS; id++) {
   const lv = generateLevel(id);
   assert.equal(lv.id, id);
-  assert.ok([22, 24, 26, 28].includes(lv.cols), `Lv ${id} 列数非法: ${lv.cols}`);
-  assert.ok(lv.maxMoves >= 14 && lv.maxMoves <= 76, `Lv ${id} 步数越界: ${lv.maxMoves}`);
+  assert.ok([26, 28, 30, 32].includes(lv.cols), `Lv ${id} 列数非法: ${lv.cols}`);
+  assert.ok(lv.maxMoves >= 14 && lv.maxMoves <= 90, `Lv ${id} 步数越界: ${lv.maxMoves}`);
   assert.ok(lv.goals.length >= 1 && lv.goals.length <= 3, `Lv ${id} 目标数量异常`);
 
   const grid = new CylinderGrid(lv.cols, lv.rows, lv.dangerRow);
