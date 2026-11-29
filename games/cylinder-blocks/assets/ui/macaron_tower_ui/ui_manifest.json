@@ -1,0 +1,560 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "macaron_tower_ui",
+  "generator_defaults": {
+    "primary_engine": "gpt",
+    "quality": "medium",
+    "use_style_anchor_edit": true
+  },
+  "assets": [
+    {
+      "asset_id": "style_anchor_main",
+      "name": "Master UI Style Anchor (Casual Puzzle)",
+      "kind": "style_anchor",
+      "role": "style_anchor",
+      "category": "anchor",
+      "screens": [
+        "hud",
+        "level_clear"
+      ],
+      "reference_anchor": null,
+      "gen_size": "1024x1536",
+      "gemini_aspect_ratio": "2:3",
+      "target_size": [
+        1024,
+        1536
+      ],
+      "needs_alpha": false,
+      "chroma_key_hex": null,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Cohesive playful casual puzzle game UI style sheet for 'Macaron Cylinder Tower', featuring bouncy glossy buttons, plump 9-slice victory popup, celebratory header ribbon, score pill, star progress bar, and 4 cute booster icons",
+      "prompt_notes": "",
+      "prompt_file": "prompts/style_anchor_main.prompt.txt",
+      "raw_path": "raw/style_anchor_main.png",
+      "output_path": "assets/anchors/style_anchor_main.png",
+      "status": "processed",
+      "actual_size": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "asset_id": "hud_score_pill",
+      "name": "Score Counter Pill",
+      "kind": "nine_slice_panel",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        380,
+        96
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 67,
+        "top": 23,
+        "right": 64,
+        "bottom": 17
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Plump glossy rounded score counter capsule frame with bright specular highlight and clean inner space",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_score_pill.prompt.txt",
+      "raw_path": "raw/hud_score_pill.png",
+      "output_path": "assets/panels/hud_score_pill.png",
+      "status": "processed",
+      "actual_size": [
+        380,
+        96
+      ]
+    },
+    {
+      "asset_id": "hud_progress_frame",
+      "name": "Star Goal Progress Bar",
+      "kind": "progress_bar",
+      "role": "component",
+      "category": "hud",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        480,
+        80
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 79,
+        "top": 18,
+        "right": 70,
+        "bottom": 11
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Playful candy-coated horizontal progress bar housing with recessed track and sparkling endcap",
+      "prompt_notes": "",
+      "prompt_file": "prompts/hud_progress_frame.prompt.txt",
+      "raw_path": "raw/hud_progress_frame.png",
+      "output_path": "assets/gauges/hud_progress_frame.png",
+      "status": "processed",
+      "actual_size": [
+        480,
+        80
+      ]
+    },
+    {
+      "asset_id": "panel_main_frame",
+      "name": "9-Slice Popup Card",
+      "kind": "nine_slice_panel",
+      "role": "component",
+      "category": "panels",
+      "screens": [
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        560,
+        520
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 67,
+        "top": 73,
+        "right": 67,
+        "bottom": 73
+      },
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Cheerful rounded 9-slice casual game modal popup window with glossy rim and clean calm inner fill",
+      "prompt_notes": "",
+      "prompt_file": "prompts/panel_main_frame.prompt.txt",
+      "raw_path": "raw/panel_main_frame.png",
+      "output_path": "assets/panels/panel_main_frame.png",
+      "status": "processed",
+      "actual_size": [
+        560,
+        520
+      ]
+    },
+    {
+      "asset_id": "btn_primary",
+      "name": "Primary Play Button",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        380,
+        112
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 58,
+        "top": 27,
+        "right": 47,
+        "bottom": 19
+      },
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Bouncy glossy capsule primary CTA button with vivid candy bevel and blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_primary.prompt.txt",
+      "raw_path": "raw/btn_primary.png",
+      "output_path": "assets/buttons/btn_primary.png",
+      "status": "processed",
+      "actual_size": [
+        380,
+        112
+      ],
+      "derived_states": {
+        "normal": "btn_primary.png",
+        "hover": "btn_primary_hover.png",
+        "pressed": "btn_primary_pressed.png",
+        "disabled": "btn_primary_disabled.png"
+      }
+    },
+    {
+      "asset_id": "btn_icon_round",
+      "name": "Round Icon Button Plate",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "hud"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        128,
+        128
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Glossy circular casual game icon button base plate with bright rim highlight and blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_icon_round.prompt.txt",
+      "raw_path": "raw/btn_icon_round.png",
+      "output_path": "assets/buttons/btn_icon_round.png",
+      "status": "processed",
+      "actual_size": [
+        128,
+        128
+      ],
+      "derived_states": {
+        "normal": "btn_icon_round.png",
+        "hover": "btn_icon_round_hover.png",
+        "pressed": "btn_icon_round_pressed.png",
+        "disabled": "btn_icon_round_disabled.png"
+      }
+    },
+    {
+      "asset_id": "banner_header",
+      "name": "Victory Ribbon Banner",
+      "kind": "banner",
+      "role": "component",
+      "category": "banners",
+      "screens": [
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        640,
+        168
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Festive curved glossy victory ribbon header with folded ends and blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/banner_header.prompt.txt",
+      "raw_path": "raw/banner_header.png",
+      "output_path": "assets/banners/banner_header.png",
+      "status": "processed",
+      "actual_size": [
+        640,
+        168
+      ]
+    },
+    {
+      "asset_id": "icon_sheet_casual",
+      "name": "Casual Icons & Boosters (2x2 Grid)",
+      "kind": "icon_sheet",
+      "role": "component",
+      "category": "icons",
+      "screens": [
+        "hud",
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1024x1024",
+      "gemini_aspect_ratio": "1:1",
+      "target_size": [
+        256,
+        256
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": {
+        "cols": 2,
+        "rows": 2,
+        "cell_size": 128,
+        "item_ids": [
+          "icon_star",
+          "icon_heart",
+          "icon_magnet",
+          "icon_bomb"
+        ]
+      },
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "2x2 grid of 4 cute glossy game UI icons: top-left golden victory star, top-right ruby heart life icon, bottom-left sparkling magnet booster, bottom-right striped bomb power-up",
+      "prompt_notes": "",
+      "prompt_file": "prompts/icon_sheet_casual.prompt.txt",
+      "raw_path": "raw/icon_sheet_casual.png",
+      "output_path": "assets/icons/icon_sheet_casual.png",
+      "status": "processed",
+      "sliced_icons": [
+        {
+          "item_id": "icon_star",
+          "file": "icon_star.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_heart",
+          "file": "icon_heart.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_magnet",
+          "file": "icon_magnet.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_bomb",
+          "file": "icon_bomb.png",
+          "size": [
+            128,
+            128
+          ]
+        }
+      ],
+      "actual_size": [
+        256,
+        256
+      ]
+    },
+    {
+      "asset_id": "btn_secondary",
+      "name": "Mint Secondary Button",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "hud",
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        340,
+        100
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 53,
+        "top": 31,
+        "right": 53,
+        "bottom": 20
+      },
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Bouncy glossy pastel mint-green rounded toy capsule secondary button plate with warm cream wood bevel and blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_secondary.prompt.txt",
+      "raw_path": "raw/btn_secondary.png",
+      "output_path": "assets/buttons/btn_secondary.png",
+      "status": "processed",
+      "actual_size": [
+        340,
+        100
+      ],
+      "derived_states": {
+        "normal": "btn_secondary.png",
+        "hover": "btn_secondary_hover.png",
+        "pressed": "btn_secondary_pressed.png",
+        "disabled": "btn_secondary_disabled.png"
+      }
+    },
+    {
+      "asset_id": "btn_gold",
+      "name": "Honey Gold Special CTA Button",
+      "kind": "button",
+      "role": "component",
+      "category": "buttons",
+      "screens": [
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        380,
+        112
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 46,
+        "top": 27,
+        "right": 46,
+        "bottom": 16
+      },
+      "derive_states": true,
+      "grid_slice": null,
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Festive glossy honey-gold premium toy capsule CTA button plate with warm caramel bevel trim, tiny sparkle sheen and blank center",
+      "prompt_notes": "",
+      "prompt_file": "prompts/btn_gold.prompt.txt",
+      "raw_path": "raw/btn_gold.png",
+      "output_path": "assets/buttons/btn_gold.png",
+      "status": "processed",
+      "actual_size": [
+        380,
+        112
+      ],
+      "derived_states": {
+        "normal": "btn_gold.png",
+        "hover": "btn_gold_hover.png",
+        "pressed": "btn_gold_pressed.png",
+        "disabled": "btn_gold_disabled.png"
+      }
+    },
+    {
+      "asset_id": "icon_sheet_props",
+      "name": "6 Core Booster Icons (3x2 Grid)",
+      "kind": "icon_sheet",
+      "role": "component",
+      "category": "icons",
+      "screens": [
+        "hud",
+        "level_clear"
+      ],
+      "reference_anchor": "style_anchor_main",
+      "gen_size": "1536x1024",
+      "gemini_aspect_ratio": "3:2",
+      "target_size": [
+        384,
+        256
+      ],
+      "needs_alpha": true,
+      "chroma_key_hex": "#0000FF",
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "derive_states": false,
+      "grid_slice": {
+        "cols": 3,
+        "rows": 2,
+        "cell_size": 128,
+        "item_ids": [
+          "prop_mallet",
+          "prop_bomb",
+          "prop_laser",
+          "prop_rainbow",
+          "prop_reroll",
+          "prop_revive"
+        ]
+      },
+      "allow_text": false,
+      "text_content": null,
+      "prompt_subject": "Clean 3x2 grid of 6 cute glossy pastel macaron wooden toy game booster icons well spaced in 3 columns and 2 rows: row1-col1 pastel pink wooden toy mallet hammer, row1-col2 cute round pastel coral candy bomb with golden spark fuse, row1-col3 glowing rainbow prism laser ring, row2-col1 iridescent pastel star single 1x1 jelly cube, row2-col2 golden brass wind-up hourglass undo icon, row2-col3 golden wind-up clockwork key +5 moves icon",
+      "prompt_notes": "",
+      "prompt_file": "prompts/icon_sheet_props.prompt.txt",
+      "raw_path": "raw/icon_sheet_props.png",
+      "output_path": "assets/icons/icon_sheet_props.png",
+      "status": "processed",
+      "sliced_icons": [
+        {
+          "item_id": "prop_mallet",
+          "file": "prop_mallet.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_bomb",
+          "file": "prop_bomb.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_laser",
+          "file": "prop_laser.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_rainbow",
+          "file": "prop_rainbow.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_reroll",
+          "file": "prop_reroll.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_revive",
+          "file": "prop_revive.png",
+          "size": [
+            128,
+            128
+          ]
+        }
+      ],
+      "actual_size": [
+        384,
+        256
+      ]
+    }
+  ]
+}

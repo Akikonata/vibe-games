@@ -1,0 +1,387 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "macaron_tower_ui",
+  "title": "Macaron Cylinder Tower",
+  "target_resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "colors": {
+    "bg_canvas": "#1F1630",
+    "surface_panel": "#2B1F42",
+    "surface_elevated": "#392A57",
+    "border_primary": "#FF9CE3",
+    "accent_primary": "#FF7BC8",
+    "accent_secondary": "#5CE1E6",
+    "text_primary": "#FFF9FD",
+    "text_secondary": "#D7C5E8",
+    "text_on_accent": "#26102A",
+    "hp_high": "#5CE69A",
+    "hp_low": "#FF5E7E",
+    "meter_energy": "#FFD15C",
+    "danger": "#FF5E7E",
+    "success": "#5CE69A",
+    "warning": "#FFD15C"
+  },
+  "font_sizes": {
+    "hero": 52,
+    "h1": 34,
+    "h2": 24,
+    "body": 16,
+    "caption": 13,
+    "hud_counter": 38
+  },
+  "styleboxes": {
+    "hud_score_pill": {
+      "texture": "assets/panels/hud_score_pill.png",
+      "texture_margin_left": 67,
+      "texture_margin_top": 23,
+      "texture_margin_right": 64,
+      "texture_margin_bottom": 17,
+      "content_margin_left": 43,
+      "content_margin_top": 12,
+      "content_margin_right": 41,
+      "content_margin_bottom": 9
+    },
+    "hud_progress_frame": {
+      "texture": "assets/gauges/hud_progress_frame.png",
+      "texture_margin_left": 79,
+      "texture_margin_top": 18,
+      "texture_margin_right": 70,
+      "texture_margin_bottom": 11,
+      "content_margin_left": 51,
+      "content_margin_top": 9,
+      "content_margin_right": 45,
+      "content_margin_bottom": 8
+    },
+    "panel_main_frame": {
+      "texture": "assets/panels/panel_main_frame.png",
+      "texture_margin_left": 67,
+      "texture_margin_top": 73,
+      "texture_margin_right": 67,
+      "texture_margin_bottom": 73,
+      "content_margin_left": 43,
+      "content_margin_top": 40,
+      "content_margin_right": 43,
+      "content_margin_bottom": 40
+    },
+    "btn_primary": {
+      "texture": "assets/buttons/btn_primary.png",
+      "texture_margin_left": 58,
+      "texture_margin_top": 27,
+      "texture_margin_right": 47,
+      "texture_margin_bottom": 19,
+      "content_margin_left": 37,
+      "content_margin_top": 14,
+      "content_margin_right": 30,
+      "content_margin_bottom": 10
+    },
+    "btn_primary_hover": {
+      "texture": "assets/buttons/btn_primary_hover.png",
+      "texture_margin_left": 58,
+      "texture_margin_top": 27,
+      "texture_margin_right": 47,
+      "texture_margin_bottom": 19,
+      "content_margin_left": 37,
+      "content_margin_top": 14,
+      "content_margin_right": 30,
+      "content_margin_bottom": 10
+    },
+    "btn_primary_pressed": {
+      "texture": "assets/buttons/btn_primary_pressed.png",
+      "texture_margin_left": 58,
+      "texture_margin_top": 27,
+      "texture_margin_right": 47,
+      "texture_margin_bottom": 19,
+      "content_margin_left": 37,
+      "content_margin_top": 14,
+      "content_margin_right": 30,
+      "content_margin_bottom": 10
+    },
+    "btn_primary_disabled": {
+      "texture": "assets/buttons/btn_primary_disabled.png",
+      "texture_margin_left": 58,
+      "texture_margin_top": 27,
+      "texture_margin_right": 47,
+      "texture_margin_bottom": 19,
+      "content_margin_left": 37,
+      "content_margin_top": 14,
+      "content_margin_right": 30,
+      "content_margin_bottom": 10
+    },
+    "btn_secondary": {
+      "texture": "assets/buttons/btn_secondary.png",
+      "texture_margin_left": 53,
+      "texture_margin_top": 31,
+      "texture_margin_right": 53,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 34,
+      "content_margin_top": 17,
+      "content_margin_right": 34,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_hover": {
+      "texture": "assets/buttons/btn_secondary_hover.png",
+      "texture_margin_left": 53,
+      "texture_margin_top": 31,
+      "texture_margin_right": 53,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 34,
+      "content_margin_top": 17,
+      "content_margin_right": 34,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_pressed": {
+      "texture": "assets/buttons/btn_secondary_pressed.png",
+      "texture_margin_left": 53,
+      "texture_margin_top": 31,
+      "texture_margin_right": 53,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 34,
+      "content_margin_top": 17,
+      "content_margin_right": 34,
+      "content_margin_bottom": 11
+    },
+    "btn_secondary_disabled": {
+      "texture": "assets/buttons/btn_secondary_disabled.png",
+      "texture_margin_left": 53,
+      "texture_margin_top": 31,
+      "texture_margin_right": 53,
+      "texture_margin_bottom": 20,
+      "content_margin_left": 34,
+      "content_margin_top": 17,
+      "content_margin_right": 34,
+      "content_margin_bottom": 11
+    },
+    "btn_gold": {
+      "texture": "assets/buttons/btn_gold.png",
+      "texture_margin_left": 46,
+      "texture_margin_top": 27,
+      "texture_margin_right": 46,
+      "texture_margin_bottom": 16,
+      "content_margin_left": 29,
+      "content_margin_top": 14,
+      "content_margin_right": 29,
+      "content_margin_bottom": 8
+    },
+    "btn_gold_hover": {
+      "texture": "assets/buttons/btn_gold_hover.png",
+      "texture_margin_left": 46,
+      "texture_margin_top": 27,
+      "texture_margin_right": 46,
+      "texture_margin_bottom": 16,
+      "content_margin_left": 29,
+      "content_margin_top": 14,
+      "content_margin_right": 29,
+      "content_margin_bottom": 8
+    },
+    "btn_gold_pressed": {
+      "texture": "assets/buttons/btn_gold_pressed.png",
+      "texture_margin_left": 46,
+      "texture_margin_top": 27,
+      "texture_margin_right": 46,
+      "texture_margin_bottom": 16,
+      "content_margin_left": 29,
+      "content_margin_top": 14,
+      "content_margin_right": 29,
+      "content_margin_bottom": 8
+    },
+    "btn_gold_disabled": {
+      "texture": "assets/buttons/btn_gold_disabled.png",
+      "texture_margin_left": 46,
+      "texture_margin_top": 27,
+      "texture_margin_right": 46,
+      "texture_margin_bottom": 16,
+      "content_margin_left": 29,
+      "content_margin_top": 14,
+      "content_margin_right": 29,
+      "content_margin_bottom": 8
+    }
+  },
+  "textures": {
+    "style_anchor_main": {
+      "path": "assets/anchors/style_anchor_main.png",
+      "kind": "style_anchor",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    "hud_score_pill": {
+      "path": "assets/panels/hud_score_pill.png",
+      "kind": "nine_slice_panel",
+      "size": [
+        380,
+        96
+      ]
+    },
+    "hud_progress_frame": {
+      "path": "assets/gauges/hud_progress_frame.png",
+      "kind": "progress_bar",
+      "size": [
+        480,
+        80
+      ]
+    },
+    "panel_main_frame": {
+      "path": "assets/panels/panel_main_frame.png",
+      "kind": "nine_slice_panel",
+      "size": [
+        560,
+        520
+      ]
+    },
+    "btn_primary": {
+      "path": "assets/buttons/btn_primary.png",
+      "kind": "button",
+      "size": [
+        380,
+        112
+      ]
+    },
+    "btn_icon_round": {
+      "path": "assets/buttons/btn_icon_round.png",
+      "kind": "button",
+      "size": [
+        128,
+        128
+      ]
+    },
+    "banner_header": {
+      "path": "assets/banners/banner_header.png",
+      "kind": "banner",
+      "size": [
+        640,
+        168
+      ]
+    },
+    "icon_sheet_casual": {
+      "path": "assets/icons/icon_sheet_casual.png",
+      "kind": "icon_sheet",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "btn_secondary": {
+      "path": "assets/buttons/btn_secondary.png",
+      "kind": "button",
+      "size": [
+        340,
+        100
+      ]
+    },
+    "btn_gold": {
+      "path": "assets/buttons/btn_gold.png",
+      "kind": "button",
+      "size": [
+        380,
+        112
+      ]
+    },
+    "icon_sheet_props": {
+      "path": "assets/icons/icon_sheet_props.png",
+      "kind": "icon_sheet",
+      "size": [
+        384,
+        256
+      ]
+    }
+  },
+  "screens": [
+    {
+      "screen_id": "hud",
+      "name": "Gameplay Top HUD",
+      "purpose": "Score pill, move/time counter, pause button, booster bar",
+      "is_gameplay_hud": true,
+      "elements": [
+        {
+          "slot_id": "score_pill",
+          "asset_id": "hud_score_pill",
+          "label": "Score Bar",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.03,
+            0.025,
+            0.34,
+            0.075
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "star_bar",
+          "asset_id": "hud_progress_frame",
+          "label": "Star Progress",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.39,
+            0.03,
+            0.34,
+            0.065
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_pause",
+          "asset_id": "btn_icon_round",
+          "label": "Pause",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.87,
+            0.025,
+            0.09,
+            0.08
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "level_clear",
+      "name": "Level Clear & Stars Modal",
+      "purpose": "Celebratory ribbon, 3-star rating showcase, next/retry buttons",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "modal",
+          "asset_id": "panel_main_frame",
+          "label": "Clear Modal",
+          "anchor": "center",
+          "rect_norm": [
+            0.16,
+            0.18,
+            0.68,
+            0.64
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "ribbon",
+          "asset_id": "banner_header",
+          "label": "Clear Ribbon",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.22,
+            0.12,
+            0.56,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_next",
+          "asset_id": "btn_primary",
+          "label": "NEXT LEVEL",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.32,
+            0.7,
+            0.36,
+            0.09
+          ],
+          "interactive": true
+        }
+      ]
+    }
+  ]
+}

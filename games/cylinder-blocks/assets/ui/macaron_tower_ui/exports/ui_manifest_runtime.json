@@ -1,0 +1,471 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "macaron_tower_ui",
+  "title": "Macaron Cylinder Tower",
+  "genre": "casual_puzzle",
+  "orientation": "portrait",
+  "target_resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "safe_area_margins": {
+    "top": 36,
+    "right": 48,
+    "bottom": 36,
+    "left": 48
+  },
+  "tokens": {
+    "schema_version": "1.0.0",
+    "kit_id": "macaron_tower_ui",
+    "palette": {
+      "bg_canvas": "#1F1630",
+      "surface_panel": "#2B1F42",
+      "surface_elevated": "#392A57",
+      "border_primary": "#FF9CE3",
+      "accent_primary": "#FF7BC8",
+      "accent_secondary": "#5CE1E6",
+      "text_primary": "#FFF9FD",
+      "text_secondary": "#D7C5E8",
+      "text_on_accent": "#26102A",
+      "hp_high": "#5CE69A",
+      "hp_low": "#FF5E7E",
+      "meter_energy": "#FFD15C",
+      "danger": "#FF5E7E",
+      "success": "#5CE69A",
+      "warning": "#FFD15C"
+    },
+    "typography": {
+      "display_font": "'Fredoka', 'Noto Sans SC', sans-serif",
+      "body_font": "'Nunito', 'Noto Sans SC', sans-serif",
+      "mono_font": "'JetBrains Mono', monospace",
+      "scale_px": {
+        "hero": 52,
+        "h1": 34,
+        "h2": 24,
+        "body": 16,
+        "caption": 13,
+        "hud_counter": 38
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 36
+    },
+    "radii": {
+      "sm": 6,
+      "md": 12,
+      "lg": 20,
+      "pill": 999
+    },
+    "motion": {
+      "hover_ms": 120,
+      "press_ms": 70,
+      "modal_ms": 220,
+      "hit_flash_ms": 90
+    }
+  },
+  "screens": [
+    {
+      "screen_id": "hud",
+      "name": "Gameplay Top HUD",
+      "purpose": "Score pill, move/time counter, pause button, booster bar",
+      "is_gameplay_hud": true,
+      "elements": [
+        {
+          "slot_id": "score_pill",
+          "asset_id": "hud_score_pill",
+          "label": "Score Bar",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.03,
+            0.025,
+            0.34,
+            0.075
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "star_bar",
+          "asset_id": "hud_progress_frame",
+          "label": "Star Progress",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.39,
+            0.03,
+            0.34,
+            0.065
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_pause",
+          "asset_id": "btn_icon_round",
+          "label": "Pause",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.87,
+            0.025,
+            0.09,
+            0.08
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "level_clear",
+      "name": "Level Clear & Stars Modal",
+      "purpose": "Celebratory ribbon, 3-star rating showcase, next/retry buttons",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "modal",
+          "asset_id": "panel_main_frame",
+          "label": "Clear Modal",
+          "anchor": "center",
+          "rect_norm": [
+            0.16,
+            0.18,
+            0.68,
+            0.64
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "ribbon",
+          "asset_id": "banner_header",
+          "label": "Clear Ribbon",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.22,
+            0.12,
+            0.56,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_next",
+          "asset_id": "btn_primary",
+          "label": "NEXT LEVEL",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.32,
+            0.7,
+            0.36,
+            0.09
+          ],
+          "interactive": true
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "style_anchor_main": {
+      "asset_id": "style_anchor_main",
+      "name": "Master UI Style Anchor (Casual Puzzle)",
+      "kind": "style_anchor",
+      "category": "anchor",
+      "path": "assets/anchors/style_anchor_main.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "needs_alpha": false,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "status": "processed"
+    },
+    "hud_score_pill": {
+      "asset_id": "hud_score_pill",
+      "name": "Score Counter Pill",
+      "kind": "nine_slice_panel",
+      "category": "hud",
+      "path": "assets/panels/hud_score_pill.png",
+      "size": [
+        380,
+        96
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 67,
+        "top": 23,
+        "right": 64,
+        "bottom": 17
+      },
+      "status": "processed"
+    },
+    "hud_progress_frame": {
+      "asset_id": "hud_progress_frame",
+      "name": "Star Goal Progress Bar",
+      "kind": "progress_bar",
+      "category": "hud",
+      "path": "assets/gauges/hud_progress_frame.png",
+      "size": [
+        480,
+        80
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 79,
+        "top": 18,
+        "right": 70,
+        "bottom": 11
+      },
+      "status": "processed"
+    },
+    "panel_main_frame": {
+      "asset_id": "panel_main_frame",
+      "name": "9-Slice Popup Card",
+      "kind": "nine_slice_panel",
+      "category": "panels",
+      "path": "assets/panels/panel_main_frame.png",
+      "size": [
+        560,
+        520
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 67,
+        "top": 73,
+        "right": 67,
+        "bottom": 73
+      },
+      "status": "processed"
+    },
+    "btn_primary": {
+      "asset_id": "btn_primary",
+      "name": "Primary Play Button",
+      "kind": "button",
+      "category": "buttons",
+      "path": "assets/buttons/btn_primary.png",
+      "size": [
+        380,
+        112
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 58,
+        "top": 27,
+        "right": 47,
+        "bottom": 19
+      },
+      "status": "processed",
+      "states": {
+        "normal": "assets/buttons/btn_primary.png",
+        "hover": "assets/buttons/btn_primary_hover.png",
+        "pressed": "assets/buttons/btn_primary_pressed.png",
+        "disabled": "assets/buttons/btn_primary_disabled.png"
+      }
+    },
+    "btn_icon_round": {
+      "asset_id": "btn_icon_round",
+      "name": "Round Icon Button Plate",
+      "kind": "button",
+      "category": "buttons",
+      "path": "assets/buttons/btn_icon_round.png",
+      "size": [
+        128,
+        128
+      ],
+      "needs_alpha": true,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "status": "processed",
+      "states": {
+        "normal": "assets/buttons/btn_icon_round.png",
+        "hover": "assets/buttons/btn_icon_round_hover.png",
+        "pressed": "assets/buttons/btn_icon_round_pressed.png",
+        "disabled": "assets/buttons/btn_icon_round_disabled.png"
+      }
+    },
+    "banner_header": {
+      "asset_id": "banner_header",
+      "name": "Victory Ribbon Banner",
+      "kind": "banner",
+      "category": "banners",
+      "path": "assets/banners/banner_header.png",
+      "size": [
+        640,
+        168
+      ],
+      "needs_alpha": true,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "status": "processed"
+    },
+    "icon_sheet_casual": {
+      "asset_id": "icon_sheet_casual",
+      "name": "Casual Icons & Boosters (2x2 Grid)",
+      "kind": "icon_sheet",
+      "category": "icons",
+      "path": "assets/icons/icon_sheet_casual.png",
+      "size": [
+        256,
+        256
+      ],
+      "needs_alpha": true,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "status": "processed",
+      "sliced_icons": [
+        {
+          "item_id": "icon_star",
+          "path": "assets/icons/icon_star.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_heart",
+          "path": "assets/icons/icon_heart.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_magnet",
+          "path": "assets/icons/icon_magnet.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "icon_bomb",
+          "path": "assets/icons/icon_bomb.png",
+          "size": [
+            128,
+            128
+          ]
+        }
+      ]
+    },
+    "btn_secondary": {
+      "asset_id": "btn_secondary",
+      "name": "Mint Secondary Button",
+      "kind": "button",
+      "category": "buttons",
+      "path": "assets/buttons/btn_secondary.png",
+      "size": [
+        340,
+        100
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 53,
+        "top": 31,
+        "right": 53,
+        "bottom": 20
+      },
+      "status": "processed",
+      "states": {
+        "normal": "assets/buttons/btn_secondary.png",
+        "hover": "assets/buttons/btn_secondary_hover.png",
+        "pressed": "assets/buttons/btn_secondary_pressed.png",
+        "disabled": "assets/buttons/btn_secondary_disabled.png"
+      }
+    },
+    "btn_gold": {
+      "asset_id": "btn_gold",
+      "name": "Honey Gold Special CTA Button",
+      "kind": "button",
+      "category": "buttons",
+      "path": "assets/buttons/btn_gold.png",
+      "size": [
+        380,
+        112
+      ],
+      "needs_alpha": true,
+      "nine_slice": true,
+      "nine_slice_margins": {
+        "left": 46,
+        "top": 27,
+        "right": 46,
+        "bottom": 16
+      },
+      "status": "processed",
+      "states": {
+        "normal": "assets/buttons/btn_gold.png",
+        "hover": "assets/buttons/btn_gold_hover.png",
+        "pressed": "assets/buttons/btn_gold_pressed.png",
+        "disabled": "assets/buttons/btn_gold_disabled.png"
+      }
+    },
+    "icon_sheet_props": {
+      "asset_id": "icon_sheet_props",
+      "name": "6 Core Booster Icons (3x2 Grid)",
+      "kind": "icon_sheet",
+      "category": "icons",
+      "path": "assets/icons/icon_sheet_props.png",
+      "size": [
+        384,
+        256
+      ],
+      "needs_alpha": true,
+      "nine_slice": false,
+      "nine_slice_margins": null,
+      "status": "processed",
+      "sliced_icons": [
+        {
+          "item_id": "prop_mallet",
+          "path": "assets/icons/prop_mallet.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_bomb",
+          "path": "assets/icons/prop_bomb.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_laser",
+          "path": "assets/icons/prop_laser.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_rainbow",
+          "path": "assets/icons/prop_rainbow.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_reroll",
+          "path": "assets/icons/prop_reroll.png",
+          "size": [
+            128,
+            128
+          ]
+        },
+        {
+          "item_id": "prop_revive",
+          "path": "assets/icons/prop_revive.png",
+          "size": [
+            128,
+            128
+          ]
+        }
+      ]
+    }
+  }
+}

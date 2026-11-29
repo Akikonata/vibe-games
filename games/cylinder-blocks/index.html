@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>旋木奇塔 · 3D 马卡龙圆柱方块（1000关）</title>
+  <link rel="stylesheet" href="./styles/main.css?v=20261130c" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="three-canvas"></canvas>
+    <div id="hud-layer"></div>
+
+    <!-- 治愈马卡龙开屏封面 -->
+    <div class="splash-overlay" id="splash-overlay">
+      <div class="splash-card">
+        <div class="splash-cover-wrap">
+          <img class="splash-cover-img" src="./assets/cover.png" alt="旋木奇塔 3D 马卡龙圆柱方块" />
+          <span class="splash-pill">✦ 1000 关 · 非实时轻点直落 ✦</span>
+        </div>
+        <div class="splash-body">
+          <h1 class="splash-title">旋木奇塔 3D</h1>
+          <p class="splash-sub">
+            治愈原木马卡龙 3D 圆柱俄罗斯方块！零倒计时压力，左右滑动转塔瞄准、轻点屏幕咔哒直落，挑战 10 大主题章节 1000 关与 6 大救场道具！
+          </p>
+          <div class="splash-status" id="splash-status">正在初始化 3D 玩具工坊...</div>
+          <button type="button" class="btn-ui btn-primary-ui" id="splash-play-btn" disabled>
+            正在装配模型...
+          </button>
+          <button type="button" class="btn-ui btn-gold-ui" id="splash-starter-btn">
+            🎁 ¥1 新手见面礼（模拟支付 · 600金币+10道具）
+          </button>
+          <div class="splash-btn-row">
+            <button type="button" class="btn-ui btn-secondary-ui" id="splash-map-btn">🗺️ 1000 关地图</button>
+            <button type="button" class="btn-ui btn-secondary-ui" id="splash-shop-btn">🛍️ 道具工坊</button>
+          </div>
+          <a class="splash-home-link" href="../../index.html">← 返回 Vibe Games 游戏大厅</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=20261130c"></script>
+</body>
+</html>

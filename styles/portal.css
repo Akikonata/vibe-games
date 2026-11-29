@@ -298,6 +298,24 @@ body {
   box-shadow: 0 5px 0 #6d0d27;
 }
 
+.card-cylinder {
+  border-color: #dfa974;
+}
+
+.cover-cylinder {
+  background: radial-gradient(circle at 50% 35%, #fff6ea 0%, #ffe2d4 100%);
+}
+
+.card-cylinder .card-tags span {
+  background: #fff0e2;
+  color: #8c4b22;
+}
+
+.cta-cylinder {
+  background: linear-gradient(180deg, #ff96b2 0%, #f05a82 100%);
+  box-shadow: 0 5px 0 #b8375a;
+}
+
 .portal-footer {
   margin-top: 40px;
   text-align: center;

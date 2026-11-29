@@ -1,0 +1,261 @@
+// games/cylinder-blocks/src/render/blockGeometry.js
+// 为圆柱网格（10/12/14/16列）程序化生成严丝合缝的「弧形圆角乐高马卡龙积木」几何体与烤漆材质缓存
+
+import * as THREE from 'three';
+import { BLOCK_COLORS, CELL_TYPES, RAINBOW_COLOR } from '../core/constants.js';
+
+export const CELL_HEIGHT = 0.64;
+export const BLOCK_DEPTH = 0.54;
+
+export function getTowerRadius(cols) {
+  // 保持单个格子的弧宽近似一致（约 0.72 单位），10 列精巧、12 列标准、14/16 列宏伟
+  return Math.max(1.18, (cols * 0.72) / (Math.PI * 2));
+}
+
+const geoCache = new Map();
+const studGeoCache = new Map();
+
+/**
+ * 构建贴合圆柱外侧的弧形扇面棱柱（带轻微缩缝缝隙与圆润倒角视觉）
+ * 局部坐标系：沿 +Z 朝向圆柱外侧，Y 轴垂直中心对齐 [0, CELL_HEIGHT]
+ */
+export function getCurvedBlockGeometry(cols, inset = 0.032) {
+  const key = `${cols}_${inset.toFixed(3)}`;
+  if (geoCache.has(key)) return geoCache.get(key);
+
+  const innerR = getTowerRadius(cols);
+  const outerR = innerR + BLOCK_DEPTH;
+  const fullAngle = (Math.PI * 2) / cols;
+  const gapAngle = Math.min(0.036, fullAngle * 0.07);
+  const halfA = (fullAngle - gapAngle) * 0.5;
+  const h = CELL_HEIGHT - inset * 1.4;
+
+  // 在 XZ 平面画一个以 (0,0) 为圆心、朝向 +Z（角度从 -halfA 到 +halfA）的圆环扇形 Shape，再沿 Y 拉伸 + 倒角
+  const segs = 10;
+  const shape = new THREE.Shape();
+
+  // Shape 在 XY 平面，稍后 rotateX(-PI/2) 映射为 (x, -z) -> 我们直接按标准角构建后旋转对齐 +Z
+  for (let i = 0; i <= segs; i++) {
+    const a = -halfA + (i / segs) * (halfA * 2);
+    const x = Math.sin(a) * outerR;
+    const y = Math.cos(a) * outerR;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  for (let i = segs; i >= 0; i--) {
+    const a = -halfA + (i / segs) * (halfA * 2);
+    const x = Math.sin(a) * innerR;
+    const y = Math.cos(a) * innerR;
+    shape.lineTo(x, y);
+  }
+  shape.closePath();
+
+  const extrudeSettings = {
+    depth: h - 0.08,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.025,
+    bevelSegments: 3,
+    curveSegments: 8,
+  };
+
+  const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+  // 将 Extrude 的 Z 高度旋转到 Y 轴，使扇形朝向 +Z 且 Y 居中在 [-h/2, +h/2]
+  geom.rotateX(-Math.PI / 2);
+  // 此时原 shape 的 +Y 变成了 -Z，再绕 Y 转 180° 让扇形正面朝 +Z
+  geom.rotateY(Math.PI);
+  geom.translate(0, -(h - 0.08) * 0.5, 0);
+  geom.computeVertexNormals();
+
+  geoCache.set(key, geom);
+  return geom;
+}
+
+/**
+ * 乐高积木外侧圆润双凸点（贴附在积木外弧面上，强化玩具积木手感）
+ */
+export function getStudGeometry() {
+  if (studGeoCache.has('stud')) return studGeoCache.get('stud');
+  const g = new THREE.CylinderGeometry(0.105, 0.112, 0.08, 16);
+  g.rotateX(Math.PI / 2); // 朝向 +Z
+  studGeoCache.set('stud', g);
+  return g;
+}
+
+const materialCache = new Map();
+
+export function getBlockMaterial(colorId, { isGhost = false, isClearHighlight = false, isRainbow = false } = {}) {
+  const key = `${colorId}_${isGhost ? 'g' : 's'}_${isClearHighlight ? 'h' : 'n'}_${isRainbow ? 'r' : 'c'}`;
+  if (materialCache.has(key)) return materialCache.get(key);
+
+  const colDef = isRainbow
+    ? RAINBOW_COLOR
+    : (BLOCK_COLORS[colorId % BLOCK_COLORS.length] || BLOCK_COLORS[0]);
+
+  if (isGhost) {
+    // 使用浓郁高饱和色 + 较高透明度，确保在浅米色原木柱芯上依然极度醒目
+    const baseHex = isClearHighlight ? '#FFB703' : colDef.rimHex;
+    const emissiveHex = isClearHighlight ? '#FF8800' : colDef.hex;
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(baseHex),
+      emissive: new THREE.Color(emissiveHex),
+      emissiveIntensity: isClearHighlight ? 0.72 : 0.42,
+      transparent: true,
+      opacity: isClearHighlight ? 0.82 : 0.64,
+      roughness: 0.2,
+      metalness: 0.08,
+      depthWrite: false,
+    });
+    materialCache.set(key, mat);
+    return mat;
+  }
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colDef.hex),
+    emissive: new THREE.Color(isRainbow ? '#FF9AD5' : colDef.rimHex),
+    emissiveIntensity: isRainbow ? 0.38 : 0.06,
+    roughness: 0.28,
+    metalness: 0.04,
+  });
+  materialCache.set(key, mat);
+  return mat;
+}
+
+export function getSpecialMaterial(type, hp = 1) {
+  const key = `sp_${type}_${hp}`;
+  if (materialCache.has(key)) return materialCache.get(key);
+
+  let mat;
+  if (type === CELL_TYPES.FROST) {
+    mat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(hp > 1 ? '#BCEFFF' : '#E2F8FF'),
+      emissive: new THREE.Color('#6ED3F5'),
+      emissiveIntensity: hp > 1 ? 0.16 : 0.08,
+      roughness: hp > 1 ? 0.12 : 0.3,
+      metalness: 0.02,
+      transmission: 0.35,
+      transparent: true,
+      opacity: hp > 1 ? 0.92 : 0.78,
+    });
+  } else if (type === CELL_TYPES.GIFT) {
+    mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#FF6F91'),
+      emissive: new THREE.Color('#FFC75F'),
+      emissiveIntensity: 0.22,
+      roughness: 0.24,
+      metalness: 0.12,
+    });
+  } else if (type === CELL_TYPES.CRATE) {
+    mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#D69A64'),
+      roughness: 0.62,
+      metalness: 0.04,
+    });
+  } else if (type === CELL_TYPES.STONE) {
+    mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(hp > 1 ? '#8E88A3' : '#A9A3BD'),
+      roughness: 0.55,
+      metalness: 0.2,
+    });
+  } else {
+    mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#FFE066'),
+      emissive: new THREE.Color('#FFAE22'),
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.15,
+    });
+  }
+  materialCache.set(key, mat);
+  return mat;
+}
+
+/**
+ * 创建一个带外侧乐高双凸点的单格普通马卡龙积木 Mesh 组
+ */
+export function createNormalCellMesh(cols, colorId, options = {}) {
+  const group = new THREE.Group();
+  const baseGeom = getCurvedBlockGeometry(cols);
+  const mat = getBlockMaterial(colorId, options);
+  const brick = new THREE.Mesh(baseGeom, mat);
+  brick.castShadow = !options.isGhost;
+  brick.receiveShadow = !options.isGhost;
+  group.add(brick);
+
+  if (options.isGhost) {
+    // 高对比度立体外框描边，彻底解决“在浅色圆柱上看不清落点”的问题
+    const colDef = options.isRainbow
+      ? RAINBOW_COLOR
+      : (BLOCK_COLORS[colorId % BLOCK_COLORS.length] || BLOCK_COLORS[0]);
+    const edgesGeo = new THREE.EdgesGeometry(baseGeom, 24);
+    const edgeColor = options.isClearHighlight ? '#FFF3B0' : '#4A2411';
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: new THREE.Color(edgeColor),
+      transparent: true,
+      opacity: options.isClearHighlight ? 0.98 : 0.85,
+    });
+    const wireframe = new THREE.LineSegments(edgesGeo, edgeMat);
+    wireframe.scale.setScalar(1.008);
+    group.add(wireframe);
+
+    // 外弧面醒目标记亮框，让正前方落点形状一眼锁定
+    const outerR = getTowerRadius(cols) + BLOCK_DEPTH + 0.045;
+    const badgeMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(options.isClearHighlight ? '#FFE066' : colDef.rimHex),
+      transparent: true,
+      opacity: options.isClearHighlight ? 0.95 : 0.88,
+    });
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), badgeMat);
+    dot.position.set(0, 0, outerR);
+    group.add(dot);
+  } else {
+    const outerR = getTowerRadius(cols) + BLOCK_DEPTH + 0.02;
+    const studGeom = getStudGeometry();
+    const s1 = new THREE.Mesh(studGeom, mat);
+    s1.position.set(-0.14, 0, outerR);
+    s1.castShadow = true;
+    const s2 = new THREE.Mesh(studGeom, mat);
+    s2.position.set(0.14, 0, outerR);
+    s2.castShadow = true;
+    group.add(s1, s2);
+  }
+  return group;
+}
+
+/**
+ * 创建糖霜冰块（带雪花糖霜盖层）或丝带礼盒块（带金色十字丝带）
+ */
+export function createProceduralSpecialMesh(cols, type, hp = 1) {
+  const group = new THREE.Group();
+  const baseGeom = getCurvedBlockGeometry(cols);
+  const mat = getSpecialMaterial(type, hp);
+  const brick = new THREE.Mesh(baseGeom, mat);
+  brick.castShadow = true;
+  brick.receiveShadow = true;
+  group.add(brick);
+
+  const outerR = getTowerRadius(cols) + BLOCK_DEPTH + 0.03;
+  if (type === CELL_TYPES.FROST) {
+    // 顶部与外侧白色糖霜结晶装饰
+    const frostCap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, hp > 1 ? 0.14 : 0.07, 0.06),
+      new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.25 })
+    );
+    frostCap.position.set(0, 0.18, outerR);
+    group.add(frostCap);
+  } else if (type === CELL_TYPES.GIFT) {
+    const ribbonMat = new THREE.MeshStandardMaterial({
+      color: '#FFE066',
+      emissive: '#FFB703',
+      emissiveIntensity: 0.25,
+      roughness: 0.22,
+      metalness: 0.28,
+    });
+    const rV = new THREE.Mesh(new THREE.BoxGeometry(0.12, CELL_HEIGHT * 0.9, 0.07), ribbonMat);
+    rV.position.set(0, 0, outerR);
+    const rH = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.07), ribbonMat);
+    rH.position.set(0, 0, outerR);
+    group.add(rV, rH);
+  }
+  return group;
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "kit_id": "macaron_tower_ui",
+  "title": "Macaron Cylinder Tower",
+  "requirement_brief": "Portrait 3D macaron wooden toy cylinder tetris puzzle UI kit with 1000 levels, 6 booster tools, near-miss rescue modal and cozy shop.",
+  "genre": "casual_puzzle",
+  "orientation": "portrait",
+  "target_resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "safe_area_margins": {
+    "top": 36,
+    "right": 48,
+    "bottom": 36,
+    "left": 48
+  },
+  "art_direction": {
+    "style_prompt": "cozy handcrafted maple wood and pastel macaron lacquered toy UI, soft cream white inner fill, rounded warm oak wood bevel trim, glossy mint green peach pink honey gold pastel jelly buttons, Pixar toy studio lighting, ultra clean crisp edges, zero text",
+    "material_finish": "glossy enameled candy resin with soft cream highlights and bouncy jelly bevels",
+    "shape_language": "plump rounded pill capsules, cheerful bubbly silhouettes, soft star sparkles",
+    "negative_prompt": "blurry edges, 3D perspective skew, garbled text, watermarks, low-res jpeg artifacts, drop shadow on chroma background",
+    "chroma_key_hex": "#0000FF"
+  },
+  "hud_budget": {
+    "max_screen_coverage_ratio": 0.22,
+    "min_touch_target_px": 48
+  },
+  "screens": [
+    {
+      "screen_id": "hud",
+      "name": "Gameplay Top HUD",
+      "purpose": "Score pill, move/time counter, pause button, booster bar",
+      "is_gameplay_hud": true,
+      "elements": [
+        {
+          "slot_id": "score_pill",
+          "asset_id": "hud_score_pill",
+          "label": "Score Bar",
+          "anchor": "top_left",
+          "rect_norm": [
+            0.03,
+            0.025,
+            0.34,
+            0.075
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "star_bar",
+          "asset_id": "hud_progress_frame",
+          "label": "Star Progress",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.39,
+            0.03,
+            0.34,
+            0.065
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_pause",
+          "asset_id": "btn_icon_round",
+          "label": "Pause",
+          "anchor": "top_right",
+          "rect_norm": [
+            0.87,
+            0.025,
+            0.09,
+            0.08
+          ],
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "screen_id": "level_clear",
+      "name": "Level Clear & Stars Modal",
+      "purpose": "Celebratory ribbon, 3-star rating showcase, next/retry buttons",
+      "is_gameplay_hud": false,
+      "elements": [
+        {
+          "slot_id": "modal",
+          "asset_id": "panel_main_frame",
+          "label": "Clear Modal",
+          "anchor": "center",
+          "rect_norm": [
+            0.16,
+            0.18,
+            0.68,
+            0.64
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "ribbon",
+          "asset_id": "banner_header",
+          "label": "Clear Ribbon",
+          "anchor": "top_center",
+          "rect_norm": [
+            0.22,
+            0.12,
+            0.56,
+            0.12
+          ],
+          "interactive": false
+        },
+        {
+          "slot_id": "btn_next",
+          "asset_id": "btn_primary",
+          "label": "NEXT LEVEL",
+          "anchor": "bottom_center",
+          "rect_norm": [
+            0.32,
+            0.7,
+            0.36,
+            0.09
+          ],
+          "interactive": true
+        }
+      ]
+    }
+  ],
+  "engines": [
+    "html5"
+  ]
+}
