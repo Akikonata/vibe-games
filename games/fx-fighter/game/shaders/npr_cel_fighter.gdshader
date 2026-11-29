@@ -40,6 +40,21 @@ uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 state_glow_color : source_color = vec3(1.0, 0.82, 0.25);
 uniform float state_glow_strength : hint_range(0.0, 2.5) = 0.0;
 
+// Professional UV2 3x2 Hand-Drawn Anime Face Expression Atlas (Material Slot 1: FaceExprMat)
+// Layout (1536x1024, 512x512/cell):
+//   0: neutral (samples original UV0 albedo_tex directly -> 100% original model fidelity)
+//   1: happy   (^ ^ smiling eyes + rosy blush | cheerful D-smile)
+//   2: angry   (furrowed V-brows + glare eyes | fierce shouting mouth)
+//   3: surprised (wide sparkling eyes + high brows | cute round O mouth)
+//   4: panic   (teary worried eyes + blush | wavy flustered mouth)
+//   5: talk_blink (clean closed blink eyes | talking mouth; closed smile for Mebuki)
+uniform bool face_atlas_enable = false;
+uniform sampler2D face_atlas_tex : filter_linear_mipmap;
+uniform int face_eye_idx = 0;
+uniform int face_mouth_idx = 0;
+uniform float face_eye_blend : hint_range(0.0, 1.0) = 1.0;
+uniform float face_mouth_blend : hint_range(0.0, 1.0) = 1.0;
+
 varying vec3 v_world_normal;
 varying float v_local_y;
 
@@ -48,9 +63,45 @@ void vertex() {
 	v_local_y = VERTEX.y;
 }
 
+vec3 _sample_face_cell(int idx, vec2 fuv) {
+	int clamped = clamp(idx, 0, 5);
+	int c = clamped % 3;
+	int r = clamped / 3;
+	vec2 pad = clamp(fuv, vec2(0.005), vec2(0.995));
+	vec2 auv = (vec2(float(c), float(r)) + pad) / vec2(3.0, 2.0);
+	return texture(face_atlas_tex, auv).rgb;
+}
+
 void fragment() {
 	vec4 tex = use_albedo_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = tex.rgb * base_color.rgb;
+
+	// UV2 3x2 Hand-Drawn Anime Face Atlas Swap (Strictly isolated to Material Slot 1 -> 100% True 3D Bangs Occlusion!)
+	if (face_atlas_enable && (face_eye_idx > 0 || face_mouth_idx > 0)) {
+		vec2 fuv = UV2;
+		// Perimeter feather so FaceExprMat transitions invisibly into BodyMat (Slot 0) at chin/cheeks/forehead
+		float edge_fade = smoothstep(0.004, 0.055, fuv.x)
+			* smoothstep(0.004, 0.055, 1.0 - fuv.x)
+			* smoothstep(0.004, 0.055, fuv.y)
+			* smoothstep(0.004, 0.055, 1.0 - fuv.y);
+		// Independent upper face (eyes/brows/blush) and lower face (mouth), split cleanly across nose bridge
+		float lower_mask = smoothstep(0.585, 0.665, fuv.y);
+		float upper_mask = 1.0 - lower_mask;
+
+		vec3 upper_col = col;
+		if (face_eye_idx > 0 && face_eye_blend > 0.001) {
+			vec3 eye_tex = _sample_face_cell(face_eye_idx, fuv) * base_color.rgb;
+			upper_col = mix(col, eye_tex, face_eye_blend * edge_fade);
+		}
+
+		vec3 lower_col = col;
+		if (face_mouth_idx > 0 && face_mouth_blend > 0.001) {
+			vec3 mouth_tex = _sample_face_cell(face_mouth_idx, fuv) * base_color.rgb;
+			lower_col = mix(col, mouth_tex, face_mouth_blend * edge_fade);
+		}
+
+		col = upper_col * upper_mask + lower_col * lower_mask;
+	}
 
 	float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
 	col = mix(vec3(luma), col, tex_saturation);

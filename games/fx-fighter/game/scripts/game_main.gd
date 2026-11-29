@@ -742,7 +742,9 @@ func _process(delta: float) -> void:
 				_p2.yaw_rad = lerp_angle(_p2.yaw_rad, -2.06 if not p1_spk else -2.46, minf(1.0, dt * 7.5))
 				_p1._sync_transform()
 				_p2._sync_transform()
-				_p1.state = FighterActor.State.VICTORY if (_mode == Mode.POST_STORY and p1_spk and vn_emo == "happy") else FighterActor.State.IDLE
+				# Keep both characters in smooth looping IDLE during pre/post VN dialogue so arms & head
+				# never freeze awkwardly overhead from a finished one-shot VICTORY clip!
+				_p1.state = FighterActor.State.IDLE
 				_p2.state = FighterActor.State.IDLE
 				_p1.state_frame += 1
 				_p2.state_frame += 1

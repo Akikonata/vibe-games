@@ -42,13 +42,16 @@ func _ready() -> void:
 	vp.add_child(cam)
 	cam.make_current()
 
-	# 2 rows (mochiko, kurumi) x 3 cols (Right-3/4 +55deg facing right, Front 0deg, Left-3/4 -55deg facing left)
-	var chars := ["mochiko", "kurumi"]
+	# 4 rows (kurumi, mochiko, mebuki, yasuko) x 3 cols (Right-3/4 +55deg, Front 0deg, Left-3/4 -55deg) with active Face Atlas expressions!
+	var chars := ["kurumi", "mochiko", "mebuki", "yasuko"]
+	var test_expr := [1, 2, 1, 2]  # happy, angry, happy, angry
 	var yaws := [55.0, 0.0, -55.0]
-	var sheet := Image.create(640 * 3, 640 * 2, false, Image.FORMAT_RGBA8)
+	var sheet := Image.create(512 * 3, 512 * 4, false, Image.FORMAT_RGBA8)
+	vp.size = Vector2i(512, 512)
 
 	for r in range(chars.size()):
 		var cid: String = chars[r]
+		var expr_idx: int = test_expr[r]
 		var cfg: Dictionary = FighterData.get_char(cid)
 		var glb_path := ProjectSettings.globalize_path("res://../fighters").path_join(cid).path_join("model.glb")
 		var doc := GLTFDocument.new()
@@ -61,7 +64,15 @@ func _ready() -> void:
 		holder.add_child(root)
 		vp.add_child(holder)
 
-		# Apply exact NPR shader + outline just like fighter_actor.gd
+		var face_tex: Texture2D = null
+		var atlas_abs := ProjectSettings.globalize_path("res://assets/faces/face_atlas_%s.png" % cid)
+		if FileAccess.file_exists(atlas_abs):
+			var aimg := Image.new()
+			if aimg.load(atlas_abs) == OK:
+				aimg.generate_mipmaps()
+				face_tex = ImageTexture.create_from_image(aimg)
+
+		# Apply exact NPR shader + outline + UV2 Face Atlas just like fighter_actor.gd
 		var outline_mat := ShaderMaterial.new()
 		outline_mat.shader = OUTLINE_SHADER
 		outline_mat.set_shader_parameter("outline_color", cfg["outline"])
@@ -81,16 +92,17 @@ func _ready() -> void:
 				sm.set_shader_parameter("shadow_softness", 0.08)
 				sm.set_shader_parameter("shadow_tint", Color(0.72, 0.68, 0.82))
 				sm.set_shader_parameter("rim_color", cfg["accent"])
-				sm.set_shader_parameter("rim_intensity", 0.22 if cid == "mochiko" else 0.30)
+				sm.set_shader_parameter("rim_intensity", 0.22 if cid in ["mochiko", "yasuko"] else 0.30)
 				sm.set_shader_parameter("bounce_color", Color(0.45, 0.34, 0.58))
 				sm.set_shader_parameter("bounce_strength", 0.18)
-				sm.set_shader_parameter("specular_strength", 0.11 if cid == "mochiko" else 0.18)
+				sm.set_shader_parameter("specular_strength", 0.11 if cid in ["mochiko", "yasuko"] else 0.18)
 				sm.set_shader_parameter("tex_contrast", 1.0)
 				sm.set_shader_parameter("tex_saturation", 1.03)
-				sm.set_shader_parameter("lit_brightness", 0.95 if cid == "mochiko" else 0.97)
+				sm.set_shader_parameter("lit_brightness", 0.95 if cid in ["mochiko", "yasuko"] else 0.97)
 				sm.set_shader_parameter("hit_flash", 0.0)
 				sm.set_shader_parameter("state_glow_strength", 0.0)
 				sm.set_shader_parameter("use_normal_tex", false)
+				sm.set_shader_parameter("face_atlas_enable", false)
 				if src_mat is BaseMaterial3D:
 					if src_mat.albedo_texture:
 						sm.set_shader_parameter("use_albedo_tex", true)
@@ -98,6 +110,13 @@ func _ready() -> void:
 					else:
 						sm.set_shader_parameter("use_albedo_tex", false)
 					sm.set_shader_parameter("base_color", src_mat.albedo_color)
+				var surf_name: String = str(mi.mesh.surface_get_name(s)).to_lower()
+				var mat_name: String = str(src_mat.resource_name).to_lower() if src_mat != null else ""
+				if face_tex != null and (("faceexpr" in surf_name) or ("faceexpr" in mat_name) or (mi.get_blend_shape_count() > 0 and s == 1)):
+					sm.set_shader_parameter("face_atlas_enable", true)
+					sm.set_shader_parameter("face_atlas_tex", face_tex)
+					sm.set_shader_parameter("face_eye_idx", expr_idx)
+					sm.set_shader_parameter("face_mouth_idx", expr_idx)
 				mi.set_surface_override_material(s, sm)
 
 		var ap := _find_ap(root)
@@ -111,23 +130,24 @@ func _ready() -> void:
 
 		# Align model facing +Z toward camera (-90 deg brings Blender +X to Godot +Z!)
 		root.rotation_degrees.y = -90.0
+		var h: float = float(cfg.get("height_m", 1.54))
 
 		for c in range(yaws.size()):
 			holder.rotation_degrees.y = yaws[c]
-			cam.position = Vector3(0.0, 1.25, 2.00)
-			cam.look_at(Vector3(0.0, 1.18, 0.0), Vector3.UP)
+			cam.position = Vector3(0.0, h * 0.82, 1.55)
+			cam.look_at(Vector3(0.0, h * 0.78, 0.0), Vector3.UP)
 			await get_tree().process_frame
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var img := vp.get_texture().get_image()
 			if img.get_format() != Image.FORMAT_RGBA8:
 				img.convert(Image.FORMAT_RGBA8)
-			sheet.blit_rect(img, Rect2i(0, 0, 640, 640), Vector2i(c * 640, r * 640))
+			sheet.blit_rect(img, Rect2i(0, 0, 512, 512), Vector2i(c * 512, r * 512))
 
 		holder.queue_free()
 		await get_tree().process_frame
 
-	var out_path := ProjectSettings.globalize_path("res://../../../output/fx-fighter/mochiko_kurumi_3angle_verify.png")
+	var out_path := ProjectSettings.globalize_path("res://../../../output/fx-fighter/all4_3angle_expr_verify.png")
 	sheet.save_png(out_path)
 	print("[3ANGLE_VERIFY] Saved -> ", out_path)
 	get_tree().quit()

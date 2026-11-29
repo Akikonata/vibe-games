@@ -120,8 +120,14 @@ var _model_root: Node3D
 var _skeleton: Skeleton3D
 var _anim_player: AnimationPlayer
 var _cel_mats: Array[ShaderMaterial] = []
+var _face_cel_mats: Array[ShaderMaterial] = []
 var _face_meshes: Array[MeshInstance3D] = []
 var _skinned_meshes: Array[MeshInstance3D] = []
+var _face_atlas_tex: Texture2D = null
+var _face_eye_idx: int = 0
+var _face_mouth_idx: int = 0
+var _vn_anim_base_rot: Dictionary = {}
+var _vn_last_written_rot: Dictionary = {}
 var _shadow_blob: MeshInstance3D
 var _bone_ids: Dictionary = {}
 var _secondary_bones: Array[int] = []
@@ -195,6 +201,7 @@ func setup(p_idx: int, cid: String, stage_cfg: Dictionary, hp_mult: float = 1.0,
 		_apply_npr_cel(_model_root, stage_cfg)
 		StageLoader.assign_fighter_render_layer(_model_root)
 	_shadow_blob.layers = StageLoader.LAYER_STAGE
+	process_priority = 100
 
 	reset_for_round(Vector3(-1.4, 0.0, 1.4) if p_idx == 0 else Vector3(1.4, 0.0, -1.4), Vector3(1.4, 0.0, -1.4) if p_idx == 0 else Vector3(-1.4, 0.0, 1.4))
 
@@ -1402,84 +1409,81 @@ var _vn_bs_weights: Dictionary = {}
 
 
 func step_vn_acting(dt: float, is_speaker: bool, emotion: String, is_typing: bool, line_elapsed: float) -> void:
-	## Live 3D Story Dialogue Micro-Expressions:
-	## - Real-time syllable lip-sync (MouthOpen blendshape) while typing
-	## - Natural periodic anime eye blink (Blink blendshape) on both characters
-	## - Emotion blendshapes (BattleShout / VictorySmile / HitPain / MouthOpen)
-	## - Skeletal Head/Neck/Spine micro-acting: speaking nods, surprised head-back recoil,
-	##   smug chin-up tilt ("仰头"), angry lean-in, panic fluster, & attentive listening!
+	## Live 3D Story Dialogue Acting (Dedicated FaceExprMat UV2 3x2 Hand-Drawn Atlas):
+	## - Independent Upper-Face (eyes/brows/blush) & Lower-Face (mouth visemes) atlas swap
+	## - Crisp anime syllable lip-sync while typing + natural periodic eye blinking
+	## - Non-compounding skeletal Head/Neck/Spine micro-acting (nods, chin-up, recoil, attentive listen)
 	var is_p2 := (player_idx != 0)
 	_vn_act_t += dt
 
-	# 1. Natural periodic eye blink (independent phase per character!)
+	# 1. Natural periodic anime eye blink (independent phase per character!)
 	_vn_blink_cd -= dt
 	if _vn_blink_cd <= 0.0:
-		_vn_blink_t = 0.14
+		_vn_blink_t = 0.11
 		_vn_blink_cd = 2.6 + fmod(absf(sin(_vn_act_t * 3.7 + (1.4 if is_p2 else 0.0))) * 2.2, 2.2)
-	var blink_w := 0.0
+	var is_blinking := false
 	if _vn_blink_t > 0.0:
 		_vn_blink_t = maxf(0.0, _vn_blink_t - dt)
-		blink_w = sin((_vn_blink_t / 0.14) * PI)
+		is_blinking = (_vn_blink_t > 0.01)
 
-	# 2. Target facial blendshapes
-	var tgt_mouth := 0.0
-	var tgt_smile := 0.0
-	var tgt_shout := 0.0
-	var tgt_pain := 0.0
+	# 2. Independent Eye & Mouth 3x2 Atlas Indices:
+	#   0: neutral (original Tripo3D face; note Mebuki's cell 0 has open smile & cell 5 has closed smile!)
+	#   1: happy   (^ ^ smiling eyes + rosy blush | joyful D-smile)
+	#   2: angry   (V-brows + glare eyes | fierce shouting mouth)
+	#   3: surprised (wide sparkling eyes | cute round O mouth)
+	#   4: panic   (teary worried eyes + blush | wavy flustered mouth)
+	#   5: talk_blink (clean closed blink eyes | open talking mouth; closed smile for Mebuki)
+	var base_closed_mouth := 5 if char_id == "mebuki" else 0
+	var base_open_mouth := 0 if char_id == "mebuki" else 5
+	# Crisp 2-beat anime syllable cadence (~7.8Hz) while text is typing out
+	var syl_open := is_typing and (sin(_vn_act_t * 24.5) > -0.15)
+	var eye_idx := 0
+	var mouth_idx := base_closed_mouth
 
 	if is_speaker:
-		if is_typing:
-			# Subtle, cute anime syllable lip-sync cadence (capped to avoid distorting Tripo jaw geometry!)
-			var syl := absf(sin(_vn_act_t * 14.5)) * (0.55 + 0.45 * absf(cos(_vn_act_t * 6.8)))
-			tgt_mouth = clampf(0.08 + syl * 0.30, 0.0, 0.38)
 		match emotion:
 			"happy":
-				tgt_smile = 0.42
-				tgt_mouth *= 0.72
+				eye_idx = 1
+				mouth_idx = (1 if syl_open else base_closed_mouth) if is_typing else 1
 			"chin_up":
-				tgt_smile = 0.34
-				tgt_mouth *= 0.80
+				eye_idx = 5 if is_blinking else 0
+				mouth_idx = (1 if syl_open else base_closed_mouth) if is_typing else 0
 			"angry":
-				tgt_shout = 0.34
-				tgt_mouth = maxf(tgt_mouth, 0.24 if is_typing else 0.10)
+				eye_idx = 5 if is_blinking else 2
+				mouth_idx = (2 if syl_open else base_closed_mouth) if is_typing else 2
 			"surprised":
-				tgt_pain = 0.24 * exp(-line_elapsed * 1.4)
-				tgt_mouth = maxf(tgt_mouth, 0.32 * exp(-line_elapsed * 0.75) + 0.08)
-				blink_w = 0.0  # Eyes stay wide open in surprise!
+				eye_idx = 3  # Wide open eyes, never blink during surprise!
+				mouth_idx = (3 if syl_open else base_closed_mouth) if is_typing else 3
 			"panic":
-				tgt_pain = 0.36
-				tgt_mouth = maxf(tgt_mouth, 0.26 if is_typing else 0.14)
+				eye_idx = 5 if is_blinking else 4
+				mouth_idx = (4 if syl_open else base_closed_mouth) if is_typing else 4
 			_:
-				tgt_smile = 0.14
+				eye_idx = 5 if is_blinking else 0
+				mouth_idx = (base_open_mouth if syl_open else base_closed_mouth) if is_typing else 0
 	else:
-		# Attentive listener reacts subtly!
-		if emotion == "angry":
-			tgt_pain = 0.12
-		elif emotion == "happy":
-			tgt_smile = 0.18
+		# Attentive listener reacts cleanly to speaker's emotion with natural periodic blinking!
+		match emotion:
+			"angry":
+				eye_idx = 5 if is_blinking else 4
+				mouth_idx = base_closed_mouth
+			"happy":
+				eye_idx = 5 if is_blinking else 0
+				mouth_idx = 0
+			"surprised", "panic":
+				eye_idx = 5 if is_blinking else 3
+				mouth_idx = base_closed_mouth
+			_:
+				eye_idx = 5 if is_blinking else 0
+				mouth_idx = 0
 
-	# Smoothly apply blendshapes to all face meshes
+	# Keep mesh blendshapes at 0.0 so geometry never pinches/distorts the crisp hand-drawn UV2 face art!
 	for mi in _face_meshes:
 		var bc := mi.get_blend_shape_count()
 		for i in range(bc):
-			var bname: String = str(mi.mesh.get_blend_shape_name(i)).to_lower()
-			var tgt := 0.0
-			if "blink" in bname:
-				tgt = blink_w
-			elif "mouth" in bname:
-				tgt = tgt_mouth
-			elif "smile" in bname or "happy" in bname:
-				tgt = tgt_smile
-			elif "shout" in bname or "angry" in bname:
-				tgt = tgt_shout
-			elif "pain" in bname or "hit" in bname:
-				tgt = tgt_pain
-			var key := "%d_%d" % [mi.get_instance_id(), i]
-			var prev := float(_vn_bs_weights.get(key, 0.0))
-			var rate := 22.0 if ("blink" in bname or "mouth" in bname) else 8.5
-			var cur := lerpf(prev, tgt, minf(1.0, dt * rate))
-			_vn_bs_weights[key] = cur
-			mi.set_blend_shape_value(i, cur)
+			if absf(mi.get_blend_shape_value(i)) > 0.001:
+				mi.set_blend_shape_value(i, 0.0)
+
+	_set_face_atlas_expr(eye_idx, mouth_idx, 1.0, 1.0)
 
 	# 3. Target skeletal head/neck/spine micro-expressions (radians)
 	# Tripo Head local frame: X=pitch (negative=chin UP "仰头", positive=nod DOWN), Y=yaw, Z=roll tilt!
@@ -1490,67 +1494,71 @@ func step_vn_acting(dt: float, is_speaker: bool, emotion: String, is_typing: boo
 	var react_pop := exp(-line_elapsed * 3.8)  # Crisp opening micro-impulse when line begins!
 
 	if is_speaker:
-		var talk_nod := sin(_vn_act_t * 6.4) * 0.065 if is_typing else sin(_vn_act_t * 1.9) * 0.025
+		var talk_nod := sin(_vn_act_t * 6.4) * 0.055 if is_typing else sin(_vn_act_t * 1.9) * 0.022
 		match emotion:
 			"surprised":
-				# Startled head-back upward gaze ("惊讶/仰头") + upper-body micro-recoil!
-				t_pitch = -0.24 - 0.10 * react_pop + talk_nod * 0.4
-				t_roll = 0.09 * (1.0 if is_p2 else -1.0)
-				t_spine = -0.09 - 0.05 * react_pop
+				t_pitch = -0.16 - 0.06 * react_pop + talk_nod * 0.4
+				t_roll = 0.08 * (1.0 if is_p2 else -1.0)
+				t_spine = -0.07 - 0.04 * react_pop
 			"chin_up":
-				# Proud/smug lifted chin ("仰头微表情") + playful confident head tilt!
-				t_pitch = -0.22 + sin(_vn_act_t * 2.2) * 0.03 + talk_nod * 0.5
-				t_roll = -0.14 if is_p2 else 0.14
+				t_pitch = -0.15 + sin(_vn_act_t * 2.2) * 0.025 + talk_nod * 0.4
+				t_roll = -0.12 if is_p2 else 0.12
 				t_yaw = 0.06 if is_p2 else -0.06
-				t_spine = -0.06
+				t_spine = -0.05
 			"happy":
-				# Cheerful rhythmic bob + cute tilted head!
-				t_pitch = -0.06 + sin(_vn_act_t * 4.8) * 0.075
-				t_roll = (0.14 if is_p2 else -0.14) + sin(_vn_act_t * 2.4) * 0.04
-				t_spine = 0.03
+				t_pitch = -0.04 + sin(_vn_act_t * 4.8) * 0.06
+				t_roll = (0.12 if is_p2 else -0.12) + sin(_vn_act_t * 2.4) * 0.035
+				t_spine = 0.025
 			"angry":
-				# Intense forward lean-in + fierce determined chin-tuck + emphasis beats!
-				t_pitch = 0.13 + 0.07 * react_pop + talk_nod * 1.15
-				t_roll = (-0.06 if is_p2 else 0.06)
-				t_spine = 0.11 + 0.04 * react_pop
+				t_pitch = 0.11 + 0.06 * react_pop + talk_nod * 1.0
+				t_roll = (-0.05 if is_p2 else 0.05)
+				t_spine = 0.09 + 0.035 * react_pop
 			"panic":
-				# Flustered startled recoil + rapid slight head shake!
-				t_pitch = -0.16 + sin(_vn_act_t * 9.0) * 0.04
-				t_yaw = sin(_vn_act_t * 11.5) * 0.14 * maxf(0.35, react_pop)
-				t_roll = sin(_vn_act_t * 7.5) * 0.08
-				t_spine = -0.08
+				t_pitch = -0.11 + sin(_vn_act_t * 9.0) * 0.035
+				t_yaw = sin(_vn_act_t * 11.5) * 0.12 * maxf(0.35, react_pop)
+				t_roll = sin(_vn_act_t * 7.5) * 0.07
+				t_spine = -0.06
 			_:
-				# Conversational natural speaking nods & gentle curious head tilt
-				t_pitch = -0.03 + talk_nod + 0.05 * react_pop
-				t_roll = (0.07 if is_p2 else -0.07) * sin(_vn_act_t * 1.3 + 0.4)
-				t_spine = 0.025 + sin(_vn_act_t * 1.8) * 0.015
+				t_pitch = -0.02 + talk_nod + 0.04 * react_pop
+				t_roll = (0.06 if is_p2 else -0.06) * sin(_vn_act_t * 1.3 + 0.4)
+				t_spine = 0.02 + sin(_vn_act_t * 1.8) * 0.015
 	else:
-		# Listening partner: alive breathing + attentive occasional gentle nod
-		t_pitch = 0.02 + sin(_vn_act_t * 1.6 + 1.2) * 0.035
-		t_yaw = -0.08 if is_p2 else 0.08
+		t_pitch = 0.02 + sin(_vn_act_t * 1.6 + 1.2) * 0.03
+		t_yaw = -0.07 if is_p2 else 0.07
 		t_roll = (0.04 if is_p2 else -0.04) * sin(_vn_act_t * 1.1)
 		t_spine = sin(_vn_act_t * 1.5) * 0.015
 
 	var sm_rate := minf(1.0, dt * 8.5)
-	_vn_cur_pitch = lerpf(_vn_cur_pitch, t_pitch, sm_rate)
-	_vn_cur_yaw = lerpf(_vn_cur_yaw, t_yaw, sm_rate)
-	_vn_cur_roll = lerpf(_vn_cur_roll, t_roll, sm_rate)
-	_vn_cur_spine = lerpf(_vn_cur_spine, t_spine, sm_rate)
+	_vn_cur_pitch = clampf(lerpf(_vn_cur_pitch, t_pitch, sm_rate), -0.22, 0.20)
+	_vn_cur_yaw = clampf(lerpf(_vn_cur_yaw, t_yaw, sm_rate), -0.24, 0.24)
+	_vn_cur_roll = clampf(lerpf(_vn_cur_roll, t_roll, sm_rate), -0.20, 0.20)
+	_vn_cur_spine = clampf(lerpf(_vn_cur_spine, t_spine, sm_rate), -0.15, 0.15)
 
 	if _skeleton != null:
-		# Apply smooth additive micro-rotations on top of current AnimationPlayer idle/victory pose!
-		if _bone_ids.has("Spine02"):
-			var sid: int = _bone_ids["Spine02"]
-			var sq := Quaternion.from_euler(Vector3(_vn_cur_spine, 0.0, _vn_cur_roll * 0.25))
-			_skeleton.set_bone_pose_rotation(sid, (_skeleton.get_bone_pose_rotation(sid) * sq).normalized())
-		if _bone_ids.has("NeckTwist01"):
-			var nid: int = _bone_ids["NeckTwist01"]
-			var nq := Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.42, _vn_cur_yaw * 0.42, _vn_cur_roll * 0.35))
-			_skeleton.set_bone_pose_rotation(nid, (_skeleton.get_bone_pose_rotation(nid) * nq).normalized())
-		if _bone_ids.has("Head"):
-			var hid: int = _bone_ids["Head"]
-			var hq := Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.68, _vn_cur_yaw * 0.68, _vn_cur_roll * 0.72))
-			_skeleton.set_bone_pose_rotation(hid, (_skeleton.get_bone_pose_rotation(hid) * hq).normalized())
+		# CRITICAL: NEVER compound onto get_bone_pose_rotation() across frames!
+		# Compare current bone pose against our last written quaternion: if equal, AnimationPlayer did NOT
+		# overwrite it (e.g. non-looping VICTORY finished or two physics ticks between _process frames),
+		# so reuse the cached clean animation base rotation!
+		var micro_bones := {
+			"Spine02": Quaternion.from_euler(Vector3(_vn_cur_spine, 0.0, _vn_cur_roll * 0.25)),
+			"NeckTwist01": Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.40, _vn_cur_yaw * 0.40, _vn_cur_roll * 0.35)),
+			"Head": Quaternion.from_euler(Vector3(_vn_cur_pitch * 0.65, _vn_cur_yaw * 0.65, _vn_cur_roll * 0.68)),
+		}
+		for bname in micro_bones.keys():
+			if not _bone_ids.has(bname):
+				continue
+			var bid: int = int(_bone_ids[bname])
+			var cur_q := _skeleton.get_bone_pose_rotation(bid)
+			var base_q: Quaternion
+			if _vn_last_written_rot.has(bname) and cur_q.is_equal_approx(_vn_last_written_rot[bname]):
+				base_q = _vn_anim_base_rot[bname]
+			else:
+				base_q = cur_q
+				_vn_anim_base_rot[bname] = base_q
+			var dq: Quaternion = micro_bones[bname]
+			var out_q := (base_q * dq).normalized()
+			_skeleton.set_bone_pose_rotation(bid, out_q)
+			_vn_last_written_rot[bname] = out_q
 
 	# 4. Subtle speaker spotlight emphasis on NPR cel shader (gentle brightness separation without specular blowout)
 	var is_dark_mat := (char_id == "yasuko" or char_id == "mochiko")
@@ -1561,28 +1569,83 @@ func step_vn_acting(dt: float, is_speaker: bool, emotion: String, is_typing: boo
 		sm.set_shader_parameter("rim_intensity", rim_i)
 
 
-func _update_facial_expression() -> void:
-	if _face_meshes.is_empty():
+func _load_face_atlas_texture(cid: String) -> Texture2D:
+	var res_path := "res://assets/faces/face_atlas_%s.png" % cid
+	var abs_path := ProjectSettings.globalize_path(res_path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.new()
+		if img.load(abs_path) == OK:
+			img.generate_mipmaps()
+			return ImageTexture.create_from_image(img)
+	if ResourceLoader.exists(res_path):
+		var loaded := load(res_path)
+		if loaded is Texture2D:
+			return loaded
+	return null
+
+
+func _init_face_atlas_rig() -> void:
+	_face_atlas_tex = _load_face_atlas_texture(char_id)
+	if _face_atlas_tex == null or _face_cel_mats.is_empty():
 		return
-	var target_expr := "neutral"
-	if state in [State.HITSTUN, State.KNOCKDOWN, State.WALL_SPLAT, State.GUARD_CRUSH, State.KO]:
-		target_expr = "hit"
+	for sm in _face_cel_mats:
+		sm.set_shader_parameter("face_atlas_enable", true)
+		sm.set_shader_parameter("face_atlas_tex", _face_atlas_tex)
+		sm.set_shader_parameter("face_eye_idx", 0)
+		sm.set_shader_parameter("face_mouth_idx", 0)
+		sm.set_shader_parameter("face_eye_blend", 1.0)
+		sm.set_shader_parameter("face_mouth_blend", 1.0)
+
+
+func _set_face_atlas_expr(eye_idx: int, mouth_idx: int, eye_blend: float = 1.0, mouth_blend: float = 1.0) -> void:
+	_face_eye_idx = clampi(eye_idx, 0, 5)
+	_face_mouth_idx = clampi(mouth_idx, 0, 5)
+	if _face_cel_mats.is_empty() or _face_atlas_tex == null:
+		return
+	for sm in _face_cel_mats:
+		sm.set_shader_parameter("face_eye_idx", _face_eye_idx)
+		sm.set_shader_parameter("face_mouth_idx", _face_mouth_idx)
+		sm.set_shader_parameter("face_eye_blend", eye_blend)
+		sm.set_shader_parameter("face_mouth_blend", mouth_blend)
+
+
+func _update_facial_expression() -> void:
+	if _face_cel_mats.is_empty():
+		return
+	var eye_idx := 0
+	var mouth_idx := 0
+	if state == State.KO:
+		eye_idx = 5  # Clean closed eyes on KO
+		mouth_idx = 4
+	elif state in [State.HITSTUN, State.KNOCKDOWN, State.WALL_SPLAT, State.GUARD_CRUSH]:
+		eye_idx = 4  # Teary/flustered pain wince
+		mouth_idx = 4
 	elif state == State.VICTORY:
-		target_expr = "happy"
+		eye_idx = 1  # Joyful ^ ^ victory smile
+		mouth_idx = 1
 	elif state == State.ATTACK and active_move_key in ["special", "super"]:
-		target_expr = "angry"
+		eye_idx = 2  # Fierce battle glare + battle shout
+		mouth_idx = 2
+	elif state == State.ATTACK and active_move_key in ["overhead", "kick", "throw"]:
+		eye_idx = 2  # Focused battle glare
+		mouth_idx = 0 if char_id == "mebuki" else 5
+	else:
+		# Subtle natural combat idle eye blink!
+		_vn_act_t += 1.0 / 60.0
+		_vn_blink_cd -= 1.0 / 60.0
+		if _vn_blink_cd <= 0.0:
+			_vn_blink_t = 0.11
+			_vn_blink_cd = 3.0 + fmod(absf(sin(_vn_act_t * 2.9)), 2.2)
+		if _vn_blink_t > 0.0:
+			_vn_blink_t = maxf(0.0, _vn_blink_t - 1.0 / 60.0)
+			if _vn_blink_t > 0.01:
+				eye_idx = 5
 	for mi in _face_meshes:
 		var bc := mi.get_blend_shape_count()
 		for i in range(bc):
-			var bname: String = str(mi.mesh.get_blend_shape_name(i)).to_lower()
-			var w := 0.0
-			if target_expr == "hit" and ("pain" in bname or "hit" in bname or "shock" in bname or "sad" in bname):
-				w = 0.85
-			elif target_expr == "happy" and ("smile" in bname or "happy" in bname or "joy" in bname):
-				w = 0.90
-			elif target_expr == "angry" and ("angry" in bname or "shout" in bname or "fierce" in bname):
-				w = 0.85
-			mi.set_blend_shape_value(i, w)
+			if absf(mi.get_blend_shape_value(i)) > 0.001:
+				mi.set_blend_shape_value(i, 0.0)
+	_set_face_atlas_expr(eye_idx, mouth_idx, 1.0, 1.0)
 
 
 func _update_hitflash() -> void:
@@ -1619,6 +1682,7 @@ func _apply_npr_cel(root_node: Node, stage_cfg: Dictionary) -> void:
 	var meshes: Array[MeshInstance3D] = []
 	_collect_meshes(root_node, meshes)
 	_cel_mats.clear()
+	_face_cel_mats.clear()
 	_face_meshes.clear()
 	_skinned_meshes.clear()
 
@@ -1653,6 +1717,7 @@ func _apply_npr_cel(root_node: Node, stage_cfg: Dictionary) -> void:
 			sm.set_shader_parameter("hit_flash", 0.0)
 			sm.set_shader_parameter("state_glow_strength", 0.0)
 			sm.set_shader_parameter("use_normal_tex", false)
+			sm.set_shader_parameter("face_atlas_enable", false)
 			if src_mat is BaseMaterial3D:
 				if src_mat.albedo_texture:
 					sm.set_shader_parameter("use_albedo_tex", true)
@@ -1662,6 +1727,12 @@ func _apply_npr_cel(root_node: Node, stage_cfg: Dictionary) -> void:
 				sm.set_shader_parameter("base_color", src_mat.albedo_color)
 			mi.set_surface_override_material(s, sm)
 			_cel_mats.append(sm)
+			var surf_name: String = str(mi.mesh.surface_get_name(s)).to_lower()
+			var mat_name: String = str(src_mat.resource_name).to_lower() if src_mat != null else ""
+			var is_face_slot: bool = ("faceexpr" in surf_name) or ("faceexpr" in mat_name) or (mi.get_blend_shape_count() > 0 and s == 1)
+			if is_face_slot:
+				_face_cel_mats.append(sm)
+	_init_face_atlas_rig()
 
 
 func _find_anim_player(n: Node) -> AnimationPlayer:

@@ -366,12 +366,18 @@ static func get_chapter(cid: String, ch_idx: int) -> Dictionary:
 static func infer_emotion(text: String, explicit_emotion: String = "") -> String:
 	if explicit_emotion != "":
 		return explicit_emotion
-	for k in ["呜", "等、", "救命", "爆仓", "跌破", "痛", "对不起", "可恶", "唔", "怎么", "？！"]:
+	for k in ["呜", "等、", "救命", "爆仓", "跌破", "痛", "对不起", "可恶", "唔", "完蛋", "糟了"]:
 		if k in text:
 			return "panic"
-	for k in ["哈哈", "嘿嘿", "耶", "♪", "恭喜", "谢谢", "漂亮", "大获全胜", "搞定", "翻盘", "有趣"]:
+	for k in ["？！", "什么", "居然", "不会吧", "怎么", "难道", "……？", "？"]:
+		if k in text:
+			return "surprised"
+	for k in ["哈哈", "嘿嘿", "耶", "♪", "恭喜", "谢谢", "漂亮", "大获全胜", "搞定", "翻盘", "有趣", "太好了"]:
 		if k in text:
 			return "happy"
+	for k in ["哼", "统计学", "概率", "必胜", "当然", "正合我意", "小菜一碟", "早就", "理性"]:
+		if k in text:
+			return "chin_up"
 	for k in ["绝不", "接招", "少啰嗦", "适可而止", "住手", "讨回", "冲碎", "击碎", "清算", "看招", "！！", "！"]:
 		if k in text:
 			return "angry"

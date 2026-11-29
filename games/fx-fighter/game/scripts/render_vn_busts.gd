@@ -12,10 +12,10 @@ const OUTLINE_SHADER := preload("res://shaders/npr_outline.gdshader")
 const CHAR_LIST := ["kurumi", "mochiko", "mebuki", "yasuko"]
 
 const EMOTIONS := [
-	{"suffix": "", "anim": "idle", "seek": 0.0, "yaw_off": 0.0, "cam_z": 2.48, "y_off": -0.02, "rim_mult": 0.24, "rim_tint": Color(1, 1, 1, 0), "key_tint": Color(1.0, 0.98, 0.95)},
-	{"suffix": "_angry", "anim": "punch", "seek": 0.06, "yaw_off": 8.0, "cam_z": 2.52, "y_off": -0.03, "rim_mult": 0.56, "rim_tint": Color(1.0, 0.30, 0.48, 1.0), "key_tint": Color(1.0, 0.92, 0.90)},
-	{"suffix": "_happy", "anim": "victory", "seek": 0.34, "yaw_off": -6.0, "cam_z": 2.68, "y_off": 0.02, "rim_mult": 0.44, "rim_tint": Color(1.0, 0.86, 0.34, 1.0), "key_tint": Color(1.0, 0.99, 0.92)},
-	{"suffix": "_panic", "anim": "guard", "seek": 0.04, "yaw_off": 6.0, "cam_z": 2.42, "y_off": -0.04, "rim_mult": 0.54, "rim_tint": Color(0.32, 0.74, 1.0, 1.0), "key_tint": Color(0.86, 0.92, 1.0)},
+	{"suffix": "", "anim": "idle", "seek": 0.0, "yaw_off": 0.0, "cam_z": 2.48, "y_off": -0.02, "rim_mult": 0.24, "rim_tint": Color(1, 1, 1, 0), "key_tint": Color(1.0, 0.98, 0.95), "face_idx": 0},
+	{"suffix": "_angry", "anim": "punch", "seek": 0.06, "yaw_off": 8.0, "cam_z": 2.52, "y_off": -0.03, "rim_mult": 0.56, "rim_tint": Color(1.0, 0.30, 0.48, 1.0), "key_tint": Color(1.0, 0.92, 0.90), "face_idx": 2},
+	{"suffix": "_happy", "anim": "victory", "seek": 0.34, "yaw_off": -6.0, "cam_z": 2.68, "y_off": 0.02, "rim_mult": 0.44, "rim_tint": Color(1.0, 0.86, 0.34, 1.0), "key_tint": Color(1.0, 0.99, 0.92), "face_idx": 1},
+	{"suffix": "_panic", "anim": "guard", "seek": 0.04, "yaw_off": 6.0, "cam_z": 2.42, "y_off": -0.04, "rim_mult": 0.54, "rim_tint": Color(0.32, 0.74, 1.0, 1.0), "key_tint": Color(0.86, 0.92, 1.0), "face_idx": 4},
 ]
 
 
@@ -94,7 +94,9 @@ func _ready() -> void:
 			continue
 		var root := doc.generate_scene(st)
 		vp.add_child(root)
-		var cel_mats := _apply_npr_portrait(root, cfg)
+		var mat_res := _apply_npr_portrait(root, cfg, cid)
+		var cel_mats: Array = mat_res["all"]
+		var face_mats: Array = mat_res["face"]
 		var ap := _find_anim_player(root)
 		var h: float = float(cfg.get("height_m", 1.54))
 		var base_yaw := -76.0
@@ -116,6 +118,10 @@ func _ready() -> void:
 			for sm in cel_mats:
 				sm.set_shader_parameter("rim_color", rim_col)
 				sm.set_shader_parameter("rim_intensity", float(em["rim_mult"]))
+			var fidx: int = int(em.get("face_idx", 0))
+			for fsm in face_mats:
+				fsm.set_shader_parameter("face_eye_idx", fidx)
+				fsm.set_shader_parameter("face_mouth_idx", fidx)
 
 			if ap != null and ap.has_animation(anim_name):
 				ap.play(anim_name)
@@ -195,8 +201,17 @@ func _fill_checkerboard(img: Image) -> void:
 			img.set_pixel(x, y, c1 if pick else c2)
 
 
-func _apply_npr_portrait(root_node: Node, cfg: Dictionary) -> Array[ShaderMaterial]:
+func _apply_npr_portrait(root_node: Node, cfg: Dictionary, cid: String) -> Dictionary:
 	var mats: Array[ShaderMaterial] = []
+	var face_mats: Array[ShaderMaterial] = []
+	var face_tex: Texture2D = null
+	var atlas_abs := ProjectSettings.globalize_path("res://assets/faces/face_atlas_%s.png" % cid)
+	if FileAccess.file_exists(atlas_abs):
+		var aimg := Image.new()
+		if aimg.load(atlas_abs) == OK:
+			aimg.generate_mipmaps()
+			face_tex = ImageTexture.create_from_image(aimg)
+
 	var outline_mat := ShaderMaterial.new()
 	outline_mat.shader = OUTLINE_SHADER
 	outline_mat.set_shader_parameter("outline_color", cfg["outline"])
@@ -222,6 +237,7 @@ func _apply_npr_portrait(root_node: Node, cfg: Dictionary) -> Array[ShaderMateri
 			sm.set_shader_parameter("tex_saturation", 1.02)
 			sm.set_shader_parameter("lit_brightness", 1.02)
 			sm.set_shader_parameter("use_normal_tex", false)
+			sm.set_shader_parameter("face_atlas_enable", false)
 			if src_mat is BaseMaterial3D:
 				if src_mat.albedo_texture:
 					sm.set_shader_parameter("use_albedo_tex", true)
@@ -229,9 +245,17 @@ func _apply_npr_portrait(root_node: Node, cfg: Dictionary) -> Array[ShaderMateri
 				else:
 					sm.set_shader_parameter("use_albedo_tex", false)
 				sm.set_shader_parameter("base_color", src_mat.albedo_color)
+			var surf_name: String = str(mi.mesh.surface_get_name(s)).to_lower()
+			var mat_name: String = str(src_mat.resource_name).to_lower() if src_mat != null else ""
+			if face_tex != null and (("faceexpr" in surf_name) or ("faceexpr" in mat_name) or (mi.get_blend_shape_count() > 0 and s == 1)):
+				sm.set_shader_parameter("face_atlas_enable", true)
+				sm.set_shader_parameter("face_atlas_tex", face_tex)
+				sm.set_shader_parameter("face_eye_idx", 0)
+				sm.set_shader_parameter("face_mouth_idx", 0)
+				face_mats.append(sm)
 			mi.set_surface_override_material(s, sm)
 			mats.append(sm)
-	return mats
+	return {"all": mats, "face": face_mats}
 
 
 func _find_anim_player(n: Node) -> AnimationPlayer:
