@@ -22,6 +22,10 @@
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 html, body {
@@ -33,6 +37,12 @@ html, body {
   font-family: var(--font-main);
   color: var(--wood-dark);
   background: #FDE9DC;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+button, a, .hud-level-pill, .goal-chip {
+  touch-action: manipulation;
 }
 
 #app {
@@ -744,6 +754,7 @@ html, body {
   max-width: 440px;
   max-height: 88dvh;
   overflow-y: auto;
+  touch-action: pan-y;
   border-radius: 26px;
   background: var(--cream-card);
   border: 4px solid #DFA974;

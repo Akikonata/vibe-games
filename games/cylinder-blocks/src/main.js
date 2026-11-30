@@ -399,6 +399,46 @@ function bindKeyboard() {
   });
 }
 
+function installTouchAndSelectionGuards() {
+  // 禁止全页文本选中、拖选与长按弹出复制菜单
+  document.addEventListener('selectstart', (e) => e.preventDefault());
+  document.addEventListener('dragstart', (e) => e.preventDefault());
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+  // 禁止 iOS Safari 双指捏合缩放与手势放大
+  const blockGesture = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', blockGesture, { passive: false });
+  document.addEventListener('gesturechange', blockGesture, { passive: false });
+  document.addEventListener('gestureend', blockGesture, { passive: false });
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    },
+    { passive: false }
+  );
+
+  // 兜底拦截 300ms 内快速双击页面非滚动区触发的浏览器放大（不干扰按钮正常点击）
+  let lastTouchEnd = 0;
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300 && !e.target?.closest?.('.modal-card')) {
+        // 按钮的连续点击仍正常触发 click，仅阻止默认双击缩放行为
+        if (!e.target?.closest?.('button, a, input, label')) {
+          e.preventDefault();
+        }
+      }
+      lastTouchEnd = now;
+    },
+    { passive: false }
+  );
+}
+
+installTouchAndSelectionGuards();
+
 async function boot() {
   try {
     splashStatusEl.textContent = '正在加载马卡龙 UI 套件与 9 个 Tripo 3D 模型...';
