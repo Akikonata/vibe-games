@@ -102,11 +102,16 @@ function handlePostOutcome(result) {
   const { summary, outcome, victoryInfo, rescueInfo } = result;
 
   if (summary) {
-    // 播放 360° 消层粒子与音效
+    // 播放 360° 消层粒子与音效（多层连消按 90ms 错峰绽放光环，清楚看清消了 1/2/3 行）
     if (summary.clearedRowsHistory?.length) {
+      let fxIdx = 0;
       for (const rowsArr of summary.clearedRowsHistory) {
         for (const r of rowsArr) {
-          sceneMgr.fx.spawnRingClearFx(r, controller.level.cols, BASE_Y_OFFSET);
+          const delay = fxIdx * 90;
+          fxIdx++;
+          setTimeout(() => {
+            sceneMgr.fx.spawnRingClearFx(r, controller.level.cols, BASE_Y_OFFSET);
+          }, delay);
         }
       }
       audio.playRingClear(summary.ringsCleared, controller.combo);
@@ -115,9 +120,9 @@ function handlePostOutcome(result) {
 
       const label =
         summary.ringsCleared >= 3 ? `🌟 惊天连消 ×${summary.ringsCleared} 圈！` :
-        summary.ringsCleared === 2 ? `🔥 双圈爆裂！Combo ×${controller.combo}` :
-        controller.combo >= 2 ? `✨ 连消 Combo ×${controller.combo}！` :
-        '✨ 满圈消除！';
+        summary.ringsCleared === 2 ? `🔥 双圈爆裂 ×2 圈！` :
+        controller.combo >= 2 ? `✨ 消除 1 圈 · 连消 ×${controller.combo}！` :
+        '✨ 满圈消除 ×1 圈！';
       hud.spawnFloatingText(label, summary.ringsCleared >= 2 ? 'rainbow' : 'gold');
     } else {
       audio.playDrop();
@@ -176,7 +181,7 @@ function handlePostOutcome(result) {
         onReplay: () => startLevel(victoryInfo.levelId),
         onOpenMap: () => openMap(),
       });
-    }, 460);
+    }, 920);
   } else if (outcome === 'rescue' && rescueInfo) {
     isBusy = true;
     audio.playNearMiss();
@@ -478,6 +483,13 @@ async function boot() {
       onTurnStep: (dir) => {
         if (isBusy || !controller) return;
         controller.stepAnchorCol(dir);
+        sceneMgr.focusColumn(controller.anchorCol);
+        audio.playTick();
+        syncVisuals();
+      },
+      onFocusGapCol: (col) => {
+        if (isBusy || !controller) return;
+        controller.setAnchorCol(col);
         sceneMgr.focusColumn(controller.anchorCol);
         audio.playTick();
         syncVisuals();

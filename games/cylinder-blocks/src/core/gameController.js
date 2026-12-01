@@ -399,6 +399,46 @@ export class GameController {
     };
   }
 
+  /**
+   * 计算各层接近满圈的状态（解决 28 列圆柱背面缺口盲区：告诉玩家哪层还差几格、缺口在左还是在右）
+   */
+  getNearFullRows() {
+    const cols = this.grid.cols;
+    const list = [];
+    for (let r = 0; r < this.grid.rows; r++) {
+      let filled = 0;
+      let firstGapCol = -1;
+      let bestDist = Infinity;
+      let bestSignedDiff = 0;
+
+      for (let c = 0; c < cols; c++) {
+        const cell = this.grid.cells[r][c];
+        if (cell) {
+          filled++;
+        } else {
+          // 找离当前正前方 anchorCol 最近的缺口及旋转方向
+          let diff = c - this.anchorCol;
+          while (diff > cols / 2) diff -= cols;
+          while (diff < -cols / 2) diff += cols;
+          const dist = Math.abs(diff);
+          if (dist < bestDist) {
+            bestDist = dist;
+            firstGapCol = c;
+            bestSignedDiff = diff;
+          }
+        }
+      }
+      const missing = cols - filled;
+      if (filled > 0 && missing > 0 && missing <= 5) {
+        // diff > 0 表示缺口在柱子右侧（需向左滑转过来），diff < 0 表示在左侧
+        const dir = bestDist <= 2 ? 'center' : (bestSignedDiff > 0 ? 'right' : 'left');
+        list.push({ row: r, filled, cols, missing, gapCol: firstGapCol, dir });
+      }
+    }
+    // 优先展示最接近满圈的最多 3 层
+    return list.sort((a, b) => a.missing - b.missing || a.row - b.row).slice(0, 3);
+  }
+
   getSnapshot() {
     return {
       level: this.level,
@@ -416,6 +456,7 @@ export class GameController {
       currentPiece: this.currentPiece,
       nextQueue: this.nextQueue,
       aimPreview: this.getAimPreview(),
+      nearFullRows: this.getNearFullRows(),
       highestRow: this.grid.getHighestOccupiedRow(),
       canUndo: this.historyStack.length > 0,
     };

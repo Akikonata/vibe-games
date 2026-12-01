@@ -107,6 +107,7 @@ export class HudView {
           <span id="hud-tool-banner-text">点击塔上任意方块使用道具</span>
           <button type="button" class="tool-cancel-btn" id="btn-cancel-tool">取消</button>
         </div>
+        <div class="near-full-radar" id="hud-near-full-radar"></div>
         <div class="combo-float-layer" id="hud-float-layer"></div>
       </div>
     `;
@@ -160,6 +161,7 @@ export class HudView {
     this.elClearPreview = q('#hud-clear-preview');
     this.elToolBanner = q('#hud-tool-banner');
     this.elToolBannerText = q('#hud-tool-banner-text');
+    this.elNearFullRadar = q('#hud-near-full-radar');
     this.elFloatLayer = q('#hud-float-layer');
     this.elAudioBtn = q('#btn-audio-toggle');
   }
@@ -229,6 +231,28 @@ export class HudView {
       this.elToolBanner.classList.remove('hidden');
     } else {
       this.elToolBanner.classList.add('hidden');
+    }
+
+    // 背面缺口雷达：显示最接近满圈的 1~3 层还差几格，点击可一键把圆柱转到该缺口正前方
+    const nearRows = snapshot.nearFullRows || [];
+    if (nearRows.length > 0 && !activeTool) {
+      this.elNearFullRadar.innerHTML = nearRows.map((nr) => {
+        const arrow = nr.dir === 'left' ? '◀' : nr.dir === 'right' ? '▶' : '●';
+        return `
+          <button type="button" class="radar-chip ${nr.missing === 1 ? 'hot' : ''}" data-gap-col="${nr.gapCol}" title="点击转到第 ${nr.row + 1} 层缺口处">
+            <span>第${nr.row + 1}层</span>
+            <strong>差${nr.missing}格</strong>
+            <span class="radar-dir">${arrow}</span>
+          </button>
+        `;
+      }).join('');
+      this.elNearFullRadar.querySelectorAll('.radar-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.cb.onFocusGapCol?.(Number(btn.dataset.gapCol));
+        });
+      });
+    } else {
+      this.elNearFullRadar.innerHTML = '';
     }
 
     // 渲染 Next 方块小图

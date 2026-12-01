@@ -459,6 +459,53 @@ button, a, .hud-level-pill, .goal-chip {
   cursor: pointer;
 }
 
+.near-full-radar {
+  position: absolute;
+  right: 8px;
+  top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.radar-chip {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #DDA774;
+  background: rgba(255, 251, 244, 0.9);
+  box-shadow: 0 3px 10px rgba(109, 66, 38, 0.14);
+  font-family: var(--font-main);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--wood-dark);
+}
+
+.radar-chip strong {
+  color: #D94E2A;
+}
+
+.radar-chip.hot {
+  border-color: #FF5E7E;
+  background: linear-gradient(135deg, #FFF7E6, #FFE3EC);
+  animation: pulseUrgent 0.95s ease-in-out infinite alternate;
+}
+
+.radar-chip.hot strong {
+  color: #D91E48;
+}
+
+.radar-dir {
+  font-size: 10px;
+  color: #9A5F36;
+}
+
 .combo-float-layer {
   position: absolute;
   top: 26%;
