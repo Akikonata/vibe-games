@@ -1,0 +1,742 @@
+#campScreen {
+  --sand: #f3d79f;
+  --faint: #c7c9cb;
+  --serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  --edge: max(4.8vw, env(safe-area-inset-left));
+  --unit: min(1vw, 1.6dvh, 16px);
+  --soul: #ffc45a;
+  position: fixed;
+  inset: 0;
+  color: #fff3da;
+  background:
+    linear-gradient(
+      90deg,
+      #07111af7,
+      #07101cca 13%,
+      #0a132170 24%,
+      transparent 39%,
+      transparent 59%,
+      #08131f7a 72%,
+      #08111de8 88%,
+      #07111af7
+    ),
+    linear-gradient(#1122325e, transparent 29%, transparent 73%, #080d16cb);
+  text-shadow:
+    0 2px 6px #0f1928,
+    0 1px 2px #0006;
+  font-size: var(--unit);
+  font-variant-numeric: tabular-nums;
+}
+#campScreen button {
+  transition:
+    filter 0.2s,
+    background-color 0.18s;
+}
+#campScreen svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.campLogo {
+  position: absolute;
+  top: 6.5%;
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: var(--sand);
+}
+.campLogo > svg {
+  max-width: 4.2em;
+  max-height: 4.6em;
+  filter: drop-shadow(0 1px 9px #ffb35644);
+}
+.campLogo h1 {
+  font: 900 3em/1.05 var(--serif);
+  letter-spacing: 0.16em;
+  margin: 0;
+  color: #fff1ce;
+}
+.campLogo span {
+  display: block;
+  font:
+    bold 0.85em Georgia,
+    serif;
+  letter-spacing: 0.83em;
+  padding-left: 0.15em;
+  margin-top: 0.58em;
+}
+#campSound {
+  position: absolute;
+  right: var(--edge);
+  top: 6%;
+  width: 3em;
+  height: 3em;
+  padding: 0.68em;
+  color: #f6e5c3;
+  border: 1px solid #caae7799;
+  border-radius: 50%;
+  background: #0d1b2c88;
+}
+.campRoster {
+  position: absolute;
+  left: var(--edge);
+  top: 50%;
+  transform: translateY(-46%);
+  width: 21.2em;
+}
+.campRoster h2 {
+  font: 600 1.32em var(--serif);
+  color: var(--sand);
+  margin: 0 0 1em;
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  letter-spacing: 0.22em;
+}
+.campRoster h2 span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #d3ab62b0, #f4d29645);
+}
+.cutGem {
+  width: 0.46em;
+  height: 0.46em;
+  display: inline-block;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+#slots {
+  display: grid;
+  gap: 0.72em;
+}
+#slots button {
+  display: flex;
+  gap: 1.08em;
+  align-items: center;
+  text-align: left;
+  padding: 0.65em 0.95em 0.65em 0.75em;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(103deg, #122435eb, #142534c7 66%, #19253680);
+  border: 1px solid #d2bc912f;
+  border-left: 2px solid #d7c49855;
+  box-shadow: 0 4px 13px #0a141626;
+  border-radius: 2px;
+}
+#slots button[aria-pressed='true'] {
+  background: linear-gradient(105deg, #684222df, #403729e8 64%, #312a26cb);
+  border-color: #ffd891;
+  box-shadow:
+    inset 0 0 19px #ecac4f26,
+    0 3px 12px #0b162b70;
+}
+#slots button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 10%;
+  bottom: 10%;
+  width: 3px;
+  background: #ffebbb;
+  box-shadow: 0 0 10px #ffa631;
+}
+#slots .portrait {
+  flex: none;
+  width: 4.38em;
+  height: 4.38em;
+  border: 1px solid #fbd39099;
+  box-shadow:
+    0 0 0 2px #0d151b,
+    0 0 0 3px #b59c6933;
+}
+#slots button:not([aria-pressed='true']) .portrait {
+  filter: saturate(0.7) brightness(0.88);
+}
+#slots button[aria-pressed='true'] .portrait {
+  box-shadow:
+    0 0 0 2px #271f17,
+    0 0 0 3px #f9c16e;
+}
+#slots button span {
+  display: grid;
+  gap: 0.2em;
+}
+#slots strong {
+  font: bold 1.58em/1.15 var(--serif);
+  letter-spacing: 0.09em;
+}
+#slots small {
+  font-size: 0.96em;
+  color: #dfd7ca;
+  letter-spacing: 0.08em;
+}
+#slots b {
+  margin-left: auto;
+  font: normal 0.94em sans-serif;
+  color: #bcc6cb;
+  white-space: nowrap;
+}
+#slots .hasSave b {
+  font:
+    bold 1.12em Georgia,
+    serif;
+  color: var(--sand);
+}
+#slots button .cutGem {
+  color: #ddc49355;
+  width: 0.56em;
+  height: 0.56em;
+}
+#slots button[aria-pressed='true'] :is(b, .cutGem, small) {
+  color: #ffdb91;
+}
+#slots button[aria-pressed='true'] .cutGem {
+  background: #ffde98;
+  outline: 1px solid #ebc775;
+  outline-offset: 2px;
+  box-shadow: 0 0 10px #faba59;
+}
+#turntable {
+  position: absolute;
+  left: 29%;
+  width: 42%;
+  height: min(62dvh, 43vw);
+  top: 52%;
+  transform: translateY(-50%);
+  cursor: grab;
+}
+#turntable:active {
+  cursor: grabbing;
+}
+.campControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  bottom: 4.75%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 1.5em;
+  font-size: max(0.96em, 13px);
+  color: #e9e1d6;
+}
+.campControls span,
+#demoSkill {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.campControls span svg {
+  max-width: 2em;
+  max-height: 1.55em;
+}
+#demoSkill {
+  color: var(--sand);
+  padding: 0.56em 1.2em;
+  border: 1px solid #e6c78399;
+  background: #0c151f9e;
+  border-radius: 2px;
+}
+#demoSkill i {
+  width: 0;
+  height: 0;
+  border: 0.34em solid transparent;
+  border-left: 0.52em solid currentColor;
+  margin-right: -0.26em;
+}
+.campInfo {
+  position: absolute;
+  right: var(--edge);
+  width: 23em;
+  top: 50%;
+  transform: translateY(-46%);
+}
+.campRole {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+#campName {
+  font: bold 4.35em/1.2 var(--serif);
+  letter-spacing: 0.05em;
+}
+.campRole > div {
+  border-left: 1px solid #f3d9ad77;
+  padding-left: 1.45em;
+}
+#campJob {
+  display: block;
+  color: var(--soul);
+  font: 600 1.65em var(--serif);
+  letter-spacing: 0.14em;
+}
+#combatStyle {
+  display: block;
+  font-size: 1em;
+  color: var(--faint);
+  margin-top: 0.23em;
+}
+.campRule {
+  margin: 1.3em 0 2.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--sand);
+}
+.campRule::before,
+.campRule::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #d5be899e);
+}
+.campRule::after {
+  transform: scaleX(-1);
+}
+.campRule .cutGem {
+  background-color: currentColor;
+  outline: 1px solid #eae4bd88;
+  outline-offset: 2px;
+}
+#gear {
+  display: grid;
+  gap: 1.85em;
+}
+#gear > div {
+  display: flex;
+  align-items: center;
+  gap: 1.25em;
+}
+#gear i {
+  display: block;
+  width: 3.15em;
+  height: 3.15em;
+  flex-shrink: 0;
+  margin: 0 0.28em 0 0.65em;
+  padding: 0.58em;
+  background: #0b192caa;
+  box-shadow:
+    inset 0 0 13px #dfb75b1f,
+    0 0 0 3px #0e1a25,
+    0 0 0 4px #dbb56d30;
+  transform: rotate(-45deg);
+  border: 1px solid #d5b07d9e;
+  color: #f8dba2;
+}
+#gear i svg {
+  transform: rotate(45deg) scale(1.27);
+}
+#gear > div + div i {
+  color: var(--soul);
+}
+#gear strong {
+  font: bold 1.35em var(--serif);
+  letter-spacing: 0.06em;
+}
+#gear small {
+  font-size: 0.88em;
+  margin-left: 1em;
+  color: var(--sand);
+}
+#gear p {
+  color: #e2e1da;
+  font-size: 1em;
+  margin: 0.28em 0 0;
+  line-height: 1.55;
+}
+#journey {
+  margin: 2.1em 0 1.42em;
+  padding: 1em 0.25em;
+  border-block: 1px solid #e4cc982e;
+  background: linear-gradient(90deg, transparent, #0c151c59, transparent);
+}
+#journey > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.42em;
+}
+#journey strong {
+  font: 600 1.25em var(--serif);
+  letter-spacing: 0.07em;
+  color: var(--sand);
+}
+#journey span {
+  color: #d2d4d8;
+  font-size: 0.95em;
+}
+#journey b {
+  font-family: Georgia, serif;
+  color: #fceacd;
+  font-size: 1.21em;
+  margin-left: 0.15em;
+}
+#journey small {
+  display: block;
+  margin-top: 0.64em;
+  color: #c7c9cb;
+  font-size: 0.95em;
+}
+#enterGame {
+  display: flex;
+  align-items: center;
+  position: relative;
+  justify-content: center;
+  width: 100%;
+  height: 3.05em;
+  letter-spacing: 0.21em;
+  font: 900 1.53em var(--serif);
+  text-shadow: 0 1px #fff3bf80;
+  background: linear-gradient(176deg, #fff0b7, #f3c47a 63%, #daa054);
+  color: #432815;
+  border: 1px solid #ffecad;
+  box-shadow:
+    inset 0 0 0 3px #41230e,
+    inset 0 0 0 4px #ffedbc99,
+    0 3px 20px #0006;
+  border-radius: 3px;
+}
+#enterGame::before {
+  content: '';
+  position: absolute;
+  top: -0.19em;
+  left: 50%;
+  width: 0.33em;
+  height: 0.33em;
+  background: #ffe49c;
+  border: 1px solid #633e20;
+  transform: translateX(-50%) rotate(45deg);
+}
+#enterGame i {
+  position: absolute;
+  right: 0.62em;
+  top: 50%;
+  transform: translateY(-54%);
+  font: normal 1.25em Georgia;
+}
+#enterGame:disabled {
+  background: linear-gradient(to right, #dac18e var(--progress), #95836a var(--progress));
+  cursor: wait;
+}
+#erase {
+  position: absolute;
+  top: calc(100% + 1.2em);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #c7bfaf;
+  font-size: max(0.95em, 12px);
+  white-space: nowrap;
+  padding: 0.35em;
+}
+#erase:hover {
+  color: #ffb1a2;
+}
+#campNote {
+  position: absolute;
+  left: var(--edge);
+  bottom: 5.6%;
+  color: #c8cccb;
+  font-size: max(0.92em, 12px);
+  letter-spacing: 0.04em;
+}
+#campNote.caution {
+  color: #ffd496;
+}
+#confirmErase {
+  max-width: min(440px, 88vw);
+  padding: 26px;
+  color: #fff2d1;
+  background: #122334;
+  border: 1px solid #ca995c;
+  box-shadow:
+    inset 0 0 0 4px #0c1826,
+    0 18px 80px #040b13;
+  text-align: center;
+}
+#confirmErase::backdrop {
+  background: #050e19ca;
+  backdrop-filter: blur(5px);
+}
+#confirmErase h2 {
+  font: bold 23px var(--serif);
+  margin: 0;
+}
+#confirmErase p {
+  color: #e3dfdc;
+  line-height: 1.8;
+  font: 15px/1.8 sans-serif;
+  margin: 16px auto 21px;
+}
+#confirmErase button {
+  padding: 10px 19px;
+  font: 15px sans-serif;
+  color: var(--sand);
+  border: 1px solid #b5a37b;
+}
+#confirmErase button + button {
+  background: #7f3826;
+  border-color: #e68c69;
+  color: #fff1d1;
+  margin-left: 12px;
+}
+
+@media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  #campScreen {
+    --unit: 1.19vw;
+    --edge: 3vw;
+  }
+  #campNote {
+    bottom: 4%;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #campScreen {
+    --unit: min(1.85dvh, 1.2vw);
+    --edge: max(3.2vw, env(safe-area-inset-left));
+  }
+  .campLogo {
+    top: 4.7%;
+  }
+  .campRoster {
+    top: 49%;
+    transform: translateY(-44%);
+    width: 24em;
+  }
+  .campRoster h2 {
+    display: none;
+  }
+  .campInfo {
+    top: 49%;
+    width: 26em;
+    transform: translateY(-49%);
+  }
+  #gear p,
+  #journey small,
+  #slots small,
+  #combatStyle {
+    font-size: 1.28em;
+  }
+  #slots b,
+  #gear small,
+  #journey span {
+    font-size: 1.16em;
+  }
+  #slots strong,
+  #gear strong {
+    font-size: 1.75em;
+  }
+  #slots .portrait {
+    width: 4.9em;
+    height: 4.9em;
+  }
+  #slots button {
+    padding: 0.55em 1em;
+  }
+  #enterGame {
+    font-size: 1.85em;
+  }
+  #campSound {
+    top: 3.2%;
+    width: 4.2em;
+    height: 4.2em;
+    padding: 1em;
+  }
+  .campControls {
+    bottom: 2.3%;
+    font-size: 11px;
+  }
+  #campNote {
+    bottom: 2%;
+    font-size: 10px;
+    max-width: 32%;
+  }
+  #erase {
+    top: calc(100% + 0.46em);
+    font-size: 11px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #campScreen {
+    --unit: clamp(10px, min(3.45vw, 1.75dvh), 16px);
+    --edge: 5vw;
+    background: linear-gradient(
+      #091525ac,
+      transparent 16%,
+      transparent 43%,
+      #081321df 58%,
+      #0d1926 78%,
+      #0a131e
+    );
+  }
+  .campLogo {
+    top: max(3dvh, env(safe-area-inset-top));
+    font-size: 0.74em;
+  }
+  #campSound {
+    top: max(3dvh, env(safe-area-inset-top));
+  }
+  #turntable {
+    top: 29%;
+    height: 35%;
+    width: 88%;
+    left: 6%;
+  }
+  .campRoster {
+    top: 49%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 56dvh);
+  }
+  .campRoster h2,
+  .campRule,
+  #slots .cutGem,
+  #slots small,
+  .campControls span {
+    display: none;
+  }
+  #slots {
+    display: flex;
+    gap: 0.3em;
+  }
+  #slots button {
+    flex: 1;
+    display: grid;
+    gap: 0.29em;
+    justify-items: center;
+    padding: 0.56em 0 0.44em;
+    border: 1px solid #91897262;
+  }
+  #slots .portrait {
+    width: clamp(30px, min(10vw, 5.5dvh), 60px);
+    height: clamp(30px, min(10vw, 5.5dvh), 60px);
+  }
+  #slots strong {
+    font-size: 1.12em;
+  }
+  #slots b,
+  #slots .hasSave b {
+    margin: 0;
+    font-size: 0.81em;
+    line-height: 1.12;
+  }
+  #slots button[aria-pressed='true']::before {
+    top: -1px;
+    left: 10%;
+    width: 80%;
+    height: 2px;
+  }
+  .campInfo {
+    top: calc(49% + min(10vw, 5.5dvh) + 5.6em);
+    left: 50%;
+    width: min(88vw, 55dvh);
+    transform: translateX(-50%);
+  }
+  .campRole {
+    gap: 0.8em;
+    height: 3.35em;
+  }
+  #campName {
+    font-size: 2.34em;
+  }
+  .campRole > div {
+    display: flex;
+    gap: 0.7em;
+    align-items: center;
+    padding-left: 0.8em;
+  }
+  #campJob {
+    font-size: 1.23em;
+  }
+  #combatStyle {
+    margin: 0;
+    font-size: 0.93em;
+  }
+  #gear {
+    gap: 0.72em;
+    margin: 0.65em 0 0.75em;
+    grid-template-columns: 1fr 1fr;
+  }
+  #gear > div {
+    align-items: flex-start;
+    gap: 0.57em;
+  }
+  #gear i {
+    width: 1.8em;
+    height: 1.8em;
+    margin: 0.3em 0.3em 0;
+    padding: 0.34em;
+    box-shadow: none;
+  }
+  #gear strong {
+    font-size: 1.12em;
+  }
+  #gear small {
+    display: none;
+  }
+  #gear p {
+    font-size: 0.91em;
+    line-height: 1.45;
+  }
+  #journey {
+    margin: 0.5em 0 0.85em;
+    padding: 0.65em 0;
+  }
+  #journey strong {
+    font-size: 1.1em;
+  }
+  #journey small {
+    display: none;
+  }
+  #enterGame {
+    font-size: 1.47em;
+    height: 2.7em;
+  }
+  .campControls {
+    bottom: auto;
+    top: 43.5%;
+    left: auto;
+    right: 4%;
+    transform: none;
+    font-size: 0.96em;
+  }
+  #demoSkill {
+    padding: 0.45em 0.88em;
+    background: #0c1625c9;
+  }
+  #campNote {
+    font-size: 0.85em;
+    bottom: max(1.9dvh, env(safe-area-inset-bottom));
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  #erase {
+    top: 0;
+    left: auto;
+    right: 0;
+    height: 3.35em;
+    transform: none;
+    font-size: 1em;
+  }
+  #erase span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 740px) {
+  #campScreen {
+    --unit: min(3.45vw, 1.64dvh);
+  }
+  #gear {
+    margin: 0.25em 0 0.5em;
+  }
+  #journey {
+    padding: 0.45em 0;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 520px) {
+  #gear p {
+    display: none;
+  }
+}

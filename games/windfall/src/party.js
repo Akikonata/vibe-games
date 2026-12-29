@@ -1,4 +1,4 @@
-// Slot order is also the keyboard shortcut order (1–5).
+// Each stable key identifies a separate adventure.
 export const party = [
   {
     key: 'wind',

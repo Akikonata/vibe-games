@@ -27,8 +27,7 @@ export function technique(key, power, combo) {
   return null
 }
 
-// Outgoing attacks retain their base damage, color and caster at
-// release, including those still in flight when a different hero tags in.
+// Projectiles retain the damage, color and caster they had at release.
 export function techniques(scene, g, fx, sfx, hit, targetable) {
   const { p, mobs } = g
   const art = heroEffects(scene),

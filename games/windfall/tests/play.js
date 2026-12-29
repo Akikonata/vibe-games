@@ -6,6 +6,7 @@ import { createGame } from '../src/game.js'
 import { testHunts } from './hunt.js'
 import { testGuards, testParty } from './party.js'
 import { testWardens } from './wardens.js'
+import { testSaves, verifyDeath, verifyWarden } from './saves.js'
 
 const log = document.getElementById('log')
 function check(condition, description) {
@@ -16,7 +17,7 @@ async function run() {
   const scene = new T.Scene()
   makeLand(scene)
   await loadActors(() => {})
-  const g = createGame(scene, { play() {} }, { number() {}, notice() {} })
+  const g = createGame(scene, { play() {} }, { number() {}, notice() {} }, 1)
   const { p, mobs } = g
   const distance = (a) => Math.hypot(a.x - p.x, a.z - p.z)
   const step = (input) => g.simulate(1 / 60, { x: 0, y: 0, ...input })
@@ -39,9 +40,14 @@ async function run() {
     check(distance(dest) < 0.71, '可走到 (' + x + ', ' + z + ')')
   }
   function clear(site) {
+    let reloaded = false
     for (let i = 0; i < 1500 && !g.active[site] && g.phase === 'play'; i++) {
       const m = mobs.filter((m) => m.hp && m.site === site).sort((a, b) => distance(a) - distance(b))[0]
       if (!m) throw new Error('遗迹 ' + (site + 1) + ' 的守卫已清空，首领未登场')
+      if (m.warden && m.stage === 2 && !reloaded) {
+        verifyWarden(check, g, m)
+        reloaded = true
+      }
       const d = distance(m)
       step({
         x: d > 2.35 ? (m.x - p.x) / d : 0,
@@ -58,6 +64,7 @@ async function run() {
   go(0, 21, false)
   wait(2200)
   check(g.phase === 'lost', '受到致命伤后能进入阵亡结算')
+  verifyDeath(check, g)
   g.respawn()
   go(0, 21, false)
   wait(160)
@@ -67,12 +74,10 @@ async function run() {
   step({ attack: true, skill: true })
   wait(52, { attack: true })
   check(p.skill > 4 && p.potions === 2, '可在连击过程中使用药剂并排队发动技能')
-  wait(60)
-  step({ swap: true })
-  wait(50)
+  wait(111)
   step({ jump: true })
   wait(21)
-  check(p.index === 1 && p.jumpY > 1.2, '切换剑士后能跳跃')
+  check(p.index === 1 && p.jumpY > 1.2, '霜剑士能跳跃')
   wait(32)
   step({ dash: true })
   wait(16)
@@ -91,7 +96,7 @@ async function run() {
   go(0, -30)
   clear(3)
   wait(140)
-  check(g.phase === 'won' && g.active.every(Boolean), '三处风印与首领战可连续通关')
+  check(g.phase === 'won' && p.index === 1 && g.active.every(Boolean), '澪单人可点亮三处风印并击败焚日巨像')
   g.phase = 'play'
   go(0, 1)
   go(0, 45)
@@ -100,6 +105,7 @@ async function run() {
     g.caches.some((c) => c.open),
     '通关后可以继续探索并开启宝箱'
   )
+  testSaves(check, g)
   testHunts(check)
   testGuards(check)
   testParty(check)

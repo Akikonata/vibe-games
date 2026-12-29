@@ -1,3 +1,4 @@
+import { restore } from './saves.js'
 import { party } from './party.js'
 import { technique, techniques } from './techniques.js'
 import { actor } from './actors.js'
@@ -25,11 +26,10 @@ const combo = [
 ]
 const power = { move: 'spin', duration: 0.84, impact: 0.39, dmg: 82, wide: true, power: true }
 const idleInput = { x: 0, y: 0 }
-export function createGame(scene, sound, ui) {
+export function createGame(scene, sound, ui, index = 0, save = null) {
   const fx = effects(scene),
     mobs = [],
     bolts = []
-  const heroes = party.map(({ key }) => actor(scene, key))
   const p = {
     x: 0,
     z: 32,
@@ -44,20 +44,17 @@ export function createGame(scene, sound, ui) {
     stamina: 100,
     dash: 0,
     skill: 0,
-    cooldowns: party.map(() => 0),
     hurt: 0,
     invul: 0,
-    swap: 0,
     combat: 0,
     jumpY: 0,
     attack: 0,
-    index: 0,
-    model: heroes[0],
+    index,
+    model: actor(scene, party[index].key),
     seq: 0,
     combo: 0,
     chain: 0
   }
-  for (const hero of heroes.slice(1)) hero.group.visible = false
   const g = {
     p,
     mobs,
@@ -99,6 +96,7 @@ export function createGame(scene, sound, ui) {
       site,
       boss,
       id: mobs.length,
+      saveId: [key, site, x, z].join(':'),
       maxHp: base.hp,
       action: null,
       cd: 0.42,
@@ -313,7 +311,6 @@ export function createGame(scene, sound, ui) {
       jumpY: 0
     })
     Object.assign(g.cam, { yaw: 0, pitch: 0.134, zoom: 4.76 })
-    p.cooldowns.fill(0)
     arts.reset()
     hunt.reset()
     duels.reset()
@@ -376,7 +373,7 @@ export function createGame(scene, sound, ui) {
     buffer = 0
     if (big) {
       sfx('skill')
-      p.skill = p.cooldowns[p.index] = hero.cooldown
+      p.skill = hero.cooldown
       p.invul = max(p.invul, key === 'rogue' ? 0.55 : ranged ? 0.22 : 0.63)
       fx.flash(p.x, ground(p) + 1.1, p.z, tint())
     } else if (!ranged) {
@@ -385,43 +382,18 @@ export function createGame(scene, sound, ui) {
     }
   }
   let queuedSkill = false,
-    queuedHero = null,
     queuedJump = false
   function cancelInput() {
     buffer = 0
-    queuedHero = null
     queuedSkill = queuedJump = false
   }
-  function switchHero(index) {
-    queuedHero = null
-    if (index === p.index) return
-    p.model.group.visible = false
-    p.model = heroes[index]
-    p.index = index
-    p.model.group.visible = true
-    p.model.group.position.set(p.x, ground(p), p.z)
-    p.model.group.rotation.y = p.yaw
-    p.swap = 0.22
-    p.skill = p.cooldowns[index]
-    p.chain = p.combo = 0
-    const hero = party[index]
-    fx.bits(p.x, ground(p), p.z, tint(), 28, 1, true)
-    ui.notice(hero.name + ' · ' + hero.job + '　' + hero.skill + ' · ' + hero.hint)
-    sfx('seal')
-  }
   function updatePlayer(dt, input) {
-    const before = queuedHero ?? p.index
-    if (Number.isInteger(input.hero) && party[input.hero]) queuedHero = input.hero
-    if (input.swap) queuedHero = ((queuedHero ?? p.index) + 1) % party.length
-    if (before !== (queuedHero ?? p.index)) queuedSkill = false
-    if (input.skill && p.cooldowns[queuedHero ?? p.index] < 0.16) queuedSkill = true
+    if (input.skill && p.skill < 0.16) queuedSkill = true
     if (input.jump && p.action?.move !== 'jump') queuedJump = true
     const moving = hypot(input.x, input.y) > 0.04
     const yaw = atan2(input.x, -input.y) - g.cam.yaw
     const pace = min(1, hypot(input.x, input.y))
-    for (let i = 0; i < p.cooldowns.length; i++) p.cooldowns[i] = max(0, p.cooldowns[i] - dt)
-    p.skill = p.cooldowns[p.index]
-    for (const k of ['dash', 'hurt', 'invul', 'combat', 'chain', 'swap']) p[k] = max(0, p[k] - dt)
+    for (const k of ['dash', 'hurt', 'invul', 'combat', 'chain', 'skill']) p[k] = max(0, p[k] - dt)
     if (!p.chain) p.combo = 0
     if (!p.dash) p.stamina = min(100, p.stamina + dt * 32)
     buffer = input.attack ? 0.22 : max(0, buffer - dt)
@@ -435,7 +407,6 @@ export function createGame(scene, sound, ui) {
         sfx('heal')
       }
     }
-    if (queuedHero !== null && !p.action && !p.swap) switchHero(queuedHero)
     if (input.dash && !p.dash && p.stamina >= 32 && p.action?.move !== 'jump') {
       cancelInput()
       p.dash = 0.68
@@ -445,7 +416,7 @@ export function createGame(scene, sound, ui) {
       act({ move: 'dash', duration: 0.52 })
       sfx('dash')
       fx.ring(p, 1.25, 0xffffde, 0.25)
-    } else if (!p.action && queuedHero === null) {
+    } else if (!p.action) {
       if (queuedSkill && !p.skill) {
         queuedSkill = false
         startAttack(true)
@@ -691,5 +662,6 @@ export function createGame(scene, sound, ui) {
     const site = guards.nearby()
     g.zone = site?.name || (p.z > 12 ? '风眠原' : p.x < -18 ? '栖霞林' : p.x > 18 ? '青鸦丘' : '暮光谷')
   }
+  restore(g, save, duels)
   return Object.assign(g, { simulate, respawn, cancelInput })
 }

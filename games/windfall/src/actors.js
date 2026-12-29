@@ -101,34 +101,26 @@ function bindClips(animations, actions) {
     clips[id] = clip
   }
 }
-export async function loadActors(progress) {
-  const files = [
-    'wind',
-    'imp',
-    'motions',
-    'elder',
-    'magma',
-    'snow',
-    'hunt-motions',
-    'heroes-motions',
-    'warden-motions',
-    ...Object.keys(wardens),
-    ...specialists,
-    ...Object.keys(beasts)
-  ]
-  let next = 0,
-    done = 0
-  // Limit simultaneous mesh and texture decoding on touch devices.
-  async function worker() {
-    while (next < files.length) {
-      const key = files[next++]
-      const glb = await loader.loadAsync('./assets/' + key + '.glb')
-      if (packs[key]) bindClips(glb.animations, packs[key])
-      else models[key] = glb.scene
-      progress(++done / files.length)
+export async function loadActors(progress, onHeroes) {
+  const heroes = ['wind', 'snow', ...specialists, ...Object.keys(packs)]
+  const enemies = ['imp', 'elder', 'magma', ...Object.keys(wardens), ...Object.keys(beasts)]
+  let done = 0
+  async function batch(files) {
+    let next = 0
+    async function worker() {
+      while (next < files.length) {
+        const key = files[next++]
+        const glb = await loader.loadAsync('./assets/' + key + '.glb')
+        if (packs[key]) bindClips(glb.animations, packs[key])
+        else models[key] = glb.scene
+        progress(++done / (heroes.length + enemies.length))
+      }
     }
+    await Promise.all(Array.from({ length: 5 }, worker))
   }
-  await Promise.all(Array.from({ length: 5 }, worker))
+  await batch(heroes)
+  onHeroes?.()
+  await batch(enemies)
 }
 
 // All geometry is local to the grip. A single weapon follows either socket.

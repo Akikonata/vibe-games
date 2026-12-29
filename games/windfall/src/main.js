@@ -4,19 +4,108 @@ import { createGame } from './game.js'
 import { createAudio } from './audio.js'
 import { codex } from './codex.js'
 import { hud } from './hud.js'
-import { party } from './party.js'
+import { Group } from 'three'
+import { saveSlots } from './saves.js'
+import { selection } from './selection.js'
+
+// The landscape and model library are shared. Dispose the outgoing run's
+// equipment, effects, cloned skeletons and materials before opening a new one.
+function disposeWorld(world) {
+  world.removeFromParent()
+  const released = new Set()
+  function dispose(resource) {
+    if (!resource || released.has(resource)) return
+    released.add(resource)
+    resource.dispose()
+  }
+  world.traverse((o) => {
+    if (o.isInstancedMesh) dispose(o)
+    if (o.isSkinnedMesh) dispose(o.skeleton)
+    if (!o.isSkinnedMesh && !o.isSprite) dispose(o.geometry)
+    if (Array.isArray(o.material)) o.material.forEach(dispose)
+    else dispose(o.material)
+  })
+  world.clear()
+}
 
 async function boot() {
   const sound = createAudio(),
-    r = renderer()
-  await loadActors((x) => (document.querySelector('progress').value = x))
+    r = renderer(),
+    slots = saveSlots()
+  let book,
+    muted = false,
+    frame,
+    last = performance.now()
+  function mute() {
+    sound.mute((muted = !muted))
+    return muted
+  }
+  const loading = document.getElementById('loading')
+  let menu
+  await loadActors(
+    (x) => {
+      loading.querySelector('progress').value = x
+      menu?.progress(x)
+    },
+    () => {
+      menu = selection(r.view, slots, sound, mute, enter)
+      loading.remove()
+      show()
+    }
+  )
+  function show(index, notice) {
+    menu.show(index, muted, notice)
+    last = performance.now()
+    const tick = (now) => {
+      menu.draw(Math.min(0.08, (now - last) / 1000))
+      last = now
+      frame = requestAnimationFrame(tick)
+    }
+    tick(last)
+  }
+  function enter(index, save) {
+    cancelAnimationFrame(frame)
+    menu.hide()
+    sound.pause(false)
+    play(r, sound, slots, index, save, muted, mute, () => (book ??= codex(r.view)), show)
+  }
+}
+function play(r, sound, slots, index, save, muted, mute, getBook, show) {
+  const listeners = new AbortController()
+  const listen = (name, handler, options = {}) =>
+    window.addEventListener(name, handler, { ...options, signal: listeners.signal })
+  const world = new Group()
+  r.scene.add(world)
   const ui = hud(),
-    g = createGame(r.scene, sound, ui)
+    g = createGame(world, sound, ui, index, save)
+  ui.muted(muted)
+  let frame,
+    nextSave = 0,
+    previousKills = -1,
+    lastPotions = -1
+  function checkpoint() {
+    const saved = slots.write(g)
+    g.saveNote = saved ? '已保存至此浏览器 · ' + new Date().toTimeString().slice(0, 8) : slots.message
+    nextSave = g.time + 3
+    previousKills = g.kills
+    lastPotions = g.p.potions
+    if (!saved && !g.warned) {
+      ui.notice(g.saveNote)
+      g.warned = true
+    }
+  }
+  function leave() {
+    checkpoint()
+    cancelAnimationFrame(frame)
+    listeners.abort()
+    ui.destroy()
+    disposeWorld(world)
+    show(index, slots.message)
+  }
   const { p, cam } = g,
     keys = new Set(),
     held = new Map()
-  let muted = false,
-    drag = null,
+  let drag = null,
     stick = null,
     joyX = 0,
     joyY = 0,
@@ -28,12 +117,6 @@ async function boot() {
     book,
     bookTime = 0
   const codeMap = {
-    ...Object.fromEntries(
-      party.flatMap((_, i) => [
-        ['Digit' + (i + 1), 'hero' + i],
-        ['Numpad' + (i + 1), 'hero' + i]
-      ])
-    ),
     KeyC: 'book',
     KeyJ: 'attack',
     KeyE: 'skill',
@@ -43,7 +126,6 @@ async function boot() {
     ShiftRight: 'dash',
     KeyK: 'dash',
     Space: 'jump',
-    Tab: 'swap',
     KeyM: 'map',
     Escape: 'pause',
     KeyP: 'pause'
@@ -57,10 +139,11 @@ async function boot() {
     document.querySelector('#stick i').style.transform = ''
   }
   function mode(phase) {
-    if (phase === 'book') book ??= codex(r.view)
+    if (phase === 'book') book ??= getBook()
     if (g.phase === 'book' && phase === 'paused') r.draw(0, g.time, p, cam, g.active)
     book?.show(phase === 'book')
     g.phase = phase
+    if (phase !== 'play') checkpoint()
     g.cancelInput()
     sound.pause(phase !== 'play')
     release()
@@ -77,25 +160,13 @@ async function boot() {
       return
     }
     if (action === 'sound') {
-      sound.mute((muted = !muted))
-      ui.muted(muted)
+      ui.muted(mute())
       sound.play('click')
       return
     }
-    if (action === 'restart') {
-      if (g.phase === 'confirm') location.reload()
-      else {
-        lastPhase = g.phase
-        mode('confirm')
-      }
-      return
-    }
+    if (action === 'select' && ['paused', 'lost', 'won'].includes(g.phase)) return leave()
     if (g.phase !== 'play') {
       if (!['pause', 'map', 'resume'].includes(action)) return
-      if (g.phase === 'confirm') {
-        mode(lastPhase)
-        return
-      }
       if (g.phase === 'lost') g.respawn()
       mode('play')
       return
@@ -120,10 +191,9 @@ async function boot() {
       return
     }
     g.started = true
-    if (/^hero[0-4]$/.test(action)) pressed.hero = Number(action.slice(-1))
-    else pressed[action] = true
+    pressed[action] = true
   }
-  addEventListener('keydown', (e) => {
+  listen('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     const code = e.code,
       action = codeMap[code]
@@ -135,12 +205,17 @@ async function boot() {
     if (action) cmd(action)
     else if (g.phase === 'play') g.started = true
   })
-  addEventListener('keyup', (e) => keys.delete(e.code))
-  addEventListener('blur', release)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && g.phase === 'play' && g.started) mode('paused')
-    last = performance.now()
-  })
+  listen('keyup', (e) => keys.delete(e.code))
+  listen('blur', release)
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden && g.phase === 'play') mode('paused')
+      last = performance.now()
+    },
+    { signal: listeners.signal }
+  )
+  listen('pagehide', checkpoint)
   const pad = document.getElementById('stick')
   function joystick(e) {
     const rect = pad.getBoundingClientRect(),
@@ -152,7 +227,7 @@ async function boot() {
     joyY = -y / f
     pad.firstElementChild.style.transform = 'translate(' + joyX * r + 'px,' + -joyY * r + 'px)'
   }
-  addEventListener('pointerdown', (e) => {
+  listen('pointerdown', (e) => {
     sound.unlock()
     const btn = e.target.closest('[data-cmd]')
     if (btn) {
@@ -171,7 +246,7 @@ async function boot() {
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, button: e.button }
     }
   })
-  addEventListener('pointermove', (e) => {
+  listen('pointermove', (e) => {
     if (e.pointerId === stick) {
       joystick(e)
       return
@@ -199,10 +274,10 @@ async function boot() {
     if (e.type === 'pointerup' && drag.d <= 4) cmd(drag.button === 2 ? 'lock' : 'attack')
     drag = null
   }
-  addEventListener('pointerup', up)
-  addEventListener('pointercancel', up)
-  addEventListener('contextmenu', (e) => e.preventDefault())
-  addEventListener(
+  listen('pointerup', up)
+  listen('pointercancel', up)
+  listen('contextmenu', (e) => e.preventDefault())
+  listen(
     'wheel',
     (e) => {
       if (g.phase === 'play') zoom = Math.min(8.8, Math.max(2.9, zoom + e.deltaY * 0.004))
@@ -242,6 +317,13 @@ async function boot() {
         clock -= 1 / 60
         pressed = {}
       }
+      if (
+        g.phase !== 'play' ||
+        g.kills !== previousKills ||
+        p.potions !== lastPotions ||
+        (g.started && g.time >= nextSave)
+      )
+        checkpoint()
       if (g.phase !== 'play') {
         release()
         sound.pause(true)
@@ -249,13 +331,13 @@ async function boot() {
       r.draw(dt, g.time, p, cam, g.active, g.shake)
       ui.update(g, r.camera, dt)
     }
-    requestAnimationFrame(tick)
+    frame = requestAnimationFrame(tick)
   }
   g.simulate(0, { x: 0, y: 0 })
   tick(performance.now())
-  document.getElementById('loading').remove()
 }
 boot().catch((error) => {
   console.error(error)
-  document.querySelector('#loading small').textContent = '启动失败，请通过本地 HTTP 服务打开并启用 WebGL 2'
+  const notice = document.querySelector('#loading small') || document.querySelector('#campNote')
+  if (notice) notice.textContent = '载入失败，请检查网络和 WebGL 2 支持后刷新重试'
 })

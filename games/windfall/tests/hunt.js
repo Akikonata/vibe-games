@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { createGame } from '../src/game.js'
 import { beasts } from '../src/bestiary.js'
+import { verifyHunts } from './saves.js'
 
 // Use the real actors, terrain collisions, AI and damage loop. Isolate each
 // encounter on the open road at spawn without replacing the shared mobs array.
@@ -102,6 +103,7 @@ function clearHunt(check) {
   }
   fight('bull')
   fight('wing')
+  verifyHunts(check, g)
   const level = p.level
   check(level > 1 && p.potions === potions + 1, '击败两只异兽后获得经验和一瓶药剂')
 

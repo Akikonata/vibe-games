@@ -27,9 +27,7 @@ function markup() {
   <div id="labels"></div>
   <div id="team">
   <header id="status">
-    <button id="face" data-cmd="swap" title="切换至下一位角色 (Tab)" aria-label="切换至下一位角色">
-      <i id="avatar" class="portrait"></i><span>${icon('swap')}<b>Tab</b></span>
-    </button>
+    <div id="face" aria-hidden="true"><i id="avatar" class="portrait"></i></div>
     <section>
       <div class="title"><strong id="hero">岚</strong><span id="job"></span><span id="level">Lv. 1</span><small id="hpText"></small></div>
       <div class="bar hp"><div id="hp"></div></div>
@@ -37,18 +35,6 @@ function markup() {
       <div class="bar xp"><div id="xp"></div></div>
     </section>
   </header>
-  <div id="party" role="group" aria-label="选择出战角色">
-    ${party
-      .map(
-        (
-          a,
-          i
-        ) => `<button data-cmd="hero${i}" aria-label="切换至${a.job}${a.name}" title="${i + 1} · ${a.name} · ${a.job}　${a.skill}（冷却 ${a.cooldown} 秒）">
-      <i class="portrait" data-hero="${a.key}"></i><span hidden></span><b>${i + 1}</b>
-    </button>`
-      )
-      .join('')}
-  </div>
   <button id="quest" data-cmd="map">${icon('seal')}<div>
     <strong id="questName">遗迹的回响</strong><b id="count"></b>
     <span id="objective">清除守卫，击败首领点亮风印</span></div>
@@ -83,7 +69,12 @@ function markup() {
   <div id="toast"></div>
   <div id="veil" hidden><section id="dialog">
     <small>W I N D F A L L</small><h1 id="heading"></h1><div id="details"></div>
-    <footer><button data-cmd="resume" id="resume">继续探索</button><button data-cmd="book" id="book">角色图鉴</button><button data-cmd="restart" id="restart">重新开始</button></footer>
+    <div id="saveNote" role="status"></div>
+    <footer>
+      <button data-cmd="resume" id="resume">继续探索</button>
+      <button data-cmd="book" id="book">角色图鉴</button>
+      <button data-cmd="select" id="returnSelect">保存并返回选角</button>
+    </footer>
   </section></div>`
 }
 
@@ -92,7 +83,6 @@ export function hud() {
   root.id = 'hud'
   root.innerHTML = markup()
   document.body.append(root)
-  const portraits = Array.from(el('party').querySelectorAll('button'))
   const touch = window.matchMedia('(pointer: coarse)')
   const boss = el('boss'),
     alert = el('bossAlert')
@@ -158,7 +148,6 @@ export function hud() {
     }
     setButton('attack', weapon, hero.weapon + ' · 普通攻击 (J)')
     setButton('skill', skill, hero.skill + ' (E) · 冷却 ' + hero.cooldown + ' 秒')
-    portraits.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
     lastPortrait = index
   }
   function number(a, value, type) {
@@ -258,33 +247,22 @@ export function hud() {
   }
   function overlay(g) {
     const phase = g.phase
-    el('veil').hidden = phase === 'play'
-    if (phase === 'play' || phase === 'book') return
-    el('book').hidden = phase !== 'paused'
+    el('veil').hidden = phase === 'play' || phase === 'book'
+    if (el('veil').hidden) return
     const map = phase === 'map'
+    el('book').hidden = phase !== 'paused'
     el('dialog').classList.toggle('large', map)
     el('heading').textContent = {
-      paused: '逐风遗迹',
+      paused: '暂停探索',
       map: '风眠原全图',
       lost: '风息之时',
-      won: '日轮重燃',
-      confirm: '重新开始？'
+      won: '日轮重燃'
     }[phase]
-    el('resume').textContent = { lost: '返回风眠原', map: '收起地图', confirm: '取消' }[phase] || '继续探索'
-    el('restart').hidden = map
-    el('restart').textContent = phase === 'confirm' ? '确认重开' : '重新开始'
-    const hero = party[g.p.index]
-    const summary =
-      '击败 ' +
-      g.kills +
-      ' 个敌人　·　宝箱 ' +
-      g.caches.filter((c) => c.open).length +
-      ' / ' +
-      g.caches.length +
-      '　·　等级 ' +
-      g.p.level
-    el('details').innerHTML = {
-      map: `<div id="survey">
+    el('resume').textContent = { lost: '返回风眠原', map: '收起地图' }[phase] || '继续探索'
+    el('returnSelect').hidden = map
+    el('saveNote').hidden = map
+    if (map) {
+      el('details').innerHTML = `<div id="survey">
         <div><canvas id="world" width="960" height="960"></canvas>
           <div class="mapkey"><span>◆ 风印</span><span>● 敌人</span><span>■ 宝箱</span>
             <span><svg viewBox="0 0 20 16" width="14" fill="currentColor"><path d="M0 2 6 6 10 0 14 6 20 2 17 15H3Z"/></svg>首领</span>
@@ -294,36 +272,57 @@ export function hud() {
           <div id="quarry"></div>
           <div id="trail" aria-live="polite"></div>
         </section>
-      </div>`,
-      paused: `<p>清除每座遗迹的三名守卫，首领就会现身。<br>击败首领点亮风印，集齐三枚后挑战北方的焚日巨像。<br>全图可追踪十种异兽，每击败两只可获得一瓶药剂。</p>
-        <div class="help"><div>移动 / 转动视角<b>WASD / 鼠标拖动</b></div>
-        <div>连续攻击 / 锁定<b>按住 J 或连续点击 / F</b></div><div>翻滚 / 跳跃<b>Shift / 空格</b></div>
-        <div>角色技能 / 药剂<b>E / Q</b></div><div>指定角色 / 轮换<b>数字 1–5 / Tab</b></div>
-        <div>地图 / 角色图鉴 / 暂停<b>M / C / Esc</b></div></div>
-        <p class="mobileHelp">左摇杆移动，拖动转向，按住武器连续攻击。点小头像选角色，点大头像轮换。点小地图可追踪异兽。</p>
-        <p class="heroHelp">${hero.name} · ${hero.weapon}　${hero.skill} · 冷却 ${hero.cooldown} 秒<br>${hero.hint}</p>
-        <p>${summary}</p>`,
-      lost: '<p>风印、宝箱和等级将保留。<br>红圈亮起后翻滚，可以躲开重击。</p>',
-      won: `<p>巨像已倒下，圣殿再次迎来长风。</p><p>${summary}<br>用时 ${Math.floor(g.elapsed / 60)} 分 ${Math.floor(g.elapsed % 60)} 秒</p>`,
-      confirm: '<p>本次探索的风印、等级和宝箱进度将清空。</p>'
-    }[phase]
-    if (map) showMap(g)
+      </div>`
+      showMap(g)
+    } else {
+      const hero = party[g.p.index]
+      const monsters = hunts(g)
+      const stats = [
+        ['风印', g.active.slice(0, 3).filter(Boolean).length + ' / 3'],
+        ['宝箱', g.caches.filter((c) => c.open).length + ' / ' + g.caches.length],
+        ['异兽', monsters.filter((m) => !m.hp).length + ' / ' + monsters.length],
+        ['击败', g.kills]
+      ]
+      const help = {
+        paused: `<p>清除三名守卫，击败遗迹首领，点亮风印。<br>集齐三枚风印后，前往北方挑战焚日巨像。</p>
+          <div class="help">
+            <div>移动 / 转动视角<b>WASD / 鼠标拖动</b></div>
+            <div>连续攻击 / 锁定<b>按住 J 或连续点击 / F</b></div>
+            <div>翻滚 / 跳跃<b>Shift / 空格</b></div>
+            <div>角色技能 / 药剂<b>E / Q</b></div>
+            <div>地图 / 角色图鉴 / 暂停<b>M / C / Esc</b></div>
+          </div>
+          <p class="mobileHelp">左摇杆移动，拖动转向。按住武器连续攻击，点小地图追踪异兽。</p>`,
+        lost: '<p>已点亮的风印、宝箱和等级会保留。<br>重试时，存活的首领将恢复满血。</p>',
+        won: `<p>巨像已倒下，圣殿再次迎来长风。<br>用时 ${Math.floor(g.elapsed / 60)} 分 ${Math.floor(g.elapsed % 60)} 秒</p>`
+      }[phase]
+      el('details').innerHTML = `<section class="heroHelp">
+        <i class="portrait" data-hero="${hero.key}"></i>
+        <div>
+          <strong>${hero.name}</strong>　${hero.job}　Lv. ${g.p.level}
+          <div>${hero.weapon}　·　${hero.skill}　冷却 ${hero.cooldown} 秒</div>
+          <span>${hero.hint}</span>
+        </div>
+      </section>
+      <dl class="journey">${stats.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      ${help}`
+    }
+    el('dialog').scrollTop = 0
   }
   function update(g, camera, dt) {
     if (prev !== g.phase) {
       overlay(g)
       prev = g.phase
     }
-    if (g.phase !== 'play') return
+    if (g.phase !== 'play') {
+      if (!el('veil').hidden && g.phase !== 'map') {
+        const note = g.saveNote || '进度自动保存在此浏览器'
+        if (el('saveNote').textContent !== note) el('saveNote').textContent = note
+      }
+      return
+    }
     const p = g.p
     if (lastPortrait !== p.index) equip(p.index)
-    portraits.forEach((button, i) => {
-      const seconds = Math.ceil(p.cooldowns[i])
-      const display = button.querySelector('span')
-      const ready = seconds === 0
-      if (display.hidden !== ready) display.hidden = ready
-      if (seconds && display.textContent !== String(seconds)) display.textContent = seconds
-    })
     if ((timer -= dt) <= 0) el('toast').classList.remove('on')
     el('hp').style.transform = 'scaleX(' + p.hp / p.maxHp + ')'
     el('energy').style.transform = 'scaleX(' + p.stamina / 100 + ')'
@@ -416,5 +415,18 @@ export function hud() {
       n.node.style.opacity = Math.min(1, (0.84 - n.life) * 3)
     }
   }
-  return { update, notice, number, muted: (v) => (el('sound').innerHTML = icon(v ? 'mute' : 'sound')) }
+  function destroy() {
+    removeEventListener('resize', measure)
+    layout.disconnect()
+    const panel = root.querySelector('#quarry')
+    if (panel) panel.onclick = null
+    root.remove()
+  }
+  return {
+    update,
+    notice,
+    number,
+    destroy,
+    muted: (v) => (el('sound').innerHTML = icon(v ? 'mute' : 'sound'))
+  }
 }

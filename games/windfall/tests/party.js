@@ -6,8 +6,8 @@ import { clearShot, constrain, dist } from '../src/space.js'
 
 // Reuse the collision world built by play.js. Keep the original mob references
 // so the guard squads, player attacks and enemy AI observe the same actors.
-function scenario(keep) {
-  const g = createGame(new T.Scene(), { play() {} }, { number() {}, notice() {} })
+function scenario(keep, index = 0) {
+  const g = createGame(new T.Scene(), { play() {} }, { number() {}, notice() {} }, index)
   const { p, mobs } = g
   mobs.splice(0, mobs.length, ...mobs.filter(keep))
   g.started = true
@@ -54,9 +54,8 @@ function approachSite(index, check) {
 
 export function testGuards(check) {
   for (let i = 0; i < 3; i++) approachSite(i, check)
-  const patrol = scenario((m) => m.site === 2)
+  const patrol = scenario((m) => m.site === 2, 2)
   patrol.p.z = sites[2].z + 18
-  patrol.tick(1, { hero: 2 })
   patrol.tick(40)
   const quiet = !patrol.g.encounter && patrol.mobs.every((m) => !m.aggro)
   patrol.tick(1, { attack: true })
@@ -72,21 +71,21 @@ export function testGuards(check) {
     '撤回出生点后守卫停止追击'
   )
 
+  const archer = scenario((m) => m.boss, 2)
+  const giant = archer.mobs[0]
+  Object.assign(archer.p, { x: giant.x, z: giant.z + 13 })
+  archer.tick(1, { skill: true })
+  archer.tick(110)
+  check(
+    archer.g.encounter?.kind === 'sealed' && archer.p.skill > 0 && giant.hp === giant.maxHp && !giant.aggro,
+    '封印中的巨像不受穿云箭伤害'
+  )
   const {
     g,
     p,
     mobs: [boss],
     tick
-  } = scenario((m) => m.boss)
-  Object.assign(p, { x: boss.x, z: boss.z + 13 })
-  tick(1, { hero: 2 })
-  tick(1, { skill: true })
-  tick(110)
-  check(
-    g.encounter?.kind === 'sealed' && p.skill > 0 && boss.hp === boss.maxHp && !boss.aggro,
-    '封印中的巨像不受穿云箭伤害'
-  )
-  tick(1, { hero: 0 })
+  } = scenario((m) => m.boss, 1)
   Object.assign(p, { x: boss.x, z: boss.z + 2.5 })
   for (const i of [1, 0, 2]) {
     tick(65, { attack: true })
@@ -106,7 +105,6 @@ export function testGuards(check) {
     g.encounter?.kind === 'fight' && boss.aggro && boss.hp < boss.maxHp && p.hp < p.maxHp,
     '点亮最后一枚风印后，不必离开圣殿即可与巨像交战'
   )
-  tick(1, { hero: 1 })
   tick(60)
   const hp = boss.hp
   tick(1, { skill: true })
@@ -121,7 +119,7 @@ function place(m, x, z) {
 // The first two goblins don't patrol before play starts. Give them enough
 // health to measure a whole spell and keep them facing down the road (+Z).
 function practice(hero, ...distances) {
-  const arena = scenario((m) => m.id < distances.length)
+  const arena = scenario((m) => m.id < distances.length, hero)
   const { g, p, mobs, tick } = arena
   g.started = false
   mobs.forEach((m, i) => {
@@ -131,47 +129,44 @@ function practice(hero, ...distances) {
     m.maxHp *= 10
     m.hp = m.maxHp
   })
-  tick(1, { hero })
   tick(48)
-  if (p.index !== hero) throw new Error('未切换到 ' + party[hero].name)
+  if (p.index !== hero) throw new Error('未按选择的角色开局 · ' + party[hero].name)
   return arena
 }
 
-function rotation(check) {
-  const {
-    p,
-    mobs: [m],
-    tick
-  } = practice(0, 2)
-  const models = new Set()
-  for (let i = 1; i <= party.length; i++) {
-    const previous = p.model
-    models.add(previous)
+function careers(check) {
+  const damage = []
+  for (const [index, hero] of party.entries()) {
+    const {
+      p,
+      mobs: [m],
+      tick
+    } = practice(index, 2)
+    const model = p.model
+    // Even synthetic input from the old controls must not be able to switch a save's hero.
+    tick(1, { hero: (index + 2) % party.length })
+    tick(30)
     tick(1, { swap: true })
-    tick(48)
-    if (p.index !== i % party.length || !p.model.group.visible || previous.group.visible)
-      throw new Error('循环换人或模型显隐异常 · 第 ' + i + ' 次')
+    tick(30)
+    check(
+      p.index === index && p.model === model && model.group.visible && !p.skill,
+      hero.name + ' · 开局角色正确，旧数字键和换人指令无效'
+    )
+    tick(1, { skill: true })
+    const delay = p.skill
+    tick(90)
+    damage.push(m.maxHp - m.hp)
+    check(
+      delay === hero.cooldown && p.skill > 0 && p.skill < delay && damage[index] > 0,
+      hero.name + ' · ' + hero.skill + ' 命中并开始 ' + hero.cooldown + ' 秒冷却'
+    )
+    if (index === 0) check(!m.chill, '烈风斩不减速')
+    if (index === 1) check(damage[1] < damage[0] && m.chill > 0, '霜刃伤害低于烈风斩，附带临时减速')
+    tick(1, { skill: true })
+    if (p.action) throw new Error(hero.name + ' 冷却时重复施放')
+    tick(Math.ceil(60 * p.skill) + 2)
+    check(!p.skill && !m.chill && !p.action, hero.name + ' · 冷却期间不能重复施放，计时和减速正常结束')
   }
-  check(models.size === 5 && p.index === 0, '依次切过五位同伴后回到岚')
-  tick(1, { skill: true })
-  tick(60)
-  const windDamage = m.maxHp - m.hp
-  const remaining = p.skill
-  tick(1, { hero: 1 })
-  check(windDamage > 0 && !m.chill && remaining > 0 && !p.skill, '岚命中后换澪可立即施放独立技能')
-  const hp = m.hp
-  tick(1, { skill: true })
-  tick(60)
-  check(m.hp < hp && hp - m.hp < windDamage && m.chill > 0, '霜刃伤害低于烈风斩，附带临时减速')
-  tick(1, { hero: 0 })
-  check(
-    p.index === 0 && p.skill > 0 && p.skill < remaining && p.cooldowns[0] === p.skill && p.cooldowns[1] > 0,
-    '按数字键切回岚，两个角色的冷却分别推进'
-  )
-  tick(1, { skill: true })
-  check(!p.action, '切人不能重置冷却并重复施法')
-  tick(Math.ceil(60 * Math.max(...p.cooldowns)) + 2)
-  check(!m.chill && !p.skill && p.cooldowns.every((n) => !n), '减速与全队技能冷却正常到期')
 }
 
 function archery(check) {
@@ -182,11 +177,9 @@ function archery(check) {
       tick
     } = practice(2, distance)
     tick(1, { attack: true })
-    tick(32)
-    tick(1, { hero: 1 })
-    tick(15)
+    tick(48)
     const inRange = distance < 18
-    if (inRange) check(p.index === 1 && m.hp === m.maxHp, '发箭后可排队换人，无需等到箭矢命中')
+    if (inRange) check(!p.action && m.hp === m.maxHp, '拉弓动作结束后远处的箭矢仍在飞行')
     tick(75)
     const hit = m.hp < m.maxHp
     check(hit === inRange, '弓手普攻 · ' + distance + ' 米' + (inRange ? '可命中' : '超出射程'))
@@ -227,9 +220,7 @@ function magic(check) {
   for (let i = 0; i < 240; i++) {
     const a = first.hp,
       b = second.hp
-    // Tag out after the first impact, as soon as the cast animation finishes.
-    const swap = hits.length > 0 && !p.action && p.index === 3
-    tick(1, swap ? { hero: 2 } : undefined)
+    tick(1, hits.length ? { y: -1 } : undefined)
     if (first.hp < a) hits.push('A')
     if (second.hp < b) hits.push('B')
     if (first.hp < a && hits.length === 1) {
@@ -238,8 +229,8 @@ function magic(check) {
     }
   }
   check(
-    hits.join('') === 'ABB' && p.index === 2 && p.cooldowns[3] > 0,
-    '星陨阵换人后仍在原位轰击，新进入者承受后两次'
+    hits.join('') === 'ABB' && p.z > 36 && p.skill > 0,
+    '法师后退时星陨阵仍在原位轰击，新进入者承受后两次'
   )
 }
 
@@ -308,11 +299,11 @@ function resetMagic(check) {
   g.respawn()
   g.started = false
   tick(180)
-  check(m.hp === m.maxHp && !p.skill && p.cooldowns.every((n) => !n), '重试清除未结束的星陨阵与角色冷却')
+  check(m.hp === m.maxHp && !p.skill, '重试清除未结束的星陨阵与角色冷却')
 }
 
 export function testParty(check) {
-  rotation(check)
+  careers(check)
   archery(check)
   magic(check)
   assassination(check)

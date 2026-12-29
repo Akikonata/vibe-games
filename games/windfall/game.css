@@ -111,6 +111,7 @@ button:active {
   transform-origin: left top;
 }
 #status {
+  pointer-events: auto;
   margin-left: var(--safe);
   display: flex;
   align-items: center;
@@ -161,90 +162,11 @@ button:active {
   background-size: 470%;
   background-position: center 2.3%;
 }
-#party {
-  display: flex;
-  width: fit-content;
-  gap: 14px;
-  margin: 16px 0 19px var(--safe);
-}
-#party button {
-  width: 47px;
-  height: 47px;
-  position: relative;
-  border: 2px solid #dbc497;
-  border-radius: 50%;
-  background: #232d36;
-  box-shadow:
-    0 2px 5px #0d182b9e,
-    0 0 0 1px #4a3726;
-  transition: transform 140ms;
-}
-#party .portrait {
-  border-color: #252625;
-}
-#party b {
-  position: absolute;
-  bottom: -7px;
-  right: -2px;
-  background: #162834;
-  color: #ffedc3;
-  text-shadow: none;
-  border: 1px solid #eed2a0;
-  border-radius: 50%;
-  font: 600 12px/17px system-ui;
-  width: 19px;
-}
-#party button[aria-pressed='true'] {
-  transform: scale(1.09);
-  border-color: #ffe09b;
-  box-shadow:
-    0 0 0 1px #513e19,
-    0 0 0 3px #ffdc88,
-    0 0 11px 3px #ffc358b5;
-}
-#party [aria-pressed='true'] b {
-  background: #ffe096;
-  color: #392916;
-}
-#party button span {
-  position: absolute;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  inset: 0;
-  border-radius: inherit;
-  color: #fff7df;
-  font: bold 18px Georgia;
-  background: #0c172ba8;
-}
-#party button span:after {
-  content: 's';
-  font-size: 12px;
-}
 #job {
   color: #fff2cd;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-}
-#face span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  position: absolute;
-  bottom: -5px;
-  left: 13px;
-  line-height: 16px;
-  width: 53px;
-  font: 600 11px Arial;
-  border: 1px solid #dfba7e;
-  color: #ffe3a6;
-  background: #273036;
-  border-radius: 4px;
-}
-#face svg {
-  width: 16px;
 }
 #status section {
   width: 235px;
@@ -319,6 +241,7 @@ button:active {
   background: #ffce62;
 }
 #quest {
+  margin-top: 16px;
   display: flex;
   align-items: center;
   width: 371px;
@@ -340,6 +263,7 @@ button:active {
   background: linear-gradient(90deg, #312047e6, #37244bbf 58%, transparent);
 }
 #quest[data-kind='warden'] {
+  width: 337px;
   --gold: #ffdc8d;
   background: linear-gradient(90deg, #371a2ae6, #42212ed4 58%, transparent);
 }
@@ -370,7 +294,7 @@ button:active {
 #quest b:empty {
   display: none;
 }
-aside {
+:where(#hud) aside {
   position: absolute;
   right: max(30px, env(safe-area-inset-right));
   top: max(30px, env(safe-area-inset-top));
@@ -380,11 +304,11 @@ aside {
   transform: scale(var(--sc));
   transform-origin: right top;
 }
-nav {
+:where(#hud) nav {
   display: flex;
   gap: 13px;
 }
-nav button,
+:where(#hud) nav button,
 #map,
 #actions button,
 #stick {
@@ -399,11 +323,11 @@ nav button,
   border: 1.5px solid #fce1ade6;
   background: linear-gradient(155deg, #314653ca, #152031eb);
 }
-nav button {
+:where(#hud) nav button {
   width: 41px;
   height: 41px;
 }
-nav svg {
+:where(#hud) nav svg {
   width: 22px;
 }
 #map {
@@ -476,7 +400,9 @@ nav svg {
   padding: 0 2px 0.2em;
 }
 #bossName {
-  font: bold 1.7em/1.3 'Songti SC', serif;
+  font:
+    bold 1.7em/1.3 'Songti SC',
+    serif;
   letter-spacing: 0.15em;
   text-indent: 0.15em;
 }
@@ -496,7 +422,9 @@ nav svg {
 }
 #bossPct {
   justify-self: end;
-  font: bold 1.15em Georgia, serif;
+  font:
+    bold 1.15em Georgia,
+    serif;
 }
 #boss .bar {
   height: 0.95em;
@@ -833,15 +761,59 @@ kbd,
   color: #f6d091;
 }
 #dialog p {
+  text-wrap: balance;
   font-size: 14px;
   line-height: 1.95;
 }
-#dialog p.heroHelp {
-  padding-block: 6px;
-  font-size: 13px;
-  line-height: 1.65;
+#dialog .heroHelp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 14px;
+  line-height: 1.68;
+  background: linear-gradient(90deg, #e5ba680e, #e5ba681a, #e5ba680e);
+}
+.heroHelp strong {
+  font:
+    bold 20px 'Songti SC',
+    serif;
   color: var(--gold);
-  background: #f1d49d0c;
+}
+.heroHelp .portrait {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  box-shadow:
+    0 0 0 2px #1a272b,
+    0 0 0 3px #e2bf78bb;
+}
+.heroHelp span {
+  color: #b9d4d2;
+  font-size: 13px;
+}
+.journey {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 16px 0;
+  font-size: 13px;
+}
+.journey div + div {
+  border-left: 1px solid #d8bd763d;
+}
+.journey dd {
+  margin: 4px 0 0;
+  font:
+    600 17px Georgia,
+    serif;
+  color: var(--gold);
+}
+#saveNote {
+  color: #a4e3d3;
+  font-size: 13px;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
 }
 .help {
   display: grid;
@@ -858,14 +830,16 @@ kbd,
   font-weight: 500;
   color: var(--gold);
 }
-footer {
+:where(#hud) footer {
   display: flex;
   justify-content: center;
   gap: 13px;
-  margin: 23px 0 4px;
+  margin: 14px 0 4px;
 }
-footer button {
-  padding: 10px 23px;
+:where(#hud) footer button {
+  padding: 10px clamp(5px, 2vw, 14px);
+  font-size: 14px;
+  white-space: nowrap;
   border: 1px solid #d3ad6e;
   border-radius: 3px;
   font-weight: 600;
@@ -889,10 +863,10 @@ footer button {
     --safe: 18px;
   }
   #team,
-  aside {
+  :where(#hud) aside {
     top: 20px;
   }
-  aside {
+  :where(#hud) aside {
     right: 20px;
   }
   #actions {
@@ -915,27 +889,14 @@ footer button {
   #keys {
     gap: 13px;
   }
-  aside {
+  :where(#hud) aside {
     gap: 15px;
   }
-  nav {
+  :where(#hud) nav {
     gap: 10px;
   }
   #team {
     top: max(15px, env(safe-area-inset-top));
-  }
-  #party {
-    margin-block: 14px;
-    gap: 12px;
-  }
-  #party button {
-    width: 50px;
-    height: 50px;
-  }
-  #party b {
-    width: 22px;
-    font-size: 14px;
-    line-height: 20px;
   }
   #quest {
     width: 349px;
@@ -973,7 +934,6 @@ footer button {
 @media (pointer: coarse), (max-width: 670px) {
   #keys,
   .help,
-  #face span b,
   #map small,
   #actions b {
     display: none;
@@ -1028,14 +988,6 @@ footer button {
   #actions {
     bottom: max(28px, env(safe-area-inset-bottom));
   }
-  #face span {
-    width: 32px;
-    left: 23px;
-    bottom: -6px;
-  }
-  #face svg {
-    width: 23px;
-  }
 }
 @media (max-width: 670px) {
   :root {
@@ -1048,14 +1000,7 @@ footer button {
     gap: 8px;
     white-space: nowrap;
   }
-  #party {
-    gap: 11px;
-  }
-  #party button {
-    width: 48px;
-    height: 48px;
-  }
-  aside {
+  :where(#hud) aside {
     right: 14px;
     top: 20px;
   }
@@ -1063,7 +1008,7 @@ footer button {
     width: 131px;
     height: 131px;
   }
-  nav {
+  :where(#hud) nav {
     position: absolute;
     right: 0;
     top: 175px;
@@ -1097,6 +1042,33 @@ footer button {
     font-size: 13px;
   }
 }
+@media (max-height: 690px) {
+  #dialog:not(.large) {
+    padding-block: 16px;
+  }
+  #dialog:not(.large) small {
+    display: none;
+  }
+  #dialog:not(.large) h1 {
+    font-size: 24px;
+    margin: 0 0 10px;
+  }
+  #dialog:not(.large) p {
+    line-height: 1.5;
+    margin: 9px 0;
+  }
+  .help {
+    font-size: 13px;
+    padding: 8px 14px;
+    gap: 5px;
+  }
+  .journey {
+    margin: 10px 0;
+  }
+  #saveNote {
+    margin-top: 8px;
+  }
+}
 @media (max-height: 520px) {
   #stick {
     width: 94px;
@@ -1105,15 +1077,37 @@ footer button {
   #dialog {
     padding: 14px 23px;
   }
-  #dialog p {
+  #dialog:not(.large) p {
     margin: 6px 0;
     font-size: 12px;
   }
-  #dialog h1 {
+  #dialog:not(.large) h1 {
     font-size: 20px;
-    margin: 4px;
+    margin: 0 0 4px;
   }
-  footer {
+  #dialog .heroHelp {
+    padding: 5px 12px;
+    line-height: 1.4;
+    font-size: 12px;
+  }
+  .heroHelp .portrait {
+    width: 48px;
+    height: 48px;
+  }
+  .heroHelp strong {
+    font-size: 16px;
+  }
+  .journey {
+    margin: 9px 0;
+  }
+  .journey dd {
+    font-size: 15px;
+    margin-top: 1px;
+  }
+  #saveNote {
+    margin-top: 7px;
+  }
+  :where(#hud) footer {
     margin-top: 11px;
   }
   #dialog small {
@@ -1124,10 +1118,6 @@ footer button {
   }
 }
 
-#dialog footer button {
-  padding-inline: 14px;
-  font-size: 14px;
-}
 #codex {
   position: fixed;
   inset: 0;
@@ -1559,11 +1549,14 @@ footer button {
   #team {
     top: 9px;
   }
-  #party {
-    margin-block: 10px 13px;
-  }
   #dialog:not(.large) {
     width: min(510px, 93vw);
+  }
+  #dialog:not(.large) .heroHelp {
+    justify-content: center;
+  }
+  #dialog:not(.large) footer button {
+    padding-block: 8px;
   }
   #toast {
     width: max-content;
@@ -1576,14 +1569,11 @@ footer button {
     letter-spacing: 0;
   }
   #quest {
+    margin-top: 10px;
     padding-block: 4px;
   }
   #quest span {
     margin-top: 2px;
-  }
-  #dialog p.heroHelp {
-    padding-block: 2px;
-    font-size: 12px;
   }
 }
 @media (max-width: 700px) {
@@ -1632,10 +1622,75 @@ footer button {
   }
   #dialog footer button {
     font-size: 13px;
-    padding-inline: 10px;
   }
-  footer {
+  #dialog .heroHelp {
+    padding: 9px;
+    gap: 13px;
+    font-size: 13px;
+  }
+  .heroHelp .portrait {
+    width: 54px;
+    height: 54px;
+  }
+  .heroHelp span {
+    font-size: 12px;
+  }
+  :where(#hud) footer {
     gap: 7px;
+  }
+}
+@media (max-width: 375px) {
+  #dialog footer button {
+    padding-inline: 5px;
+  }
+  #dialog .heroHelp {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .heroHelp .portrait {
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (max-height: 354px) and (orientation: landscape) {
+  #dialog:not(.large) {
+    padding-block: 10px;
+  }
+  #dialog:not(.large) .heroHelp {
+    padding-block: 4px;
+  }
+  #dialog:not(.large) .heroHelp span {
+    display: none;
+  }
+  #dialog:not(.large) footer {
+    margin: 7px auto 2px;
+  }
+  .journey {
+    margin: 6px 0;
+  }
+  .journey div {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: baseline;
+  }
+}
+@media (min-width: 671px) and (max-height: 530px) and (pointer: fine) {
+  #dialog:not(.large):has(.help) {
+    width: min(720px, 95vw);
+  }
+  #details:has(.help) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .help {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-content: center;
+    border-block: 0;
+    border-left: 1px solid #d8bd763d;
+    padding-right: 0;
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {

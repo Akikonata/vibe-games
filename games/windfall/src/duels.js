@@ -78,14 +78,17 @@ export function createDuels(scene, g, fx, sfx, ui, damage, monster) {
     sfx('awaken')
     ui.notice(m.name + ' · ' + (arrival ? '击败首领，点亮风印' : '二阶段觉醒'))
   }
-  function spawn(i) {
+  function spawn(i, restored = false) {
     if (bySite[i]) return
     const { x, z } = sites[i]
     const m = monster(specs[i], x, z - 2.35, i)
     m.warden = true
     m.fields = []
     bySite[i] = m
-    awaken(m, 1)
+    if (restored) {
+      m.stage = 1
+      m.round = 0
+    } else awaken(m, 1)
   }
   function burst(m, at, radius, sound) {
     fx.flash(at.x, ground(at) + 0.65, at.z, m.tint, 3.9)
