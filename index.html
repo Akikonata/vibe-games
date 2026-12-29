@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Vibe Games · 纯 HTML5 休闲游戏馆</title>
-  <link rel="stylesheet" href="styles/portal.css?v=20261229" />
+  <link rel="stylesheet" href="styles/portal.css?v=windfall-hunt1" />
 </head>
 <body>
   <div class="portal-shell">
@@ -16,16 +16,16 @@
 
     <main class="games-grid">
       <article class="game-card card-windfall">
-        <button type="button" class="card-cover" id="windfall-play" aria-label="观看逐风遗迹试玩视频"
+        <button type="button" class="card-cover" id="windfall-play" aria-label="观看逐风遗迹十种异兽实战"
                 aria-haspopup="dialog" aria-controls="windfall-preview">
           <img src="games/windfall/assets/cover.jpg" alt="" class="cover-photo" />
-          <span class="cover-pill">3D 动作冒险 · 自由探索</span>
+          <span class="cover-pill">逐风遗迹 · 新增 10 种异兽</span>
           <span class="preview-label">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
               <circle cx="12" cy="12" r="11" />
               <path d="M9.5 6.9 17 12l-7.5 5.1Z" fill="#fff9e9" />
             </svg>
-            观看试玩
+            观看异兽实战
           </span>
         </button>
         <a class="card-body" href="games/windfall/" aria-label="进入逐风遗迹">
@@ -33,7 +33,7 @@
             <h2 class="card-title">逐风遗迹</h2>
             <span class="card-en">Windfall</span>
           </div>
-          <p class="card-desc">在风眠原切换两名剑士，穿过金色草海寻找古代宝箱。按任意顺序挑战三座遗迹的守卫，点亮风印，唤醒日轮圣殿中的焚日巨像。</p>
+          <p class="card-desc">侧闪躲过蛮牛冲锋，跳过巨人的冰环。打开地图（M）追踪十种异兽，翻开图鉴（C）看招拆招。点亮三座遗迹的风印，挑战焚日巨像。</p>
           <div class="card-tags">
             <span>Three.js</span>
             <span>OpenGame GCD</span>
@@ -160,28 +160,38 @@
 
   <dialog id="windfall-preview" aria-labelledby="preview-title">
     <header>
-      <h2 id="preview-title">逐风遗迹 <span>试玩视频</span></h2>
+      <h2 id="preview-title">逐风遗迹 <span>实机试玩</span></h2>
       <a href="games/windfall/">进入游戏 ↗</a>
       <button type="button" id="windfall-close" aria-label="关闭试玩视频" autofocus>×</button>
     </header>
+    <nav aria-label="选择试玩片段">
+      <button type="button" aria-pressed="true" data-clip="hunts">十种异兽 · 0:40</button>
+      <button type="button" aria-pressed="false" data-clip="gameplay">初版通关 · 0:42</button>
+    </nav>
     <video controls playsinline preload="none" aria-label="逐风遗迹实机试玩"
-           poster="games/windfall/assets/cover.jpg" data-src="games/windfall/assets/gameplay.mp4"></video>
+           poster="games/windfall/assets/cover.jpg"></video>
   </dialog>
 
   <script>
     const preview = document.getElementById('windfall-preview')
     const player = preview.querySelector('video')
-    document.getElementById('windfall-play').addEventListener('click', () => {
+    const clips = preview.querySelectorAll('[data-clip]')
+    function watch(button) {
+      const url = 'games/windfall/assets/' + button.dataset.clip + '.mp4'
       if (!preview.showModal) {
-        location.href = player.dataset.src
+        location.href = url
         return
       }
-      preview.showModal()
-      player.src = player.dataset.src
+      if (!preview.open) preview.showModal()
+      for (const clip of clips) clip.setAttribute('aria-pressed', String(clip === button))
+      player.setAttribute('aria-label', '逐风遗迹 · ' + button.textContent)
+      if (player.getAttribute('src') !== url) player.src = url
       player.play().catch(() => {
         // Native controls remain available when the browser requires a second tap.
       })
-    })
+    }
+    for (const clip of clips) clip.addEventListener('click', () => watch(clip))
+    document.getElementById('windfall-play').addEventListener('click', () => watch(clips[0]))
     document.getElementById('windfall-close').addEventListener('click', () => preview.close())
     preview.addEventListener('click', event => {
       if (event.target === preview) preview.close()

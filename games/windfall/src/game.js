@@ -1,44 +1,13 @@
 import { actor } from './actors.js'
 import { effects, makeCache } from './fx.js'
 import { height, blocks, sites, radius } from './land.js'
+import { dist, facing, turn, ground, move, constrain, clearShot } from './space.js'
+import { beasts } from './bestiary.js'
+import { createHunt } from './hunt.js'
 
-const { min, max, abs, sin, cos, hypot, atan2, PI } = Math
-const dist = (a, b) => hypot(a.x - b.x, a.z - b.z)
-const facing = (a, b) => atan2(b.x - a.x, b.z - a.z)
-const turn = (a, b, t) => a + atan2(sin(b - a), cos(b - a)) * min(1, t)
-const ground = (a) => height(a.x, a.z)
-const move = (a, yaw, d) => {
-  a.x += sin(yaw) * d
-  a.z += cos(yaw) * d
-}
-function constrain(a) {
-  for (const b of blocks) {
-    const r = a.r + b.r,
-      dx = a.x - b.x,
-      dz = a.z - b.z
-    if (abs(dx) > r || abs(dz) > r) continue
-    const d = hypot(dx, dz)
-    if (d < r) move(a, facing(b, a), r - d)
-  }
-  const d = hypot(a.x, a.z)
-  if (d > radius) {
-    a.x *= radius / d
-    a.z *= radius / d
-  }
-}
-function clearShot(a, b) {
-  const vx = b.x - a.x,
-    vz = b.z - a.z,
-    l = vx * vx + vz * vz
-  for (const o of blocks) {
-    const x = o.x - a.x,
-      z = o.z - a.z,
-      f = x * vx + z * vz
-    if (f > 0 && f < l && (x * vz - z * vx) ** 2 < o.r * o.r * l) return false
-  }
-  return true
-}
+const { min, max, sin, cos, hypot, atan2, PI } = Math
 const classes = {
+  ...beasts,
   imp: { name: '荒原地精', hp: 66, r: 0.4, scale: 0.95, speed: 3.1, reach: 1.92, attack: 10 },
   elder: { name: '枯枝树灵', hp: 138, r: 0.57, scale: 1.45, speed: 2, reach: 2.45, attack: 15 },
   magma: { name: '焚日巨像', hp: 760, r: 1.1, scale: 2.43, speed: 2.6, reach: 3.75, attack: 24 }
@@ -122,7 +91,6 @@ export function createGame(scene, sound, ui) {
       key,
       site,
       boss,
-      home: { x, z },
       id: mobs.length,
       maxHp: base.hp,
       action: null,
@@ -134,6 +102,7 @@ export function createGame(scene, sound, ui) {
       model: actor(scene, key, base.scale)
     }
     constrain(m)
+    m.home = { x: m.x, z: m.z }
     mobs.push(m)
     return m
   }
@@ -146,17 +115,20 @@ export function createGame(scene, sound, ui) {
     monster('imp', x + 3.1, z - 1.6, i)
   }
   for (const [x, z] of [
-    [-16, 16],
-    [19, 13],
-    [42, -11],
+    [-36, 30],
+    [37, 27],
+    [48, 7],
     [-39, -22],
     [-12, -24],
-    [13, -22],
+    [34, -31],
     [-7, 49],
-    [18, 37]
+    [27, 42]
   ]) {
     monster(z < -15 ? 'elder' : 'imp', x, z)
   }
+  for (const [key, spec] of Object.entries(beasts)) monster(key, ...spec.spawn)
+  const totalHunts = Object.keys(beasts).length
+  const hunt = createHunt(scene, g, fx, sfx, ui, damage)
   const boss = monster('magma', 0, -38, 3)
   const unlocked = () => g.active.slice(0, 3).every(Boolean)
   const tint = () => (p.index ? 0x96eaff : 0xffcf54)
@@ -177,6 +149,7 @@ export function createGame(scene, sound, ui) {
     sfx('heal')
   }
   function kill(m) {
+    if (m.skill) hunt.cancel(m)
     m.mark?.remove()
     m.mark = null
     m.aggro = false
@@ -188,6 +161,18 @@ export function createGame(scene, sound, ui) {
     m.model.play('death', 1.03)
     fx.bits(m.x, ground(m) + 1, m.z, 0xffb326, 36, 1.15)
     xp(m.key === 'imp' ? 1 : 2)
+    if (m.skill) {
+      const count = mobs.filter((v) => v.skill && !v.hp).length
+      if (count % 2 === 0) p.potions++
+      ui.notice(
+        (count === totalHunts ? '异兽狩猎完成' : m.name + ' 已击败') +
+          ' · ' +
+          count +
+          ' / ' +
+          totalHunts +
+          (count % 2 ? '' : '　药剂 +1')
+      )
+    }
     if (m.site >= 0 && mobs.every((v) => v.site !== m.site || !v.hp)) {
       g.active[m.site] = true
       const loc = sites[m.site]
@@ -222,7 +207,14 @@ export function createGame(scene, sound, ui) {
     sfx('slash')
     for (const m of mobs) {
       const d = dist(p, m)
-      if (!m.hp || d > r + m.r || (!a.wide && cos(p.yaw - facing(p, m)) < -0.12) || !clearShot(p, m)) continue
+      if (
+        !m.hp ||
+        m.lift > 1.25 ||
+        d > r + m.r ||
+        (!a.wide && cos(p.yaw - facing(p, m)) < -0.12) ||
+        !clearShot(p, m)
+      )
+        continue
       if (m.boss && !unlocked()) {
         ui.notice('巨像被封印 · 先点亮三处风印')
         continue
@@ -240,6 +232,11 @@ export function createGame(scene, sound, ui) {
       if (!m.hp) {
         kill(m)
         continue
+      }
+      if (m.action?.interruptible) {
+        hunt.cancel(m)
+        ui.notice(m.name + ' · 施法中断')
+        m.cd = 1.4
       }
       if (!m.boss && !m.action) {
         m.action = { move: 'hit', duration: 0.28, time: 0 }
@@ -265,6 +262,7 @@ export function createGame(scene, sound, ui) {
       ending = 1.1
       sfx('lost')
     }
+    return true
   }
   function respawn() {
     if (g.phase !== 'lost') return
@@ -288,12 +286,22 @@ export function createGame(scene, sound, ui) {
       jumpY: 0
     })
     Object.assign(g.cam, { yaw: 0, pitch: 0.134, zoom: 4.76 })
+    hunt.reset()
     for (const b of bolts) fx.release(b.obj)
     bolts.length = 0
     for (const m of mobs)
       if (m.hp) {
         m.mark?.remove()
-        Object.assign(m, { ...m.home, action: null, mark: null, aggro: false, cd: 0.5, hp: m.maxHp })
+        Object.assign(m, {
+          ...m.home,
+          action: null,
+          mark: null,
+          aggro: false,
+          cd: 0.5,
+          hp: m.maxHp,
+          chill: 0,
+          hit: 0
+        })
       }
     g.phase = 'play'
     ui.notice('回到风眠原 · 已保留等级和风印')
@@ -441,6 +449,7 @@ export function createGame(scene, sound, ui) {
     }
   }
   function enemy(m, dt, d) {
+    if (m.skill) return hunt.enemy(m, dt, d)
     if (m.boss && !unlocked()) return 'lurk'
     m.cd -= dt
     if (d < (m.boss ? 15 : m.key === 'imp' ? 8.5 : 11) && g.started) m.aggro = true
@@ -532,6 +541,10 @@ export function createGame(scene, sound, ui) {
       model.group.visible = m.dead < 1.18 && (d < 38 || m.boss)
       if (!model.group.visible) {
         if (m.dead) m.dead = 2
+        else if (m.skill && (m.action || m.aggro)) {
+          hunt.cancel(m)
+          Object.assign(m, m.home, { aggro: false })
+        }
         if (m.mark) {
           m.mark.remove()
           m.mark = null
@@ -543,10 +556,11 @@ export function createGame(scene, sound, ui) {
       else if (p.hp > 0 && !ending) {
         const idle = enemy(m, dt, d)
         if (idle) model.play(idle)
-        if (d < m.r + p.r && p.action?.move !== 'dash') move(p, facing(m, p), m.r + p.r - d)
+        const overlap = m.r + p.r - dist(m, p)
+        if (overlap > 0 && !m.phasing && p.action?.move !== 'dash') move(p, facing(m, p), overlap)
         for (const n of mobs) {
           if (n.id >= m.id) break
-          if (!n.hp) continue
+          if (!n.hp || m.phasing || n.phasing) continue
           const space = m.r + n.r + 0.26 - dist(n, m)
           if (space > 0) {
             move(m, facing(n, m), space * 0.55)
@@ -560,9 +574,11 @@ export function createGame(scene, sound, ui) {
         dt,
         g.time,
         m.hit * 5,
-        m.action?.impact && !m.action.fired ? m.action.time / m.action.impact : 0
+        m.action?.impact && !m.action.fired ? m.action.time / m.action.impact : 0,
+        m.lift || 0
       )
     }
+    if (!ending && p.hp > 0) hunt.step(dt)
     constrain(p)
     p.model.group.position.set(p.x, ground(p), p.z)
     p.model.group.rotation.y = p.yaw

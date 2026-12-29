@@ -1,6 +1,14 @@
 import { height, sites, path, radius } from './land.js'
+import { beasts } from './bestiary.js'
 
 const tau = Math.PI * 2
+const species = Object.keys(beasts)
+
+export function hunts(g) {
+  const enemy = new Map(g.mobs.map((m) => [m.key, m]))
+  return species.map((key) => enemy.get(key))
+}
+
 // Rasterize the same height field used by collision, so every road on the chart is walkable.
 export function atlas() {
   const chart = document.createElement('canvas')
@@ -36,7 +44,7 @@ export function atlas() {
     c.arc((x + 80) * 4, (z + 80) * 4, Math.random() * 6 + 1, 0, tau)
     c.fill()
   }
-  return function draw(canvas, g, full = false) {
+  return function draw(canvas, g, full = false, target = null) {
     const c = canvas.getContext('2d'),
       p = g.p
     const r = canvas.width / 2,
@@ -84,8 +92,22 @@ export function atlas() {
     c.arc(0, 0, full ? 16 : 36, -2.29, -0.85)
     c.fill()
     c.restore()
+    if (target?.hp) {
+      c.save()
+      c.beginPath()
+      c.moveTo(...point(p))
+      c.lineTo(...point(target, !full))
+      c.strokeStyle = '#153735a6'
+      c.lineWidth = full ? 1.9 : 4
+      c.stroke()
+      c.setLineDash(full ? [2, 1.5] : [5, 3])
+      c.strokeStyle = '#8afffb'
+      c.lineWidth *= 0.57
+      c.stroke()
+      c.restore()
+    }
     for (const m of g.mobs)
-      if (m.hp && !m.boss && (full || Math.hypot(m.x - p.x, m.z - p.z) < 30)) {
+      if (m.hp && !m.boss && !beasts[m.key] && (full || Math.hypot(m.x - p.x, m.z - p.z) < 30)) {
         c.beginPath()
         c.arc(...point(m), full ? 1.32 : 3.4, 0, tau)
         c.fillStyle = m.aggro ? '#ff3c1b' : '#e34827'
@@ -115,6 +137,14 @@ export function atlas() {
         c.fillRect(-1, -1, 2, 3)
         c.restore()
       }
+    const enemies = hunts(g)
+    // Beside chests and on top of the player there may be no room for a number.
+    const occupied = []
+    if (full) {
+      occupied.push([...point(p), 13])
+      for (const cache of g.caches) if (!cache.open) occupied.push([...point(cache), 10])
+      for (const site of sites) occupied.push([...point(site), 11])
+    }
     sites.forEach((a, i) => {
       if (!full && i === 3 && g.active.filter(Boolean).length < 3 && Math.hypot(p.x - a.x, p.z - a.z) > 39)
         return
@@ -145,13 +175,67 @@ export function atlas() {
         1.7
       )
       if (full) {
+        const nearLabel = enemies.some(
+          (m) => m?.hp && Math.abs(m.x - a.x) < 10 && Math.abs(m.z - a.z + 7) < 4
+        )
+        const y = nearLabel ? 25 : -15
+        const [sx, sz] = point(a)
+        occupied.push([sx, sz + (y - 3) * k, 12])
         c.font = 'bold 8px sans-serif'
         c.textAlign = 'center'
         c.lineWidth = 2.2
         c.strokeStyle = '#302e20'
-        c.strokeText(a.name, 0, -15)
+        c.strokeText(a.name, 0, y)
         c.fillStyle = '#fffae3'
-        c.fillText(a.name, 0, -15)
+        c.fillText(a.name, 0, y)
+      }
+      c.restore()
+    })
+    enemies.forEach((m, i) => {
+      if (!m?.hp || (!full && m !== target && Math.hypot(m.x - p.x, m.z - p.z) > 34)) return
+      c.save()
+      const [x, y] = point(m, !full)
+      c.translate(x, y)
+      if (full) {
+        place: for (const length of [0, 9, 14, 19]) {
+          for (let j = 0; j < 12; j++) {
+            const dx = length * Math.sin((j * tau) / 12),
+              dy = -length * Math.cos((j * tau) / 12)
+            if (occupied.some(([a, b, r]) => Math.hypot(a - x - dx, b - y - dy) < r)) continue
+            occupied.push([x + dx, y + dy, 11])
+            if (length > 0) {
+              c.beginPath()
+              c.moveTo(0, 0)
+              c.lineTo(dx, dy)
+              c.strokeStyle = '#62233b'
+              c.lineWidth = 1.1
+              c.stroke()
+              c.translate(dx, dy)
+            }
+            break place
+          }
+        }
+      }
+      const chosen = target === m
+      if (chosen) {
+        c.beginPath()
+        c.arc(0, 0, full ? 6.3 : 10.5, 0, tau)
+        c.strokeStyle = '#8afffb'
+        c.lineWidth = full ? 1.25 : 2.65
+        c.stroke()
+      }
+      c.beginPath()
+      c.arc(0, 0, full ? 4.45 : 5.6, 0, tau)
+      c.fillStyle = chosen ? '#8afffb' : full ? '#6f2042' : '#dd3860'
+      c.fill()
+      c.lineWidth = full ? 0.57 : 1.3
+      c.strokeStyle = chosen ? '#153735' : '#ffedb2'
+      c.stroke()
+      if (full) {
+        c.textAlign = 'center'
+        c.font = 'bold 6px sans-serif'
+        c.fillStyle = chosen ? '#153735' : '#fff2cf'
+        c.fillText(i + 1, 0, 2.12)
       }
       c.restore()
     })

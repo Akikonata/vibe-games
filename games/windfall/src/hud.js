@@ -1,7 +1,8 @@
 import { Vector3 } from 'three'
 import { height, sites } from './land.js'
 import { icon } from './icons.js'
-import { atlas } from './map.js'
+import { atlas, hunts } from './map.js'
+import { beasts } from './bestiary.js'
 
 const el = (id) => document.getElementById(id)
 const actions = [
@@ -28,6 +29,7 @@ function markup() {
     </section>
   </header>
   <button id="quest" data-cmd="map">${icon('seal')}<div><strong id="questName">遗迹的回响</strong><div><span id="objective">点亮三处风印</span><b id="count"></b></div></div></button>
+  <button id="hunt" data-cmd="map" hidden><i>↑</i><span></span></button>
   <aside>
     <nav>
       <button data-cmd="sound" id="sound" title="开关声音" aria-label="开关声音">${icon('sound')}</button>
@@ -38,7 +40,7 @@ function markup() {
     </button>
   </aside>
   <div id="boss" hidden>焚日巨像<div class="bar"><div id="bossHP"></div></div></div>
-  <div id="keys"><span><kbd>W A S D</kbd> 移动</span><span>${icon('mouse')}拖动视角</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>F</kbd> 锁定</span></div>
+  <div id="keys"><span><kbd>W A S D</kbd> 移动</span><span>${icon('mouse')}拖动视角</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>F</kbd> 锁定</span><button data-cmd="map"><kbd>M</kbd> 追踪</button><button data-cmd="book"><kbd>C</kbd> 图鉴</button></div>
   <div id="stick"><i></i></div>
   <div id="actions">${actions
     .map(
@@ -52,7 +54,7 @@ function markup() {
   <div id="toast"></div>
   <div id="veil" hidden><section id="dialog">
     <small>W I N D F A L L</small><h1 id="heading"></h1><div id="details"></div>
-    <footer><button data-cmd="resume" id="resume">继续探索</button><button data-cmd="book" id="book">动作对照</button><button data-cmd="restart" id="restart">重新开始</button></footer>
+    <footer><button data-cmd="resume" id="resume">继续探索</button><button data-cmd="book" id="book">异兽图鉴</button><button data-cmd="restart" id="restart">重新开始</button></footer>
   </section></div>`
 }
 
@@ -68,7 +70,8 @@ export function hud() {
   let timer = 0,
     lastPortrait = -1,
     prev = 'play',
-    lastMap = -1
+    lastMap = -1,
+    target = null
   function number(a, value, type) {
     const node = document.createElement('strong')
     node.className = 'num ' + type
@@ -78,7 +81,7 @@ export function hud() {
       node,
       x: a.x + (Math.random() - 0.5) * 0.64,
       z: a.z,
-      y: height(a.x, a.z) + (a.scale || 1) * 1.53,
+      y: height(a.x, a.z) + (a.scale || 1) * 1.53 + (a.lift || 0),
       life: 0
     })
   }
@@ -99,6 +102,37 @@ export function hud() {
         Math.round(((1 - vec.y) * innerHeight) / 2 + off) +
         'px) translate(-50%,-100%)'
     return visible
+  }
+  function showMap(g) {
+    const monsters = hunts(g)
+    const panel = el('quarry')
+    el('hunted').textContent = '击败 ' + monsters.filter((m) => !m.hp).length + ' / ' + monsters.length
+    panel.innerHTML = monsters
+      .map(
+        (m, i) =>
+          `<button data-hunt="${i}" ${m.hp ? '' : 'disabled'} title="${m.hp ? beasts[m.key].hint : '已击败'}">
+        <b>${i + 1}</b>${m.name}<span>${m.hp ? beasts[m.key].skill : '已击败'}</span>
+      </button>`
+      )
+      .join('')
+    function select() {
+      panel.querySelectorAll('button').forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(monsters[i] === target))
+      })
+      el('trail').textContent = target
+        ? target.name + ' · ' + beasts[target.key].hint
+        : '选择名字可追踪异兽，再点一次取消'
+      drawMap(el('world'), g, true, target)
+      lastMap = -1
+    }
+    panel.onclick = (e) => {
+      const button = e.target.closest('[data-hunt]')
+      if (!button || button.disabled) return
+      const m = monsters[Number(button.dataset.hunt)]
+      target = m === target ? null : m
+      select()
+    }
+    select()
   }
   function overlay(g) {
     const phase = g.phase
@@ -127,19 +161,27 @@ export function hud() {
       '　·　等级 ' +
       g.p.level
     el('details').innerHTML = {
-      map: `<canvas id="world" width="960" height="960"></canvas><p>金色菱形为风印，红点为敌人，方形为宝箱。</p>`,
-      paused: `<p>击败各遗迹的三名守卫，点亮风印。<br>三印齐明，前往北方日轮圣殿挑战焚日巨像。</p>
+      map: `<div id="survey">
+        <div><canvas id="world" width="960" height="960"></canvas>
+          <div class="mapkey"><span>◆ 风印</span><span>● 敌人</span><span>■ 宝箱</span></div>
+        </div>
+        <section><h2>异兽追踪 <b id="hunted"></b></h2>
+          <div id="quarry"></div>
+          <div id="trail" aria-live="polite"></div>
+        </section>
+      </div>`,
+      paused: `<p>击败守卫点亮三座遗迹，前往北方挑战焚日巨像。<br>全图可追踪十种异兽，每击败两只可获得一瓶药剂。</p>
         <div class="help"><div>移动 / 转动视角<b>WASD / 鼠标拖动</b></div>
         <div>三段连击<b>按住 J 或连续点击</b></div><div>翻滚 / 跳跃<b>Shift / 空格</b></div>
         <div>风暴斩 / 药剂<b>E / Q</b></div><div>切换剑士 / 锁定<b>Tab / F</b></div>
-        <div>地图 / 动作对照 / 暂停<b>M / C / Esc</b></div></div>
-        <p class="mobileHelp">左摇杆移动，拖动画面转向。按住剑图标连击，点头像切换剑士。点击小地图查看全图。</p>
+        <div>地图 / 异兽图鉴 / 暂停<b>M / C / Esc</b></div></div>
+        <p class="mobileHelp">左摇杆移动，拖动画面转向。按住剑图标连击，点头像切换剑士。点小地图可追踪异兽，图鉴中可查看招式。</p>
         <p>${summary}</p>`,
       lost: '<p>风印、宝箱和等级将保留。<br>红圈亮起后翻滚，可以躲开重击。</p>',
       won: `<p>巨像已倒下，圣殿再次迎来长风。</p><p>${summary}<br>用时 ${Math.floor(g.elapsed / 60)} 分 ${Math.floor(g.elapsed % 60)} 秒</p>`,
       confirm: '<p>本次探索的风印、等级和宝箱进度将清空。</p>'
     }[phase]
-    if (map) drawMap(el('world'), g, true)
+    if (map) showMap(g)
   }
   function update(g, camera, dt) {
     if (prev !== g.phase) {
@@ -196,9 +238,18 @@ export function hud() {
       mask.textContent = secs > 0 ? secs.toFixed(1) : ''
     }
     el('lock').classList.toggle('locked', !!g.lock)
+    if (target && !target.hp) target = null
+    el('hunt').hidden = !target
+    if (target) {
+      const dx = target.x - p.x,
+        dz = target.z - p.z
+      const meters = Math.round(Math.hypot(dx, dz))
+      el('hunt').firstChild.style.transform = 'rotate(' + (Math.atan2(dx, -dz) - g.cam.yaw) + 'rad)'
+      el('hunt').lastChild.textContent = target.name + '　' + meters + ' 米'
+    }
     if (g.time - lastMap > 0.045) {
       lastMap = g.time
-      drawMap(el('radar'), g)
+      drawMap(el('radar'), g, false, target)
     }
     for (const m of g.mobs) {
       let node = labels[m.id]
@@ -210,11 +261,16 @@ export function hud() {
       if (!node) {
         node = document.createElement('div')
         node.className = 'enemy'
-        node.innerHTML = '<span>' + m.name + '</span><div><i></i></div><em></em>'
+        node.innerHTML = '<strong hidden></strong><span>' + m.name + '</span><div><i></i></div><em></em>'
         labels[m.id] = node
         el('labels').append(node)
       }
-      position(node, m.x, height(m.x, m.z) + m.scale * 1.9 + 0.16, m.z, camera)
+      position(node, m.x, height(m.x, m.z) + m.scale * 1.9 + 0.16 + (m.lift || 0), m.z, camera)
+      const callout = node.firstChild
+      const label = m.action?.label || ''
+      callout.hidden = !label
+      if (callout.textContent !== label) callout.textContent = label
+      node.classList.toggle('quarry', target === m)
       node.classList.toggle('tracked', g.lock === m)
       node.classList.toggle('warn', !!m.action?.impact && !m.action.fired)
       node.querySelector('i').style.transform = 'scaleX(' + m.hp / m.maxHp + ')'

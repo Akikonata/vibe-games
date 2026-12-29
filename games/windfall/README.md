@@ -2,6 +2,8 @@
 
 第三人称动作冒险 Demo。用两名剑士探索风眠原，在任意顺序下清除三处遗迹的守卫，最后到北方日轮圣殿挑战焚日巨像。通关后可以留在地图上清怪、寻找剩余宝箱。
 
+[在线游玩](https://akikonata.github.io/vibe-games/games/windfall/) ｜ [十种异兽实战](https://akikonata.github.io/vibe-games/games/windfall/assets/hunts.mp4) ｜ [初版通关视频](https://akikonata.github.io/vibe-games/games/windfall/assets/gameplay.mp4)
+
 ![风眠原实机画面](assets/cover.jpg)
 
 ## 启动
@@ -27,14 +29,35 @@ python3 -m http.server 4188 --bind 127.0.0.1 --directory games/windfall
 | Shift 或 K、空格 | 消耗体力翻滚、跳跃 |
 | F 或右键 | 锁定附近的敌人，再按一次或拖动镜头解除 |
 | Tab、Q | 切换剑士、喝药恢复 65 生命 |
-| M、Esc | 全图、暂停 |
-| C | 打开或关闭双人动作对照，拖动可旋转模型 |
+| M、Esc | 全图与异兽追踪、暂停 |
+| C | 打开或关闭图鉴。点名字换角色，拖动可旋转模型，点「招式」预览各自的攻击动作 |
 
 触屏用左侧摇杆移动，拖动画面转向，右侧按键战斗。点头像切人、点小地图展开全图。动作对照也可从暂停菜单进入。首次交互后开启声音。
 
 地图上红点是敌人，方形是宝箱。每处遗迹有一名树灵和两名地精，清除后风印从金色变成青色。注意红色地面预警，在重击落下前翻滚。阵亡重试保留本局等级、已击败的敌人、宝箱和风印。当前版本为单局体验，刷新页面和重新开始会清空进度。
 
-## OpenGame GCD 实测
+## 十种异兽
+
+按 **M** 或点右上角的小地图，在名单里选中目标。收起地图后跟随方向和距离寻找异兽。再点同一名字可以取消追踪。按 **C** 可同时查看任意两个角色的动作和打法提示。手机上可从暂停菜单打开图鉴。
+
+每种异兽各有一只，合计十只。它们生活在三处遗迹之外，可自由选择挑战顺序，每击败两只奖励一瓶药剂。狩猎不影响风印的解锁条件。阵亡后保留狩猎进度，刷新页面会重置本局。下表按地图编号排列。
+
+| 编号 | 角色与 GCD 来源 | 行为与招式 | 应对方法 |
+|---|---|---|---|
+| 01 | [铜角蛮牛](https://opengame.io/gcd/gorath-brasshorn) | 退开蓄力，沿箭头方向直线冲锋，遇障碍急停 | 横移离开冲锋路线，趁它停住时攻击 |
+| 02 | [暮翼石像鬼](https://opengame.io/gcd/vespera-spirewing) | 绕行并拉开距离，扇形射出五道飞弹 | 跳过飞弹或从间隙接近 |
+| 03 | [霜脊巨人](https://opengame.io/gcd/thrym-glaciermaw) | 逼近后咆哮，冰环向外扩散 | 冰环到脚边时起跳 |
+| 04 | [毒伞菇灵](https://opengame.io/gcd/boletus-cragcap) | 往脚下播撒持续四秒的毒雾，随后后退 | 离开绿圈，从侧面接近 |
+| 05 | [铁甲蛙骑](https://opengame.io/gcd/sir-croakwell-bogplate) | 锁定落点，高高跃起并重压，落地后短暂僵直 | 跑出落点再折返攻击 |
+| 06 | [沼牙拳魔](https://opengame.io/gcd/voktar-swampgrin) | 贴身追拳，前两次追踪，第三拳锁定方向 | 退开或绕背反击 |
+| 07 | [缚魂巫医](https://opengame.io/gcd/morra-hexbone) | 优先治疗附近受伤同伴，独处时从玩家身上汲取生命 | 在施法时命中它，或用障碍物切断连线 |
+| 08 | [赤焰灯魔](https://opengame.io/gcd/zahir-flamebrand) | 远处走位，分三次锁定当前位置召唤陨火 | 连续移动，不要折返踩进旧落点 |
+| 09 | [幽幕刺客](https://opengame.io/gcd/keldrin-korrath) | 侧绕后闪现到身后，刺向原来的站位 | 见紫圈先走开再转身 |
+| 10 | [棱光晶卫](https://opengame.io/gcd/aurelia-quartzguard) | 保持间距，左右交替扫射，光束受障碍阻挡 | 迎着光束翻滚或绕到背后 |
+
+十个新模型从 186.82 万三角面、132.91 MB 优化到 60.90 万三角面、13.76 MB。另有十段共享动作约 0.96 MB，新增约 14.72 MB 游戏资源。全部 15 个角色与 28 段动画在浏览器做了 420 组骨骼驱动检查，验证姿态会变化且数值有限。图鉴和实战另做画面抽查。两段视频均在点击后加载。
+
+## OpenGame GCD 初版实测
 
 取材于[原帖](https://x.com/0xrishi/status/2137546230096134358)介绍的 [OpenGame Game Character Database](https://opengame.io/gcd)。通过[公开 API](https://characters.opengame.io/v1)获取 5 个角色的普通 GLB 和 18 个独立动作。下表是实际选用的样本，体积按十进制 MB 计，未含共享动作。
 
@@ -47,7 +70,7 @@ python3 -m http.server 4188 --bind 127.0.0.1 --directory games/windfall
 | 焚日巨像 | [Magmor Slagcore](https://opengame.io/gcd/magmor-slagcore) | 170,884 | 57,932 | 11.61 | 1.66 |
 | 合计 | 5 个模型 | 905,170 | 318,155 | 62.82 | 9.68 |
 
-五个模型都有 52 个蒙皮关节，Three.js 可按同一套 Mixamo 骨骼名称绑定动作。角色的骨骼由 SkeletonUtils 独立克隆，每个实体有自己的 AnimationMixer，18 个动作合并为约 1.11 MB 的共享 GLB。按 C 可以从五个角色中任选两个，同步看待机、奔跑、翻滚、出拳、重击和施法。为了比较动作，对照场景统一使用原始模型比例，战斗中有额外的体型缩放。
+五个模型都有 52 个蒙皮关节，Three.js 可按同一套 Mixamo 骨骼名称绑定动作。角色的骨骼由 SkeletonUtils 独立克隆，每个实体有自己的 AnimationMixer，18 个动作合并为约 1.11 MB 的共享 GLB。初版按 C 可以从五个角色中任选两个，同步看待机、奔跑、翻滚、出拳、重击和施法。为了比较动作，对照场景统一使用原始模型比例，战斗中有额外的体型缩放。
 
 **省下的工作**是建模、贴图、蒙皮和大量基础动作制作。本次抽样没有手工重绑骨骼。复用最顺利的是两名剑士之间的切换。高大怪物能播放同一动作，翻滚时头部会穿进台面，部分动作也能看到脚滑和装备穿插。正式项目还要按体型校准脚底、握持点与攻击距离。本次只测了这组人形骨骼样本。
 
@@ -55,11 +78,12 @@ python3 -m http.server 4188 --bind 127.0.0.1 --directory games/windfall
 
 ## 验证与维护
 
-打开 [浏览器回归测试](http://127.0.0.1:4188/tests/) 即可使用真实地图、角色和战斗逻辑按每秒 60 步模拟。覆盖阵亡重试、喝药、连击接技能、切人、跳跃、翻滚、三处风印、首领战、通关后继续开宝箱。
+打开 [浏览器回归测试](http://127.0.0.1:4188/tests/) 即可使用真实地图、角色和战斗逻辑按每秒 60 步模拟。覆盖十种异兽的攻击命中与反制、治疗打断、击败和重试时清除残留技能、狩猎奖励、阵亡重试、喝药、连击接技能、切人、跳跃、翻滚、三处风印、首领战、通关后继续开宝箱。
 
-本机 Apple M2 Max、Chromium 无头模式、Metal 后端、1440 × 900 视口下，出生点和第一组地精战各采样约 3.3 秒，requestAnimationFrame 回调约 120 次/秒，95 分位帧间隔约 9.2 毫秒。此数据仅描述本机短时采样，游戏逻辑为固定 60 Hz。触控使用 Chromium 模拟，未测手机真机。
+本机 Apple M2 Max、Chromium 无头模式、Metal 后端、1440 × 900 视口下，出生点和第一组地精战各采样约 3.3 秒，requestAnimationFrame 回调约 120 次/秒，95 分位帧间隔约 9.1 毫秒。此数据仅描述本机短时采样，游戏逻辑为固定 60 Hz。触控使用 Chromium 模拟，未测手机真机。
 
 - `src/actors.js` 负责动作绑定、根骨处理、武器挂点，`src/codex.js` 负责动作对照。
+- `src/bestiary.js` 定义异兽与位置，`src/hunt.js` 控制行为和判定，`src/hunt-fx.js` 绘制预警和技能，`src/space.js` 处理移动与遮挡。
 - `src/game.js` 负责角色数值、技能、敌人行为和任务，`src/fx.js` 负责战斗表现。
 - `src/land.js`、`grove.js`、`path.js`、`ruins.js` 生成场景，`render.js` 负责光照与相机。
 - `src/main.js` 负责输入与主循环，`hud.js`、`icons.js` 和 `map.js` 负责界面。
@@ -67,6 +91,6 @@ python3 -m http.server 4188 --bind 127.0.0.1 --directory games/windfall
 
 ## 资源使用范围
 
-角色、头像和动作随本游戏使用。按 [OpenGame GCD 许可](https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md)，可以将其用于自己的游戏并随成品发行，不能单独分发模型、动画或将它们打成素材包。若要获取源素材，请前往上表的官方角色页。
+角色、头像和动作随本游戏使用。按 [OpenGame GCD 许可](https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md)，可以将其用于自己的游戏并随成品发行，不能单独分发模型、动画或将它们打成素材包。若要获取源素材，请前往相应表格中的官方角色页。
 
 本地渲染依赖为 [Three.js r180](vendor/THREE-LICENSE.txt) 和 [meshoptimizer 解码器](vendor/MESHOPT-LICENSE.md)。

@@ -3,6 +3,7 @@ import * as T from 'three'
 import { loadActors } from '../src/actors.js'
 import { makeLand } from '../src/land.js'
 import { createGame } from '../src/game.js'
+import { testHunts } from './hunt.js'
 
 const log = document.getElementById('log')
 function check(condition, description) {
@@ -94,6 +95,7 @@ async function run() {
     g.caches.some((c) => c.open),
     '通关后可以继续探索并开启宝箱'
   )
+  testHunts(check)
   log.dataset.status = 'passed'
 }
 run().catch((e) => {

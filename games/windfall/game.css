@@ -379,7 +379,8 @@ nav svg {
   transform: scale(var(--sc));
   transform-origin: bottom left;
 }
-#keys span {
+#keys span,
+#keys button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -645,7 +646,7 @@ footer button {
   text-shadow: none;
 }
 #world {
-  width: min(54vh, 75vw);
+  width: min(56dvh, 53vw, 570px);
   margin: auto;
   border: 1px solid #caa567;
 }
@@ -831,9 +832,6 @@ footer button {
   #dialog {
     padding: 14px 23px;
   }
-  #world {
-    width: min(44vh, 70vw);
-  }
   #dialog p {
     margin: 6px 0;
     font-size: 12px;
@@ -916,19 +914,32 @@ footer button {
 }
 #choosers {
   position: absolute;
-  bottom: 15.3%;
+  bottom: max(15%, 89px);
   width: 100%;
   display: flex;
   justify-content: center;
 }
 #choosers > div {
   width: 48%;
+}
+.select-role {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6%;
 }
-#choosers b {
+.select-role button {
+  font: 38px Georgia;
+  color: #f6d186;
+  padding: 0 8px;
+}
+.select-role .role {
+  font: 14px Georgia;
+  color: #f1dcbc;
+  width: min(200px, 31vw);
+  padding: 0;
+}
+.role b {
   font:
     700 clamp(17px, 2.6vh, 26px) 'Songti SC',
     serif;
@@ -936,24 +947,38 @@ footer button {
   display: block;
   color: var(--gold);
 }
-#choosers small {
-  font: 14px Georgia;
-  color: #f1dcbc;
+.role b:after {
+  content: '';
+  display: inline-block;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  vertical-align: middle;
+  margin: 3px 0 0 6px;
 }
-#choosers button {
-  font: 38px Georgia;
-  color: #f6d186;
-  padding: 0 8px;
+.role small {
+  font-size: inherit;
+  display: block;
+  margin: 3px 0 0;
+  color: #bdcfd2;
 }
-#choosers span {
-  width: min(194px, 26vw);
+.tactic {
+  font-size: 14px;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+.tactic strong {
+  color: #8ae6df;
+  font-weight: 600;
+}
+.tactic span {
+  margin-left: 10px;
 }
 .motion {
   display: flex;
   gap: 1vw;
   justify-content: center;
   position: absolute;
-  bottom: 7.5%;
+  bottom: max(7.5%, 38px);
   width: 100%;
   font-size: 15px;
 }
@@ -975,22 +1000,243 @@ footer button {
   color: #b5c5c7;
   letter-spacing: 1px;
 }
-@media (max-width: 700px) {
-  #choosers small {
-    font-size: 10px;
+.roster {
+  width: min(92vw, 540px);
+  max-height: 94dvh;
+  background: #162f37;
+  border: 1px solid #caa567;
+  padding: 24px;
+  color: var(--gold);
+  touch-action: pan-y;
+}
+.roster::backdrop {
+  background: #071218af;
+  backdrop-filter: blur(5px);
+}
+.roster h2,
+#survey h2 {
+  margin: 0 0 15px;
+  font:
+    bold 21px 'Songti SC',
+    serif;
+  color: var(--gold);
+  letter-spacing: 3px;
+}
+.roster > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.roster [data-index] {
+  padding: 10px 0;
+  color: var(--paper);
+  background: #ffffff08;
+  border: 1px solid #efcc8940;
+  touch-action: pan-y;
+}
+.roster .chosen {
+  border-color: #8ae6df;
+  background: #2f585d;
+}
+.roster span {
+  display: block;
+  font-size: 12px;
+  color: #b2ced2;
+}
+#codex .roster .close {
+  top: 16px;
+  right: 16px;
+  font-size: 19px;
+  width: 32px;
+  height: 32px;
+}
+
+#hunt {
+  position: absolute;
+  top: calc(max(26px, env(safe-area-inset-top)) + var(--sc) * 181px);
+  left: 0;
+  width: 276px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 3px 0 3px calc(var(--safe) + 4px);
+  transform: scale(var(--sc));
+  transform-origin: left top;
+  color: #aefff5;
+  font-weight: 600;
+  background: linear-gradient(90deg, #101e2dbe, #173942a6 55%, transparent);
+}
+#hunt i {
+  font: bold 23px/26px system-ui;
+  width: 26px;
+}
+.num.heal {
+  color: #82ffd5;
+}
+.enemy.quarry {
+  color: #adfff6;
+}
+.enemy strong {
+  color: #ffe6a9;
+  background: #712415db;
+  display: block;
+  width: max-content;
+  margin-bottom: 3px;
+  padding: 2px 7px;
+  border: 1px solid #ffaf6382;
+  border-radius: 2px;
+  font: 600 12px/1.4 system-ui;
+  letter-spacing: 0.5px;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#survey {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+#survey section {
+  width: 240px;
+}
+#survey h2 {
+  font-size: 18px;
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#survey h2 b {
+  font: 14px Georgia;
+  letter-spacing: 1px;
+}
+#quarry {
+  display: grid;
+  gap: 3px;
+}
+#quarry button {
+  display: flex;
+  align-items: center;
+  padding: clamp(3px, 0.7vh, 8px) 8px;
+  gap: 9px;
+  background: #ffffff08;
+  border: 1px solid transparent;
+  font-size: 14px;
+  white-space: nowrap;
+  touch-action: pan-y;
+}
+#quarry button:hover {
+  background-color: #93c9b524;
+}
+#quarry button[aria-pressed='true'] {
+  border-color: #8ae6df;
+  background: #2f585d;
+}
+#quarry button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#quarry span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #b2ced2;
+}
+#quarry b {
+  font: 600 12px/19px system-ui;
+  width: 21px;
+  border-radius: 50%;
+  background: #822b4f;
+  border: 1px solid #ffe7b387;
+  color: #ffecc4;
+}
+#quarry [aria-pressed='true'] b {
+  background: #8ae6df;
+  color: #153735;
+  text-shadow: none;
+}
+#trail {
+  font-size: 13px;
+  color: #afece2;
+  margin-top: 10px;
+  min-height: 2.9em;
+  text-align: left;
+  text-wrap: balance;
+}
+.mapkey {
+  font-size: 12px;
+  margin-top: 7px;
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+.mapkey span {
+  color: var(--gold);
+}
+.mapkey span:nth-child(2) {
+  color: #ff9673;
+}
+#dialog.large {
+  padding: clamp(12px, 3vh, 29px);
+  max-width: 96vw;
+}
+#dialog.large footer {
+  margin: 12px 0 0;
+}
+@media (max-height: 740px), (max-width: 700px) {
+  #dialog.large small {
+    display: none;
   }
-  #choosers b {
+  #dialog.large h1 {
+    font-size: 22px;
+    margin: 0 0 10px;
+  }
+  #dialog.large footer button {
+    padding-block: 6px;
+  }
+  #survey {
+    gap: 12px;
+  }
+  #quarry button {
+    padding-block: 3px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 860px), (max-height: 530px) {
+  #hunt {
+    top: 142px;
+  }
+}
+@media (max-width: 700px) {
+  .select-role {
+    gap: 0;
+  }
+  .select-role button {
+    padding: 0 6px;
+    font-size: 29px;
+    min-height: 38px;
+  }
+  .role b {
     font-size: 15px;
     letter-spacing: 1px;
   }
-  #choosers > div {
-    gap: 0;
+  .role b:after {
+    margin-left: 2px;
+    border-width: 4px;
   }
-  #choosers button {
-    padding: 0 5px;
+  .role small {
+    font-size: 10px;
   }
-  #choosers span {
-    width: 34vw;
+  .tactic {
+    margin-top: 5px;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .tactic span {
+    display: block;
+    margin: 4px auto 0;
+    max-width: 14em;
+    min-height: 2.9em;
   }
   .motion {
     font-size: 13px;
@@ -1001,12 +1247,53 @@ footer button {
   .folio small {
     font-size: 10px;
   }
+  .roster {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
   #dialog footer button {
     font-size: 13px;
     padding-inline: 10px;
   }
   footer {
     gap: 7px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #survey {
+    display: block;
+  }
+  #world {
+    width: min(45dvh, 80vw);
+  }
+  #survey section {
+    width: min(400px, 85vw);
+    margin-top: 10px;
+  }
+  #survey h2 {
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+  #quarry {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #quarry button {
+    padding: 5px 4px;
+    font-size: 13px;
+  }
+  #quarry span {
+    display: none;
+  }
+  #quarry [aria-pressed='true']:after {
+    content: '✓';
+    color: #8ae6df;
+    margin-left: auto;
+  }
+  #trail {
+    margin-top: 6px;
+    font-size: 12px;
+    text-align: center;
+    min-height: 1.45em;
   }
 }
 @media (max-height: 570px) {
@@ -1016,13 +1303,13 @@ footer button {
     display: none;
   }
   #choosers {
-    bottom: 11%;
+    bottom: 45px;
   }
-  #choosers b {
+  .role b {
     font-size: 16px;
   }
   .motion {
-    bottom: 3%;
+    bottom: 8px;
     font-size: 13px;
   }
   .motion button {
@@ -1030,5 +1317,83 @@ footer button {
   }
   .folio {
     top: 2%;
+  }
+  .select-role button {
+    line-height: 28px;
+    min-height: 28px;
+  }
+  .tactic {
+    font-size: 12px;
+    margin: 2px 0 0;
+  }
+  .tactic span {
+    display: inline;
+    margin-left: 8px;
+  }
+  .roster {
+    padding-block: 16px;
+  }
+  .roster [data-index] {
+    padding: 5px 0;
+  }
+  #codex .roster .close {
+    top: 10px;
+  }
+}
+
+@media (max-height: 570px) and (orientation: landscape) {
+  #dialog.large {
+    padding: 14px;
+  }
+  #dialog.large h1 {
+    display: none;
+  }
+  #survey section {
+    width: min(46vw, 345px);
+  }
+  #world {
+    width: min(68dvh, 40vw);
+  }
+  #quarry {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #quarry button {
+    padding: 4px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #quarry span {
+    display: none;
+  }
+  #trail {
+    margin-top: 6px;
+    min-height: 1.5em;
+    font-size: 12px;
+  }
+  #dialog.large footer {
+    margin: 0;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #world {
+    width: min(38dvh, 80vw);
+  }
+  #dialog.large {
+    padding: 12px;
+  }
+  #dialog.large footer {
+    margin-top: 5px;
+  }
+  #survey section {
+    margin-top: 4px;
+  }
+  #quarry button {
+    padding: 2px 5px;
+  }
+  #trail {
+    font-size: 11px;
+  }
+  .mapkey {
+    margin-top: 3px;
   }
 }

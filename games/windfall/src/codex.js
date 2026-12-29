@@ -1,12 +1,14 @@
 import * as T from 'three'
 import { actor } from './actors.js'
+import { beasts } from './bestiary.js'
 
 const roster = [
-  ['wind', '岚', 'Tarik Yalcin'],
-  ['snow', '澪', 'Weronika Szymanska'],
-  ['imp', '荒原地精', 'Vexx Oilgrease'],
-  ['elder', '枯枝树灵', 'Alderbark Ancient'],
-  ['magma', '焚日巨像', 'Magmor Slagcore']
+  ['wind', '岚', 'Tarik Yalcin', 'spin', '烈风斩', '用风暴斩打出更高伤害'],
+  ['snow', '澪', 'Weronika Szymanska', 'spin', '霜刃', '风暴斩能减速普通敌人'],
+  ['imp', '荒原地精', 'Vexx Oilgrease', 'punch', '直拳', '地精会结伴追击，拉开距离各个击破'],
+  ['elder', '枯枝树灵', 'Alderbark Ancient', 'slam', '震地', '躲开远处火球，近身时跳过重击'],
+  ['magma', '焚日巨像', 'Magmor Slagcore', 'cast', '三重焰', '从扇形火球间穿过，绕到巨像身后'],
+  ...Object.entries(beasts).map(([key, b]) => [key, b.name, b.source, b.move, b.skill, b.hint])
 ]
 const emotes = [
   ['idle', '待机'],
@@ -14,7 +16,8 @@ const emotes = [
   ['dash', '翻滚'],
   ['punch', '出拳'],
   ['slam', '重击'],
-  ['cast', '施法']
+  ['cast', '施法'],
+  [null, '招式']
 ]
 export function codex(view) {
   const stage = new T.Scene()
@@ -26,12 +29,20 @@ export function codex(view) {
     <button data-cmd="resume" class="close" aria-label="返回">×</button>
     <div id="choosers">${[0, 1]
       .map(
-        (side) => `<div><button data-side="${side}" data-step="-1" aria-label="上一个角色">‹</button>
-      <span><b></b><small></small></span><button data-side="${side}" data-step="1" aria-label="下一个角色">›</button></div>`
+        (side) => `<div>
+          <div class="select-role"><button data-side="${side}" data-step="-1" aria-label="上一个角色">‹</button>
+            <button class="role" data-roster="${side}" aria-haspopup="dialog"><b></b><small></small></button>
+          <button data-side="${side}" data-step="1" aria-label="下一个角色">›</button></div>
+          <div class="tactic"><strong></strong><span></span></div></div>`
       )
       .join('')}</div>
     <div class="motion">${emotes.map(([_, name], i) => `<button data-move="${i}">${name}</button>`).join('')}</div>
-    <div class="legend">左右切换角色　·　拖动旋转　·　同步播放同一动作</div>`
+    <div class="legend">点名字选角色　·　拖动旋转　·　招式展示各自的攻击动作</div>
+    <dialog class="roster" aria-label="选择角色">
+      <h2>选择角色</h2>
+      <button class="close" aria-label="收起名单">×</button>
+      <div>${roster.map(([, name, , , skill], i) => `<button data-index="${i}"><b>${name}</b><span>${skill}</span></button>`).join('')}</div>
+    </dialog>`
   document.body.append(root)
   const bg = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -52,12 +63,16 @@ export function codex(view) {
   sun.position.set(-4, 6, 5)
   rim.position.set(4, 5, -5)
   stage.add(bg, sun, rim, new T.HemisphereLight(0xedf9ff, 0xffdfbe, 1.72))
-  let move = 0,
+  const picker = root.querySelector('.roster')
+  const controls = root.querySelector('#choosers')
+  let move = emotes.length - 1,
     rot = -0.21,
     drag = null,
     t = 0
-  const slots = [0, 4].map((index, n) => {
+  const slots = [0, 5].map((index, n) => {
     const parent = new T.Group()
+    const platform = new T.Group()
+    parent.add(platform)
     stage.add(parent)
     for (const [r, h, y, color] of [
       [0.967, 0.047, -0.105, 0x102333],
@@ -66,36 +81,57 @@ export function codex(view) {
     ]) {
       const plate = new T.Mesh(new T.CylinderGeometry(r, r, h, 72), new T.MeshStandardMaterial({ color }))
       plate.position.y = y
-      parent.add(plate)
+      platform.add(plate)
     }
     const dial = new T.Mesh(new T.RingGeometry(0.777, 0.79, 64), new T.MeshBasicMaterial({ color: 0xefcb85 }))
     dial.rotation.x = -Math.PI / 2
-    parent.add(dial)
-    return { parent, index, cache: new Map(), label: root.querySelectorAll('#choosers span')[n] }
+    platform.add(dial)
+    return { parent, platform, index, cache: new Map(), label: controls.children[n] }
   })
   function sync() {
     for (const s of slots) {
-      const [key, name, source] = roster[s.index]
+      const [key, name, source, signature, skill, hint] = roster[s.index]
       if (s.current) s.current.group.visible = false
       if (!s.cache.has(key)) s.cache.set(key, actor(s.parent, key))
       const a = (s.current = s.cache.get(key))
       a.group.visible = true
       a.mixer.stopAllAction()
-      a.play(emotes[move][0], 0, ++t)
+      a.play(emotes[move][0] ?? signature, 0, ++t)
       a.mixer.setTime(0)
-      s.label.firstChild.textContent = name
-      s.label.lastChild.textContent = source
+      s.label.querySelector('b').textContent = name
+      s.label.querySelector('small').textContent = source
+      s.label.querySelector('strong').textContent = skill
+      s.label.querySelector('span').textContent = hint
     }
     root.querySelectorAll('[data-move]').forEach((b, i) => b.classList.toggle('chosen', move === i))
   }
   root.addEventListener('pointerdown', (e) => {
+    if (picker.open || e.target.closest('button')) return
+    drag = e.clientX
+    root.setPointerCapture(e.pointerId)
+  })
+  picker.onkeydown = (e) => {
+    if (e.key === 'Escape') e.stopPropagation()
+  }
+  root.addEventListener('click', (e) => {
     const b = e.target.closest('button')
-    if (!b) {
-      drag = e.clientX
-      root.setPointerCapture(e.pointerId)
-      return
-    }
-    if (b.hasAttribute('data-side')) {
+    if (!b) return
+    if (b.hasAttribute('data-roster')) {
+      const s = slots[Number(b.dataset.roster)]
+      picker.querySelectorAll('button[data-index]').forEach((item, i) => {
+        item.classList.toggle('chosen', i === s.index)
+      })
+      picker.onclick = (event) => {
+        const choice = event.target.closest('button')
+        if (choice?.hasAttribute('data-index')) {
+          s.index = Number(choice.dataset.index)
+          move = emotes.length - 1
+          sync()
+        }
+        if (choice || event.target === picker) picker.close()
+      }
+      picker.showModal()
+    } else if (b.hasAttribute('data-side')) {
       const s = slots[Number(b.dataset.side)]
       s.index = (s.index + Number(b.dataset.step) + roster.length) % roster.length
       sync()
@@ -113,12 +149,23 @@ export function codex(view) {
   root.onpointerup = root.onpointercancel = () => {
     drag = null
   }
+  // Keep both platforms between the heading and the move controls, even in landscape on phones.
+  let frame = 0,
+    distance = 0
   function draw(dt, time) {
-    const aspect = (camera.aspect = innerWidth / innerHeight)
-    camera.updateProjectionMatrix()
-    const distance = Math.max(innerHeight < 530 ? 6.96 : 6.32, 3.62 / aspect)
-    camera.position.set(0, 0.88 + distance * 0.162, distance)
-    camera.lookAt(0, 0.62, 0)
+    const aspect = innerWidth / innerHeight
+    if (camera.aspect !== aspect || frame !== innerHeight) {
+      const start = root.querySelector('.folio').getBoundingClientRect().bottom
+      const end = controls.getBoundingClientRect().top
+      camera.aspect = aspect
+      frame = innerHeight
+      distance = Math.max(3.95 / aspect, (4.28 * frame) / Math.max(1, end - start))
+      const size = Math.min(1, distance * aspect * 0.126)
+      slots.forEach(({ platform }) => platform.scale.set(size, 1, size))
+      camera.setViewOffset(innerWidth, frame, 0, (frame - end - start) / 2, innerWidth, frame)
+      camera.position.set(0, 0.9 + distance * 0.162, distance)
+      camera.lookAt(0, 0.9, 0)
+    }
     slots.forEach(({ parent, current }, i) => {
       parent.position.x = (i - 0.5) * 0.3 * distance * aspect
       current.group.rotation.y = rot
@@ -126,12 +173,14 @@ export function codex(view) {
     })
     view.render(stage, camera)
   }
-  sync()
   return {
     show(v) {
       root.hidden = !v
       document.getElementById('hud').hidden = v
-      if (v) sync()
+      if (v) {
+        frame = 0
+        sync()
+      } else picker.close()
     },
     draw
   }

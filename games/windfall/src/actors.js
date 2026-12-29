@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { beasts } from './bestiary.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.mjs'
@@ -27,28 +28,57 @@ const moves = {
   jump: 'running_jump',
   win: 'victory_idle'
 }
+const huntMoves = {
+  horn: 'headbutt',
+  volley: 'magic_1h_sweep',
+  roar: 'roar',
+  sow: 'casting_spell',
+  leap: 'jump_attack',
+  flurry: 'combo_punch',
+  heal: 'magic_heal',
+  rain: 'summon_spell',
+  stab: 'double_dagger_stab',
+  beam: 'magic_2h_beam'
+}
+const packs = { motions: moves, 'hunt-motions': huntMoves }
+
+function bindClips(animations, actions) {
+  for (const [id, name] of Object.entries(actions)) {
+    const clip = animations.find((c) => c.name === name)
+    if (!clip) throw new Error('Missing character animation ' + name)
+    // Stop the frog at its landing recovery, before the second ground attack.
+    if (id === 'leap') {
+      clip.duration = 2.3
+      clip.trim()
+    }
+    // GCD stores world up on local -Z. Gameplay owns travel and jump height.
+    const root = clip.tracks.find((t) => t.name.endsWith('Hips.position'))
+    if (actions === huntMoves || ['dash', 'spin', 'jump'].includes(id)) {
+      for (let i = 0; i < root.values.length; i += 3) {
+        root.values[i + 1] = 0
+        if (id === 'jump') root.values[i + 2] = -0.87
+        // Keep the crouch on takeoff and landing without adding a second jump.
+        if (id === 'leap') root.values[i + 2] = Math.max(-0.88, root.values[i + 2])
+      }
+    }
+    clips[id] = clip
+  }
+}
 export async function loadActors(progress) {
-  const files = ['wind', 'imp', 'motions', 'elder', 'magma', 'snow']
-  let done = 0
-  await Promise.all(
-    files.map(async (n) => {
-      const glb = await loader.loadAsync('./assets/' + n + '.glb')
-      if (n === 'motions') {
-        for (const [id, name] of Object.entries(moves)) {
-          const clip = glb.animations.find((c) => c.name === name)
-          // GCD stores world up on local -Z under the 90° armature.
-          // Use the game's collision-tested horizontal motion, even during root-motion clips.
-          const root = clip.tracks.find((t) => t.name.endsWith('Hips.position'))
-          for (let i = 0; i < root.values.length; i += 3) {
-            if (['dash', 'spin', 'jump'].includes(id)) root.values[i + 1] = 0
-            if (id === 'jump') root.values[i + 2] = -0.87
-          }
-          clips[id] = clip
-        }
-      } else models[n] = glb.scene
+  const files = ['wind', 'imp', 'motions', 'elder', 'magma', 'snow', 'hunt-motions', ...Object.keys(beasts)]
+  let next = 0,
+    done = 0
+  // Limit simultaneous mesh and texture decoding on touch devices.
+  async function worker() {
+    while (next < files.length) {
+      const key = files[next++]
+      const glb = await loader.loadAsync('./assets/' + key + '.glb')
+      if (packs[key]) bindClips(glb.animations, packs[key])
+      else models[key] = glb.scene
       progress(++done / files.length)
-    })
-  )
+    }
+  }
+  await Promise.all(Array.from({ length: 5 }, worker))
 }
 
 // All geometry is local to the grip. A single weapon follows either socket.
