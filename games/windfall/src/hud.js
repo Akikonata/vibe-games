@@ -51,7 +51,7 @@ function markup() {
   </div>
   <button id="quest" data-cmd="map">${icon('seal')}<div>
     <strong id="questName">遗迹的回响</strong><b id="count"></b>
-    <span id="objective">点亮三处风印</span></div>
+    <span id="objective">清除守卫，击败首领点亮风印</span></div>
   </button>
   <button id="hunt" data-cmd="map" hidden><i>↑</i><span></span></button>
   </div>
@@ -64,7 +64,11 @@ function markup() {
       <span class="north">N</span><small>M</small><em id="zone">风眠原</em>
     </button>
   </aside>
-  <div id="boss" hidden>焚日巨像<div class="bar"><div id="bossHP"></div></div></div>
+  <div id="boss" hidden>
+    <div class="bossTitle"><span id="bossStage"></span><strong id="bossName"></strong><b id="bossPct"></b></div>
+    <div class="bar"><div id="bossHP"></div></div>
+    <div id="bossAlert" hidden><b></b><span></span><i></i></div>
+  </div>
   <div id="keys"><span><kbd>W A S D</kbd> 移动</span><span>${icon('mouse')}拖动视角</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>F</kbd> 锁定</span><button data-cmd="map"><kbd>M</kbd> 追踪</button><button data-cmd="book"><kbd>C</kbd> 图鉴</button></div>
   <div id="stick"><i></i></div>
   <div id="actions">${actions
@@ -90,6 +94,44 @@ export function hud() {
   document.body.append(root)
   const portraits = Array.from(el('party').querySelectorAll('button'))
   const touch = window.matchMedia('(pointer: coarse)')
+  const boss = el('boss'),
+    alert = el('bossAlert')
+  let focus = null,
+    stage = 0
+  function showBoss(m) {
+    if (m !== focus) {
+      focus = m
+      boss.hidden = !m
+      root.classList.toggle('duel', !!m)
+      stage = 0
+      if (m) {
+        el('bossName').textContent = m.name
+        boss.style.setProperty('--tint', '#' + (m.tint ?? 0xffbd73).toString(16).padStart(6, '0'))
+        boss.classList.toggle('warden', !!m.warden)
+      }
+    }
+    if (!m) return
+    if (stage !== (m.stage || 1)) {
+      stage = m.stage || 1
+      el('bossStage').textContent = !m.warden ? '圣殿' : stage === 2 ? '二阶段' : '一阶段'
+      boss.classList.toggle('awakened', stage === 2)
+    }
+    const ratio = m.hp / m.maxHp
+    el('bossHP').style.transform = 'scaleX(' + ratio + ')'
+    const pct = Math.ceil(ratio * 100) + '%'
+    if (el('bossPct').textContent !== pct) el('bossPct').textContent = pct
+    const a = m.action
+    const warning = a?.impact > 0 && !a.fired
+    if (alert.hidden === warning) alert.hidden = !warning
+    if (!warning) return
+    const fire = a.move === 'cast'
+    const name = a.label || (fire ? '三重焰' : '重击')
+    const hint = a.hint || (m.warden ? '' : fire ? '侧向翻滚' : '跳起躲避')
+    const [skill, counter, progress] = alert.children
+    if (name !== skill.textContent) skill.textContent = name
+    if (hint !== counter.textContent) counter.textContent = hint
+    progress.style.transform = 'scaleX(' + Math.min(1, a.time / a.impact) + ')'
+  }
   const drawMap = atlas(),
     vec = new Vector3(),
     labels = [],
@@ -244,14 +286,16 @@ export function hud() {
     el('details').innerHTML = {
       map: `<div id="survey">
         <div><canvas id="world" width="960" height="960"></canvas>
-          <div class="mapkey"><span>◆ 风印</span><span>● 敌人</span><span>■ 宝箱</span></div>
+          <div class="mapkey"><span>◆ 风印</span><span>● 敌人</span><span>■ 宝箱</span>
+            <span><svg viewBox="0 0 20 16" width="14" fill="currentColor"><path d="M0 2 6 6 10 0 14 6 20 2 17 15H3Z"/></svg>首领</span>
+          </div>
         </div>
         <section><h2>异兽追踪 <b id="hunted"></b></h2>
           <div id="quarry"></div>
           <div id="trail" aria-live="polite"></div>
         </section>
       </div>`,
-      paused: `<p>击败守卫点亮三座遗迹，前往北方挑战焚日巨像。<br>全图可追踪十种异兽，每击败两只可获得一瓶药剂。</p>
+      paused: `<p>清除每座遗迹的三名守卫，首领就会现身。<br>击败首领点亮风印，集齐三枚后挑战北方的焚日巨像。<br>全图可追踪十种异兽，每击败两只可获得一瓶药剂。</p>
         <div class="help"><div>移动 / 转动视角<b>WASD / 鼠标拖动</b></div>
         <div>连续攻击 / 锁定<b>按住 J 或连续点击 / F</b></div><div>翻滚 / 跳跃<b>Shift / 空格</b></div>
         <div>角色技能 / 药剂<b>E / Q</b></div><div>指定角色 / 轮换<b>数字 1–5 / Tab</b></div>
@@ -289,10 +333,7 @@ export function hud() {
     el('potions').textContent = p.potions
     el('zone').textContent = g.zone
     el('blood').style.opacity = Math.min(1, p.hurt * 2.4)
-    el('boss').hidden = !g.focus
-    el('boss').classList.toggle('danger', !!g.focus?.action?.impact && !g.focus.action.fired)
-    el('boss').dataset.danger = g.focus?.action?.move === 'cast' ? '火球预警' : '重击预警'
-    if (g.focus) el('bossHP').style.transform = 'scaleX(' + g.focus.hp / g.focus.maxHp + ')'
+    showBoss(g.focus)
     const seals = g.active.slice(0, 3).filter(Boolean).length
     const mission =
       g.encounter ||
@@ -304,7 +345,7 @@ export function hud() {
           }
         : seals === 3
           ? { title: '最后的守卫', detail: '前往北方，击败焚日巨像', count: '' }
-          : { title: '遗迹的回响', detail: '击败守卫，点亮风印', count: seals + ' / 3' })
+          : { title: '遗迹的回响', detail: '清除守卫，击败首领点亮风印', count: seals + ' / 3' })
     const kind = mission.kind || 'explore'
     if (el('quest').dataset.kind !== kind) el('quest').dataset.kind = kind
     el('questName').textContent = mission.title
@@ -335,7 +376,7 @@ export function hud() {
     for (const m of g.mobs) {
       let node = labels[m.id]
       const d = Math.hypot(m.x - p.x, m.z - p.z)
-      if (!m.hp || (m.boss ? seals === 3 || d > 21 : d > 15)) {
+      if (!m.hp || m.warden || (m.boss ? seals === 3 || d > 21 : d > 15)) {
         if (node) node.hidden = true
         continue
       }

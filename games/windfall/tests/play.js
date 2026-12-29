@@ -5,6 +5,7 @@ import { makeLand } from '../src/land.js'
 import { createGame } from '../src/game.js'
 import { testHunts } from './hunt.js'
 import { testGuards, testParty } from './party.js'
+import { testWardens } from './wardens.js'
 
 const log = document.getElementById('log')
 function check(condition, description) {
@@ -40,6 +41,7 @@ async function run() {
   function clear(site) {
     for (let i = 0; i < 1500 && !g.active[site] && g.phase === 'play'; i++) {
       const m = mobs.filter((m) => m.hp && m.site === site).sort((a, b) => distance(a) - distance(b))[0]
+      if (!m) throw new Error('遗迹 ' + (site + 1) + ' 的守卫已清空，首领未登场')
       const d = distance(m)
       step({
         x: d > 2.35 ? (m.x - p.x) / d : 0,
@@ -80,6 +82,8 @@ async function run() {
   clear(2)
   go(-30, 5)
   clear(0)
+  // The queen can retreat behind the eastern pillars. Rejoin the path first.
+  go(-29, 4)
   go(0, 1)
   go(31, 4)
   clear(1)
@@ -99,6 +103,7 @@ async function run() {
   testHunts(check)
   testGuards(check)
   testParty(check)
+  testWardens(check)
   log.dataset.status = 'passed'
 }
 run().catch((e) => {

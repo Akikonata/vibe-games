@@ -1,29 +1,12 @@
-import { dist, facing, turn, ground, move, constrain, clearShot } from './space.js'
-import { blocks, radius } from './land.js'
+import { dist, facing, turn, ground, move, constrain, clearShot, reach } from './space.js'
 import { huntEffects } from './hunt-fx.js'
 
-const { sin, cos, min, max, abs, sqrt, PI } = Math
+const { sin, cos, min, max, abs, PI } = Math
 const clamp = (t) => min(1, max(0, t))
 const point = (a, yaw = 0, d = 0) => ({ x: a.x + d * sin(yaw), z: a.z + d * cos(yaw) })
 function along(m, start, end, u) {
   m.x = start.x + (end.x - start.x) * u
   m.z = start.z + (end.z - start.z) * u
-}
-
-// Stop the dash or ray at the first trunk, pillar or rock, including the attack's width.
-function reach(a, yaw, distance, pad) {
-  const dx = sin(yaw),
-    dz = cos(yaw)
-  for (const o of blocks) {
-    const x = o.x - a.x,
-      z = o.z - a.z
-    const front = x * dx + z * dz
-    if (front <= 0 || front > distance + o.r + pad) continue
-    const overlap = (o.r + pad) ** 2 - (x * dz - z * dx) ** 2
-    if (overlap > 0) distance = min(distance, max(0, front - sqrt(overlap)))
-  }
-  const proj = a.x * dx + a.z * dz
-  return min(distance, max(0, sqrt(max(0, proj ** 2 + radius ** 2 - a.x ** 2 - a.z ** 2)) - proj))
 }
 
 export function createHunt(scene, g, fx, sfx, ui, damage) {
@@ -222,7 +205,10 @@ export function createHunt(scene, g, fx, sfx, ui, damage) {
   }
   function patient(m) {
     return mobs
-      .filter((a) => a !== m && !a.boss && a.hp > 0 && a.hp < a.maxHp && dist(a, m) <= 11 && clearShot(a, m))
+      .filter(
+        (a) =>
+          a !== m && !a.boss && !a.warden && a.hp > 0 && a.hp < a.maxHp && dist(a, m) <= 11 && clearShot(a, m)
+      )
       .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
   }
   function siphon(m) {

@@ -241,7 +241,9 @@ function seal(scene, halo, x, y, z, id) {
     core.jewel(0.53 * sin(a), 0, 0.53 * cos(a), 0.065, 0.19, 0.065, white)
     core.arc(0, 0, 0, 0.65, 0.69, 0.042, a + 0.28, a + 1.29, white, 1)
   }
-  const gem = core.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }))
+  const gem = core.mesh(
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true })
+  )
   // Emissive edge highlights stay visible as the jewel spins.
   const { position, color, normal } = gem.geometry.attributes
   for (let i = 0; i < position.count; i++) {
@@ -262,8 +264,13 @@ function seal(scene, halo, x, y, z, id) {
   )
   aura.scale.setScalar(3.5)
   gem.add(aura)
-  return (time, lit, camera) => {
-    gem.position.y = y + 0.18 * sin(2 * time + id)
+  // Raise the unlit seal out of the warden's silhouette until the duel ends.
+  let lift = 0,
+    last = 0
+  return (time, lit, camera, duelSite) => {
+    lift = THREE.MathUtils.damp(lift, duelSite === id ? 4.5 : 0, 5, Math.max(0, time - last))
+    last = time
+    gem.position.y = y + lift + 0.18 * sin(2 * time + id)
     // Walking under a seal can take the chase camera straight through it.
     const fade = THREE.MathUtils.smoothstep(camera.position.distanceTo(gem.position), 1.6, 3.6)
     gem.visible = fade > 0
@@ -566,9 +573,9 @@ export function makeRuins(scene, { height, block, sites }) {
     seals.push(seal(scene, halo, x, height(x, z) + 3.1, z, i))
     site.finish()
   })
-  return (time, active = [], camera) => {
+  return (time, active = [], camera, duelSite) => {
     for (const wave of flags) wave(time)
-    seals.forEach((update, i) => update(time, active[i], camera))
+    seals.forEach((update, i) => update(time, active[i], camera, duelSite))
     ray?.(time, active[3])
   }
 }

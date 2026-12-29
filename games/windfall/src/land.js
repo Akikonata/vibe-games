@@ -145,7 +145,10 @@ function sky(scene, clock) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3))
-    const ridge = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }))
+    const ridge = new T.Mesh(
+      g,
+      new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false })
+    )
     scene.add(ridge)
   }
   return (camera) => dome.position.copy(camera.position)
@@ -361,12 +364,12 @@ export function makeLand(scene) {
     wind = leaves(scene)
   const trees = makeGrove(scene, options),
     ruins = makeRuins(scene, options)
-  return (t, camera, active) => {
+  return (t, camera, active, duelSite) => {
     clock.value = t
     view(camera)
     grass(camera.position)
     wind(t, camera.position)
     trees(t)
-    ruins(t, active, camera)
+    ruins(t, active, camera, duelSite)
   }
 }

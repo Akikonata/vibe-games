@@ -2,6 +2,7 @@ import * as T from 'three'
 import { actor } from './actors.js'
 import { beasts } from './bestiary.js'
 import { party } from './party.js'
+import { wardens } from './wardens.js'
 
 const heroes = party.map((h) => [h.key, h.name, h.source, h.move, h.skill, h.hint, h])
 
@@ -11,7 +12,8 @@ const roster = [
   ['elder', '枯枝树灵', 'Alderbark Ancient', 'slam', '震地', '躲开远处火球，近身时跳过重击'],
   ['magma', '焚日巨像', 'Magmor Slagcore', 'cast', '三重焰', '从扇形火球间穿过，绕到巨像身后'],
   ...Object.entries(beasts).map(([key, b]) => [key, b.name, b.source, b.move, b.skill, b.hint]),
-  ...heroes.slice(2)
+  ...heroes.slice(2),
+  ...Object.entries(wardens).map(([key, w]) => [key, w.name, w.source, w.move, w.signature, w.hint])
 ]
 // Keep the original monster indices stable while grouping the party in the menu.
 const order = [...heroes, ...roster.filter((row) => !row[6])].map((row) => roster.indexOf(row))
@@ -30,7 +32,7 @@ export function codex(view) {
   const root = document.createElement('section')
   root.id = 'codex'
   root.hidden = true
-  root.innerHTML = `<div class="folio"><small>OpenGame　/　GCD</small><h1>同行者与异兽</h1></div>
+  root.innerHTML = `<div class="folio"><small>OpenGame　/　GCD</small><h1>风眠原图鉴</h1></div>
     <button data-cmd="resume" class="close" aria-label="返回">×</button>
     <div id="choosers">${[0, 1]
       .map(
@@ -48,8 +50,11 @@ export function codex(view) {
       <button class="close" aria-label="收起名单">×</button>
       <div>${order
         .map((i) => {
-          const [, name, , , skill, , hero] = roster[i]
-          return `<button data-index="${i}" class="${hero ? 'companion' : ''}"><b>${name}</b><span>${hero?.weapon || skill}</span></button>`
+          const [key, name, , , skill, , hero] = roster[i]
+          const warden = wardens[key]
+          const label = warden ? '首领 · ' + skill : hero?.weapon || skill
+          const tint = warden ? `style="--tint:#${warden.tint.toString(16)}"` : ''
+          return `<button data-index="${i}" class="${hero ? 'companion' : warden ? 'warden' : ''}" ${tint}><b>${name}</b><span>${label}</span></button>`
         })
         .join('')}</div>
     </dialog>`
@@ -99,6 +104,7 @@ export function codex(view) {
     return { parent, platform, index, cache: new Map(), label: controls.children[n] }
   })
   function sync() {
+    frame = 0
     for (const s of slots) {
       const [key, name, source, signature, skill, hint, hero] = roster[s.index]
       if (s.current) s.current.group.visible = false
@@ -111,6 +117,7 @@ export function codex(view) {
       s.label.querySelector('b').textContent = name
       s.label.querySelector('small').textContent = source
       s.label.querySelector('strong').textContent = hero ? hero.weapon + ' · ' + skill : skill
+      s.label.querySelector('strong').style.color = wardens[key] ? '#' + wardens[key].tint.toString(16) : ''
       s.label.querySelector('span').textContent = hint
     }
     root.querySelectorAll('[data-move]').forEach((b, i) => b.classList.toggle('chosen', move === i))
@@ -161,7 +168,8 @@ export function codex(view) {
   }
   // Keep both platforms between the heading and the move controls, even in landscape on phones.
   let frame = 0,
-    distance = 0
+    distance = 0,
+    separation = 0
   function draw(dt, time) {
     const aspect = innerWidth / innerHeight
     if (camera.aspect !== aspect || frame !== innerHeight) {
@@ -169,7 +177,11 @@ export function codex(view) {
       const end = controls.getBoundingClientRect().top
       camera.aspect = aspect
       frame = innerHeight
-      distance = Math.max(3.95 / aspect, (4.28 * frame) / Math.max(1, end - start))
+      // Leave room for the dragon's outstretched leg during the spinning kick.
+      const wideKick = slots.some((s) => roster[s.index][0] === 'gale') && !emotes[move][0]
+      const span = wideKick ? 6.35 : 3.95
+      separation = wideKick && aspect < 1 ? 0.265 : 0.3
+      distance = Math.max(span / aspect, (4.28 * frame) / Math.max(1, end - start))
       const size = Math.min(1, distance * aspect * 0.126)
       slots.forEach(({ platform }) => platform.scale.set(size, 1, size))
       camera.setViewOffset(innerWidth, frame, 0, (frame - end - start) / 2, innerWidth, frame)
@@ -177,7 +189,7 @@ export function codex(view) {
       camera.lookAt(0, 0.9, 0)
     }
     slots.forEach(({ parent, current }, i) => {
-      parent.position.x = (i - 0.5) * 0.3 * distance * aspect
+      parent.position.x = (i - 0.5) * separation * distance * aspect
       current.group.rotation.y = rot
       current.step(dt, time)
     })

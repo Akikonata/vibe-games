@@ -29,18 +29,24 @@ export function renderer() {
   window.addEventListener('resize', resize)
   const target = new T.Vector3(),
     desired = new T.Vector3()
-  let distance = 4.65
+  let distance = 4.65,
+    duel = 0
   function draw(dt, t, p, cam, active, shake = 0) {
     const { yaw, pitch } = cam,
       rightX = Math.cos(yaw),
       rightZ = Math.sin(yaw)
     const portrait = camera.aspect < 0.9
     const offset = portrait ? 0.04 : 0.39
-    target.set(p.x + offset * rightX, height(p.x, p.z) + 1.36 + (p.jumpY || 0) * 0.33, p.z + offset * rightZ)
+    duel = T.MathUtils.damp(duel, cam.duelSite == null ? 0 : 1, 5, dt)
+    target.set(
+      p.x + offset * rightX,
+      height(p.x, p.z) + 1.36 + 0.32 * duel + (p.jumpY || 0) * 0.33,
+      p.z + offset * rightZ
+    )
     const outX = -rightZ * Math.cos(pitch),
       outZ = rightX * Math.cos(pitch),
       outY = Math.sin(pitch)
-    let aim = cam.zoom + (portrait ? 0.65 : 0)
+    let aim = cam.zoom + (portrait ? 0.65 : 0) + duel * 0.55
     // Sweep a camera boom toward the player when a column or trunk is behind them.
     for (const b of blocks) {
       const dx = b.x - target.x,
@@ -62,7 +68,7 @@ export function renderer() {
     camera.lookAt(target)
     sun.target.position.set(Math.round(p.x * 2) / 2, Math.round(target.y), Math.round(p.z * 2) / 2)
     sun.position.set(-26, 38, 16).add(sun.target.position)
-    land(t, camera, active)
+    land(t, camera, active, cam.duelSite)
     view.render(scene, camera)
   }
   return { scene, camera, canvas, draw, view }

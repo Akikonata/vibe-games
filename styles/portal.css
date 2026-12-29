@@ -450,7 +450,7 @@ html:has(#windfall-preview[open]) {
   background: black;
 }
 
-@media (max-width: 500px) {
+@media (max-width: 640px) {
   #windfall-preview nav {
     gap: 4px;
     padding: 0 7px 8px;
@@ -458,8 +458,18 @@ html:has(#windfall-preview[open]) {
   #windfall-preview nav button {
     flex: 1;
     padding: 8px 1px;
-    font-size: clamp(11px, 3.22vw, 14px);
+    font-size: clamp(11px, 2.7vw, 14px);
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+  #windfall-preview nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #windfall-preview nav button {
+    font-size: 13px;
   }
 }
 

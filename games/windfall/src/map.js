@@ -107,7 +107,7 @@ export function atlas() {
       c.restore()
     }
     for (const m of g.mobs)
-      if (m.hp && !m.boss && !beasts[m.key] && (full || Math.hypot(m.x - p.x, m.z - p.z) < 30)) {
+      if (m.hp && !m.boss && !m.warden && !beasts[m.key] && (full || Math.hypot(m.x - p.x, m.z - p.z) < 30)) {
         c.beginPath()
         c.arc(...point(m), full ? 1.32 : 3.4, 0, tau)
         c.fillStyle = m.aggro ? '#ff3c1b' : '#e34827'
@@ -145,6 +145,7 @@ export function atlas() {
       for (const cache of g.caches) if (!cache.open) occupied.push([...point(cache), 10])
       for (const site of sites) occupied.push([...point(site), 11])
     }
+    const wardens = g.mobs.filter((m) => m.warden && m.hp)
     sites.forEach((a, i) => {
       if (!full && i === 3 && g.active.filter(Boolean).length < 3 && Math.hypot(p.x - a.x, p.z - a.z) > 39)
         return
@@ -175,9 +176,9 @@ export function atlas() {
         1.7
       )
       if (full) {
-        const nearLabel = enemies.some(
-          (m) => m?.hp && Math.abs(m.x - a.x) < 10 && Math.abs(m.z - a.z + 7) < 4
-        )
+        const nearLabel =
+          (Math.abs(p.x - a.x) < 10 && Math.abs(p.z - a.z + 8) < 6) ||
+          enemies.some((m) => m?.hp && Math.abs(m.x - a.x) < 10 && Math.abs(m.z - a.z + 7) < 4)
         const y = nearLabel ? 25 : -15
         const [sx, sz] = point(a)
         occupied.push([sx, sz + (y - 3) * k, 12])
@@ -188,11 +189,18 @@ export function atlas() {
         c.strokeText(a.name, 0, y)
         c.fillStyle = '#fffae3'
         c.fillText(a.name, 0, y)
+        const warden = wardens.find((m) => m.site === i)
+        if (warden) {
+          const line = y + (nearLabel ? 10 : -10)
+          occupied.push([sx, sz + (line - 3) * k, 12])
+          c.fillStyle = '#' + warden.tint.toString(16).padStart(6, '0')
+          c.strokeText(warden.name, 0, line)
+          c.fillText(warden.name, 0, line)
+        }
       }
       c.restore()
     })
-    enemies.forEach((m, i) => {
-      if (!m?.hp || (!full && m !== target && Math.hypot(m.x - p.x, m.z - p.z) > 34)) return
+    function placeMarker(m) {
       c.save()
       const [x, y] = point(m, !full)
       c.translate(x, y)
@@ -216,6 +224,30 @@ export function atlas() {
           }
         }
       }
+    }
+    for (const m of wardens) {
+      placeMarker(m)
+      if (full) c.scale(0.58, 0.58)
+      else {
+        // Keep the crown visible just beyond the player arrow while in melee.
+        const [x, y] = point(m)
+        const d = Math.hypot(x, y)
+        if (d < 20) c.translate(d ? (x / d) * (20 - d) : 0, d ? (y / d) * (20 - d) : -20)
+      }
+      c.lineJoin = 'round'
+      shape(
+        [[-10, -6], [-4, -2], [0, -8], [4, -2], [10, -6], [7, 7], [-7, 7]],
+        '#' + m.tint.toString(16).padStart(6, '0'),
+        '#301c34',
+        2
+      )
+      c.fillStyle = '#301c34'
+      c.fillRect(-5, 3, 10, 1.7)
+      c.restore()
+    }
+    enemies.forEach((m, i) => {
+      if (!m?.hp || (!full && m !== target && Math.hypot(m.x - p.x, m.z - p.z) > 34)) return
+      placeMarker(m)
       const chosen = target === m
       if (chosen) {
         c.beginPath()

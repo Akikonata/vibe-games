@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Vibe Games · 纯 HTML5 休闲游戏馆</title>
-  <link rel="stylesheet" href="styles/portal.css?v=windfall-party" />
+  <link rel="stylesheet" href="styles/portal.css?v=windfall-wardens" />
 </head>
 <body>
   <div class="portal-shell">
@@ -16,16 +16,16 @@
 
     <main class="games-grid">
       <article class="game-card card-windfall">
-        <button type="button" class="card-cover" id="windfall-play" aria-label="观看逐风遗迹新职业实战"
+        <button type="button" class="card-cover" id="windfall-play" aria-label="观看逐风遗迹三大首领实战"
                 aria-haspopup="dialog" aria-controls="windfall-preview">
-          <img src="games/windfall/assets/cover.jpg" alt="" class="cover-photo" />
-          <span class="cover-pill">五人小队 · 弓箭手、法师与刺客</span>
+          <img src="games/windfall/assets/wardens.jpg" alt="" class="cover-photo" />
+          <span class="cover-pill">三座遗迹 · 三场双阶段首领战</span>
           <span class="preview-label">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
               <circle cx="12" cy="12" r="11" />
               <path d="M9.5 6.9 17 12l-7.5 5.1Z" fill="#fff9e9" />
             </svg>
-            观看新职业试玩
+            观看首领战
           </span>
         </button>
         <a class="card-body" href="games/windfall/" aria-label="进入逐风遗迹">
@@ -33,7 +33,7 @@
             <h2 class="card-title">逐风遗迹</h2>
             <span class="card-en">Windfall</span>
           </div>
-          <p class="card-desc">拉弓贯穿敌阵，召唤星陨，再切换刺客绕背突袭。按 1–5 或点头像换人，按 M 追踪十种异兽。击败三座遗迹的守卫，唤醒焚日巨像。</p>
+          <p class="card-desc">跳过冰羽，躲开藤刺，侧闪龙将的折返突击。按 1–5 或点头像切换角色。清除守卫后，击败半血觉醒的首领，点亮三枚风印。</p>
           <div class="card-tags">
             <span>Three.js</span>
             <span>OpenGame GCD</span>
@@ -165,12 +165,13 @@
       <button type="button" id="windfall-close" aria-label="关闭试玩视频" autofocus>×</button>
     </header>
     <nav aria-label="选择试玩片段">
-      <button type="button" aria-pressed="true" data-clip="party">新职业 · 0:32</button>
+      <button type="button" aria-pressed="true" data-clip="wardens">三大首领 · 1:04</button>
+      <button type="button" aria-pressed="false" data-clip="party">新职业 · 0:32</button>
       <button type="button" aria-pressed="false" data-clip="hunts">十种异兽 · 0:40</button>
       <button type="button" aria-pressed="false" data-clip="gameplay">初版通关 · 0:42</button>
     </nav>
     <video controls playsinline preload="none" aria-label="逐风遗迹实机试玩"
-           poster="games/windfall/assets/cover.jpg"></video>
+           poster="games/windfall/assets/wardens.jpg"></video>
   </dialog>
 
   <script>

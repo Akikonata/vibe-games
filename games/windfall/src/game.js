@@ -7,10 +7,13 @@ import { dist, facing, turn, ground, move, constrain, clearShot } from './space.
 import { beasts } from './bestiary.js'
 import { createHunt } from './hunt.js'
 import { sentries, approach, missingSeals } from './guards.js'
+import { wardens } from './wardens.js'
+import { createDuels } from './duels.js'
 
 const { min, max, sin, cos, hypot, atan2, PI } = Math
 const classes = {
   ...beasts,
+  ...wardens,
   imp: { name: '荒原地精', hp: 66, r: 0.4, scale: 0.95, speed: 3.1, reach: 1.92, attack: 10 },
   elder: { name: '枯枝树灵', hp: 138, r: 0.57, scale: 1.45, speed: 2, reach: 2.45, attack: 15 },
   magma: { name: '焚日巨像', hp: 760, r: 1.1, scale: 2.43, speed: 2.6, reach: 3.75, attack: 24 }
@@ -135,6 +138,7 @@ export function createGame(scene, sound, ui) {
   const hunt = createHunt(scene, g, fx, sfx, ui, damage)
   const boss = monster('magma', 0, -38, 3)
   const guards = sentries(g)
+  const duels = createDuels(scene, g, fx, sfx, ui, damage, monster)
   const unlocked = () => g.active.slice(0, 3).every(Boolean)
   const tint = () => party[p.index].color
   const targetable = (m) => m.hp > 0 && (!m.boss || unlocked())
@@ -157,6 +161,7 @@ export function createGame(scene, sound, ui) {
   }
   function kill(m) {
     if (m.skill) hunt.cancel(m)
+    if (m.warden) duels.cancel(m)
     m.mark?.remove()
     m.mark = null
     m.aggro = false
@@ -180,7 +185,10 @@ export function createGame(scene, sound, ui) {
           (count % 2 ? '' : '　药剂 +1')
       )
     }
-    if (m.site >= 0 && mobs.every((v) => v.site !== m.site || !v.hp)) {
+    if (m.site >= 0 && !m.warden && !m.boss && mobs.every((v) => v.site !== m.site || !v.hp)) {
+      duels.spawn(m.site)
+    }
+    if (m.warden || m.boss) {
       g.active[m.site] = true
       const loc = sites[m.site]
       fx.ring(loc, 6, 0x72fff3, 1)
@@ -231,8 +239,9 @@ export function createGame(scene, sound, ui) {
     }
   }
   function hit(m, base, color, heavy, origin, frost = false) {
-    if (!targetable(m)) return
-    const dmg = Math.round(base * (1 + 0.14 * (p.level - 1)))
+    if (!targetable(m) || m.immune) return
+    const raw = Math.round(base * (1 + 0.14 * (p.level - 1)))
+    const dmg = m.warden && m.stage === 1 ? min(raw, m.hp - m.maxHp / 2) : raw
     m.hp = max(0, m.hp - dmg)
     m.hit = 0.18
     m.aggro = true
@@ -244,6 +253,10 @@ export function createGame(scene, sound, ui) {
     fx.bits(m.x, ground(m) + 1.15, m.z, color, 16)
     if (!m.hp) {
       kill(m)
+      return
+    }
+    if (m.warden) {
+      if (m.stage === 1 && m.hp <= m.maxHp / 2) duels.awaken(m, 2)
       return
     }
     if (m.action?.interruptible) {
@@ -281,6 +294,8 @@ export function createGame(scene, sound, ui) {
     ending = 0
     cancelInput()
     g.lock = null
+    g.focus = g.encounter = null
+    g.cam.duelSite = undefined
     p.combo = p.chain = 0
     Object.assign(p, {
       x: 0,
@@ -301,6 +316,7 @@ export function createGame(scene, sound, ui) {
     p.cooldowns.fill(0)
     arts.reset()
     hunt.reset()
+    duels.reset()
     for (const b of bolts) fx.release(b.obj)
     bolts.length = 0
     for (const m of mobs)
@@ -503,6 +519,7 @@ export function createGame(scene, sound, ui) {
     }
   }
   function enemy(m, dt, d) {
+    if (m.warden) return duels.enemy(m, dt, d)
     if (m.skill) return hunt.enemy(m, dt, d)
     if (m.boss && !unlocked()) return 'lurk'
     m.cd -= dt
@@ -597,7 +614,7 @@ export function createGame(scene, sound, ui) {
         model = m.model
       m.hit = max(0, m.hit - dt)
       m.chill = max(0, (m.chill || 0) - dt)
-      model.group.visible = m.dead < 1.18 && (d < 38 || m.boss)
+      model.group.visible = m.dead < 1.18 && (d < 38 || m.boss || (m.warden && m.aggro))
       if (!model.group.visible) {
         if (m.dead) m.dead = 2
         else if (m.skill && (m.action || m.aggro)) {
@@ -668,10 +685,11 @@ export function createGame(scene, sound, ui) {
       sfx('seal')
       ui.notice('发现古代宝箱 · 药剂 +1  经验 +2')
     }
+    g.focus = boss.aggro && boss.hp > 0 ? boss : duels.focus()
+    g.cam.duelSite = g.focus?.warden ? g.focus.site : undefined
     g.encounter = guards.describe()
     const site = guards.nearby()
     g.zone = site?.name || (p.z > 12 ? '风眠原' : p.x < -18 ? '栖霞林' : p.x > 18 ? '青鸦丘' : '暮光谷')
-    g.focus = boss.aggro && boss.hp > 0 ? boss : null
   }
   return Object.assign(g, { simulate, respawn, cancelInput })
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { equipment } from './weapons.js'
 import { beasts } from './bestiary.js'
+import { wardens } from './wardens.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.mjs'
@@ -55,7 +56,20 @@ const heroMoves = Object.fromEntries(
     'sneak_walk'
   ].map((name) => [name, name])
 )
-const packs = { motions: moves, 'hunt-motions': huntMoves, 'heroes-motions': heroMoves }
+const wardenMoves = {
+  frostCast: 'magic_1h_upward',
+  blizzard: 'magic_spell_casting',
+  uproot: 'heavy_weapon_swing',
+  awaken: 'great_sword_power_up',
+  sprint: 'sprint',
+  cyclone: 'hurricane_kick'
+}
+const packs = {
+  motions: moves,
+  'hunt-motions': huntMoves,
+  'heroes-motions': heroMoves,
+  'warden-motions': wardenMoves
+}
 const specialists = ['archer', 'mage', 'rogue']
 
 function bindClips(animations, actions) {
@@ -71,11 +85,13 @@ function bindClips(animations, actions) {
     const root = clip.tracks.find((t) => t.name.endsWith('Hips.position'))
     if (
       actions === huntMoves ||
+      actions === wardenMoves ||
       ['dash', 'spin', 'jump', 'one_hand_sword_combo', 'thrust_slash', 'sneak_walk', 'ninja_idle'].includes(
         id
       )
     ) {
       for (let i = 0; i < root.values.length; i += 3) {
+        if (actions === wardenMoves) root.values[i] = 0
         root.values[i + 1] = 0
         if (id === 'jump') root.values[i + 2] = -0.87
         // Keep the crouch on takeoff and landing without adding a second jump.
@@ -95,6 +111,8 @@ export async function loadActors(progress) {
     'snow',
     'hunt-motions',
     'heroes-motions',
+    'warden-motions',
+    ...Object.keys(wardens),
     ...specialists,
     ...Object.keys(beasts)
   ]

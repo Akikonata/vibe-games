@@ -34,7 +34,9 @@ export function sentries(g) {
     return sites.find((s, j) => dist(s, g.p) <= (j === 3 ? TEMPLE : FIELD))
   }
   function describe() {
-    const i = sites.indexOf(nearby())
+    const nearest = nearby()
+    const warden = g.focus?.warden ? g.focus : null
+    const i = nearest ? sites.indexOf(nearest) : (warden?.site ?? -1)
     if (i < 0) return null
     const name = sites[i].name
     if (g.active[i])
@@ -42,6 +44,13 @@ export function sentries(g) {
         kind: 'clear',
         title: name,
         detail: i === 3 ? '巨像已击败 · 可继续探索' : '风印已亮 · 此处已清除',
+        count: ''
+      }
+    if (warden?.site === i)
+      return {
+        kind: 'warden',
+        title: name + ' · ' + warden.name,
+        detail: warden.immune ? warden.action.hint : '击败首领，点亮风印',
         count: ''
       }
     if (i === 3 && sealCount(g) < 3)
