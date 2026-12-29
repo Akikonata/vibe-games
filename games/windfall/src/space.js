@@ -24,7 +24,7 @@ export function constrain(a) {
     a.z *= radius / d
   }
 }
-export function clearShot(a, b) {
+export function clearShot(a, b, padding = 0) {
   const vx = b.x - a.x,
     vz = b.z - a.z,
     l = vx * vx + vz * vz
@@ -32,7 +32,7 @@ export function clearShot(a, b) {
     const x = o.x - a.x,
       z = o.z - a.z,
       f = x * vx + z * vz
-    if (f > 0 && f < l && (x * vz - z * vx) ** 2 < o.r * o.r * l) return false
+    if (f > 0 && f < l && (x * vz - z * vx) ** 2 < (o.r + padding) ** 2 * l) return false
   }
   return true
 }

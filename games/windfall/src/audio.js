@@ -110,6 +110,29 @@ export function createAudio() {
     last.set(name, now)
     const v = 0.92 + Math.random() * 0.16
     switch (name) {
+      case 'bow':
+      case 'pierce':
+        layer('triangle', 610 * v, 126, 0.16, 0.1)
+        layer('bandpass', 6800, 1400, 0.23, 0.31)
+        if (name === 'pierce') {
+          layer('sine', 1660, 248, 0.38, 0.11, 0.025)
+          layer('bandpass', 4600, 2200, 0.29, 0.095)
+        }
+        break
+      case 'flame':
+        layer('lowpass', 1850, 300, 0.45, 0.51, 0.054)
+        layer('triangle', 566, 62, 0.4, 0.1)
+        break
+      case 'ignite':
+      case 'nova':
+        layer('lowpass', 1890, 96, 0.53, 0.58)
+        layer('sine', 155, 41, 0.43, 0.29)
+        if (name === 'nova') layer('triangle', 1400 * v, 255, 0.34, 0.105)
+        break
+      case 'blink':
+        layer('bandpass', 532, 8200, 0.2, 0.35)
+        layer('sine', 150, 912, 0.11, 0.16)
+        break
       case 'slash':
         layer('bandpass', 850 * v, 4900, 0.26, 0.41, 0.052)
         layer('lowpass', 750, 105, 0.34, 0.58, 0.068)

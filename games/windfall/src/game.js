@@ -1,9 +1,12 @@
+import { party } from './party.js'
+import { technique, techniques } from './techniques.js'
 import { actor } from './actors.js'
 import { effects, makeCache } from './fx.js'
 import { height, blocks, sites, radius } from './land.js'
 import { dist, facing, turn, ground, move, constrain, clearShot } from './space.js'
 import { beasts } from './bestiary.js'
 import { createHunt } from './hunt.js'
+import { sentries, approach, missingSeals } from './guards.js'
 
 const { min, max, sin, cos, hypot, atan2, PI } = Math
 const classes = {
@@ -23,7 +26,7 @@ export function createGame(scene, sound, ui) {
   const fx = effects(scene),
     mobs = [],
     bolts = []
-  const heroes = [actor(scene, 'wind'), actor(scene, 'snow')]
+  const heroes = party.map(({ key }) => actor(scene, key))
   const p = {
     x: 0,
     z: 32,
@@ -38,6 +41,7 @@ export function createGame(scene, sound, ui) {
     stamina: 100,
     dash: 0,
     skill: 0,
+    cooldowns: party.map(() => 0),
     hurt: 0,
     invul: 0,
     swap: 0,
@@ -50,7 +54,7 @@ export function createGame(scene, sound, ui) {
     combo: 0,
     chain: 0
   }
-  heroes[1].group.visible = false
+  for (const hero of heroes.slice(1)) hero.group.visible = false
   const g = {
     p,
     mobs,
@@ -130,8 +134,11 @@ export function createGame(scene, sound, ui) {
   const totalHunts = Object.keys(beasts).length
   const hunt = createHunt(scene, g, fx, sfx, ui, damage)
   const boss = monster('magma', 0, -38, 3)
+  const guards = sentries(g)
   const unlocked = () => g.active.slice(0, 3).every(Boolean)
-  const tint = () => (p.index ? 0x96eaff : 0xffcf54)
+  const tint = () => party[p.index].color
+  const targetable = (m) => m.hp > 0 && (!m.boss || unlocked())
+  const arts = techniques(scene, g, fx, sfx, hit, targetable)
   let stepClock = 0,
     buffer = 0,
     ending = 0,
@@ -145,7 +152,7 @@ export function createGame(scene, sound, ui) {
     p.maxHp += 15
     p.hp = min(p.maxHp, p.hp + 38)
     fx.bits(p.x, ground(p) + 0.15, p.z, 0x6dfff1, 30, 1, true)
-    ui.notice('升至 ' + p.level + ' 级 · 剑伤提升，生命恢复')
+    ui.notice('升至 ' + p.level + ' 级 · 伤害提升，生命恢复')
     sfx('heal')
   }
   function kill(m) {
@@ -216,36 +223,41 @@ export function createGame(scene, sound, ui) {
       )
         continue
       if (m.boss && !unlocked()) {
-        ui.notice('巨像被封印 · 先点亮三处风印')
+        ui.notice('巨像被封印 · 先点亮' + missingSeals(g))
         continue
       }
-      const dmg = Math.round((a.dmg + (big && p.index ? -8 : 0)) * (1 + 0.14 * (p.level - 1)))
-      m.hp = max(0, m.hp - dmg)
-      m.hit = 0.18
-      m.aggro = true
-      g.shake = max(g.shake, a.wide ? 0.19 : 0.105)
-      g.freeze = a.wide ? 0.055 : 0.034
-      ui.number(m, dmg, big || a.wide ? 'heavy' : 'hit')
-      sfx('hit')
-      fx.flash(m.x, ground(m) + 1.1, m.z, color)
-      fx.bits(m.x, ground(m) + 1.15, m.z, color, 16)
-      if (!m.hp) {
-        kill(m)
-        continue
-      }
-      if (m.action?.interruptible) {
-        hunt.cancel(m)
-        ui.notice(m.name + ' · 施法中断')
-        m.cd = 1.4
-      }
-      if (!m.boss && !m.action) {
-        m.action = { move: 'hit', duration: 0.28, time: 0 }
-        m.model.play('hit', 0.28, ++m.count)
-        move(m, facing(p, m), m.key === 'imp' ? 0.34 : 0.13)
-        constrain(m)
-      }
-      if (!m.boss && big && p.index) m.chill = 2.5
+      const frost = big && p.index === 1
+      hit(m, a.dmg - (frost ? 8 : 0), color, a.wide || big, p, frost)
     }
+  }
+  function hit(m, base, color, heavy, origin, frost = false) {
+    if (!targetable(m)) return
+    const dmg = Math.round(base * (1 + 0.14 * (p.level - 1)))
+    m.hp = max(0, m.hp - dmg)
+    m.hit = 0.18
+    m.aggro = true
+    g.shake = max(g.shake, heavy ? 0.19 : 0.105)
+    g.freeze = heavy ? 0.055 : 0.034
+    ui.number(m, dmg, heavy ? 'heavy' : 'hit')
+    sfx('hit')
+    fx.flash(m.x, ground(m) + 1.1, m.z, color)
+    fx.bits(m.x, ground(m) + 1.15, m.z, color, 16)
+    if (!m.hp) {
+      kill(m)
+      return
+    }
+    if (m.action?.interruptible) {
+      hunt.cancel(m)
+      ui.notice(m.name + ' · 施法中断')
+      m.cd = 1.4
+    }
+    if (!m.boss && !m.action) {
+      m.action = { move: 'hit', duration: 0.28, time: 0 }
+      m.model.play('hit', 0.28, ++m.count)
+      move(m, facing(origin, m), m.key === 'imp' ? 0.34 : 0.13)
+      constrain(m)
+    }
+    if (!m.boss && frost) m.chill = 2.5
   }
   function damage(n, from) {
     if (p.invul > 0 || p.hp <= 0) return
@@ -286,6 +298,8 @@ export function createGame(scene, sound, ui) {
       jumpY: 0
     })
     Object.assign(g.cam, { yaw: 0, pitch: 0.134, zoom: 4.76 })
+    p.cooldowns.fill(0)
+    arts.reset()
     hunt.reset()
     for (const b of bolts) fx.release(b.obj)
     bolts.length = 0
@@ -299,6 +313,7 @@ export function createGame(scene, sound, ui) {
           aggro: false,
           cd: 0.5,
           hp: m.maxHp,
+          waypoint: null,
           chill: 0,
           hit: 0
         })
@@ -306,14 +321,19 @@ export function createGame(scene, sound, ui) {
     g.phase = 'play'
     ui.notice('回到风眠原 · 已保留等级和风印')
   }
-  function chooseTarget() {
-    if (g.lock?.hp && dist(g.lock, p) < 4.1 + g.lock.r && clearShot(p, g.lock)) return g.lock
+  function chooseTarget(range, ranged) {
+    if (g.lock && targetable(g.lock) && dist(g.lock, p) <= range + g.lock.r && clearShot(p, g.lock))
+      return g.lock
     let best = null,
-      score = 5.1
+      score = Infinity
     for (const m of mobs) {
-      if (!m.hp || (m.boss && !unlocked())) continue
-      const s = dist(m, p) - 0.46 * cos(facing(p, m) - p.yaw) - m.r * 0.7
-      if (s < score && clearShot(p, m)) {
+      if (!targetable(m) || m.lift > 1.35) continue
+      const d = dist(p, m)
+      if (d > range + m.r || !clearShot(p, m)) continue
+      const aim = cos(facing(p, m) - (ranged ? PI - g.cam.yaw : p.yaw))
+      if (ranged && aim < 0.14 && d > 4.25) continue
+      const s = d - (ranged ? 6.1 : 0.46) * aim - m.r * 0.7
+      if (s < score) {
         score = s
         best = m
       }
@@ -325,37 +345,67 @@ export function createGame(scene, sound, ui) {
     p.model.play(a.move, a.duration, ++p.seq)
   }
   function startAttack(big = false) {
-    const a = big ? power : combo[p.combo]
-    const target = chooseTarget()
+    const hero = party[p.index],
+      key = hero.key
+    const spec = technique(key, big, p.combo)
+    const a = spec || (big ? power : combo[p.combo])
+    const ranged = !!a.range
+    const target = chooseTarget(a.range || (big && key === 'rogue' ? 8 : 4.65), ranged)
     if (target) p.yaw = facing(p, target)
+    else if (ranged) p.yaw = PI - g.cam.yaw
+    if (!target && !unlocked() && dist(p, boss) <= (a.range || 6))
+      ui.notice('巨像封印中 · 先点亮' + missingSeals(g))
     p.combat = 3.2
-    act(a)
+    act({ ...a, key, target, color: hero.color, special: !!spec })
     buffer = 0
     if (big) {
       sfx('skill')
-      p.skill = 5
-      p.invul = 0.63
+      p.skill = p.cooldowns[p.index] = hero.cooldown
+      p.invul = max(p.invul, key === 'rogue' ? 0.55 : ranged ? 0.22 : 0.63)
       fx.flash(p.x, ground(p) + 1.1, p.z, tint())
-    } else {
+    } else if (!ranged) {
       p.combo = (p.combo + 1) % 3
       p.chain = 1.15
     }
   }
   let queuedSkill = false,
-    queuedSwap = false,
+    queuedHero = null,
     queuedJump = false
   function cancelInput() {
     buffer = 0
-    queuedSkill = queuedSwap = queuedJump = false
+    queuedHero = null
+    queuedSkill = queuedJump = false
+  }
+  function switchHero(index) {
+    queuedHero = null
+    if (index === p.index) return
+    p.model.group.visible = false
+    p.model = heroes[index]
+    p.index = index
+    p.model.group.visible = true
+    p.model.group.position.set(p.x, ground(p), p.z)
+    p.model.group.rotation.y = p.yaw
+    p.swap = 0.22
+    p.skill = p.cooldowns[index]
+    p.chain = p.combo = 0
+    const hero = party[index]
+    fx.bits(p.x, ground(p), p.z, tint(), 28, 1, true)
+    ui.notice(hero.name + ' · ' + hero.job + '　' + hero.skill + ' · ' + hero.hint)
+    sfx('seal')
   }
   function updatePlayer(dt, input) {
-    if (input.skill && p.skill < 0.16) queuedSkill = true
-    if (input.swap && !p.swap) queuedSwap = true
+    const before = queuedHero ?? p.index
+    if (Number.isInteger(input.hero) && party[input.hero]) queuedHero = input.hero
+    if (input.swap) queuedHero = ((queuedHero ?? p.index) + 1) % party.length
+    if (before !== (queuedHero ?? p.index)) queuedSkill = false
+    if (input.skill && p.cooldowns[queuedHero ?? p.index] < 0.16) queuedSkill = true
     if (input.jump && p.action?.move !== 'jump') queuedJump = true
     const moving = hypot(input.x, input.y) > 0.04
     const yaw = atan2(input.x, -input.y) - g.cam.yaw
     const pace = min(1, hypot(input.x, input.y))
-    for (const k of ['dash', 'skill', 'hurt', 'invul', 'combat', 'chain', 'swap']) p[k] = max(0, p[k] - dt)
+    for (let i = 0; i < p.cooldowns.length; i++) p.cooldowns[i] = max(0, p.cooldowns[i] - dt)
+    p.skill = p.cooldowns[p.index]
+    for (const k of ['dash', 'hurt', 'invul', 'combat', 'chain', 'swap']) p[k] = max(0, p[k] - dt)
     if (!p.chain) p.combo = 0
     if (!p.dash) p.stamina = min(100, p.stamina + dt * 32)
     buffer = input.attack ? 0.22 : max(0, buffer - dt)
@@ -369,17 +419,7 @@ export function createGame(scene, sound, ui) {
         sfx('heal')
       }
     }
-    if (queuedSwap && !p.action) {
-      queuedSwap = false
-      p.model.group.visible = false
-      p.index = 1 - p.index
-      p.model = heroes[p.index]
-      p.model.group.visible = true
-      p.swap = 0.65
-      fx.bits(p.x, ground(p), p.z, tint(), 32, 1, true)
-      ui.notice(p.index ? '澪 · 霜刃可减速普通敌人' : '岚 · 烈风斩造成更高伤害')
-      sfx('seal')
-    }
+    if (queuedHero !== null && !p.action && !p.swap) switchHero(queuedHero)
     if (input.dash && !p.dash && p.stamina >= 32 && p.action?.move !== 'jump') {
       cancelInput()
       p.dash = 0.68
@@ -389,7 +429,7 @@ export function createGame(scene, sound, ui) {
       act({ move: 'dash', duration: 0.52 })
       sfx('dash')
       fx.ring(p, 1.25, 0xffffde, 0.25)
-    } else if (!p.action) {
+    } else if (!p.action && queuedHero === null) {
       if (queuedSkill && !p.skill) {
         queuedSkill = false
         startAttack(true)
@@ -412,27 +452,41 @@ export function createGame(scene, sound, ui) {
         }
       } else if (a.move === 'dash') move(p, p.yaw, dt * (4 + 7 * sin(PI * f)))
       else {
+        if (a.range && moving) move(p, yaw, dt * a.pace * pace)
         if (!a.struck) {
-          if (!a.power) move(p, p.yaw, dt * 2.3)
+          if (a.range && a.target?.hp && clearShot(p, a.target)) p.yaw = facing(p, a.target)
+          if (!a.power && !a.range) move(p, p.yaw, dt * (a.key === 'rogue' ? 3.55 : 2.3))
           if (a.time >= a.impact) {
             a.struck = true
-            strike(a)
+            if (a.special) arts.release(a)
+            else strike(a)
           }
         }
-        if (moving && a.struck) move(p, yaw, dt * 2.85 * pace)
+        if (!a.range && moving && a.struck) move(p, yaw, dt * (a.key === 'rogue' ? 4.6 : 2.85) * pace)
       }
       if (f === 1) p.action = null
     } else {
       if (moving) {
         p.yaw = turn(p.yaw, yaw, dt * 19)
-        move(p, yaw, dt * 7.05 * pace)
+        move(p, yaw, dt * (party[p.index].key === 'rogue' ? 8.1 : 7.05) * pace)
         stepClock += dt
         if (stepClock > 0.255) {
           stepClock = 0
           sfx('step')
         }
       }
-      p.model.play(moving ? (p.combat ? 'chase' : 'run') : p.combat ? 'ready' : 'idle')
+      const key = party[p.index].key
+      const ready =
+        key === 'mage'
+          ? 'magic_idle'
+          : key === 'rogue'
+            ? 'ninja_idle'
+            : key === 'archer'
+              ? 'idle'
+              : p.combat
+                ? 'ready'
+                : 'idle'
+      p.model.play(moving ? (p.combat && p.index < 2 ? 'chase' : 'run') : ready)
     }
     if (hypot(p.x, p.z) > radius && g.time > border) {
       ui.notice('前方是断崖 · 沿古道返回遗迹')
@@ -452,8 +506,10 @@ export function createGame(scene, sound, ui) {
     if (m.skill) return hunt.enemy(m, dt, d)
     if (m.boss && !unlocked()) return 'lurk'
     m.cd -= dt
-    if (d < (m.boss ? 15 : m.key === 'imp' ? 8.5 : 11) && g.started) m.aggro = true
-    if (d > 20 || dist(m.home, m) > 23) m.aggro = false
+    if (m.site < 0) {
+      if (d < (m.key === 'imp' ? 8.5 : 11) && g.started) m.aggro = true
+      if (d > 20 || dist(m.home, m) > 23) m.aggro = false
+    }
     if (m.action) {
       const a = m.action
       a.time += dt
@@ -493,7 +549,8 @@ export function createGame(scene, sound, ui) {
       m.yaw = turn(m.yaw, sin(g.time * 0.51 + m.id) * 0.6, dt * 2)
       return 'lurk'
     }
-    const angle = facing(m, m.aggro ? p : m.home)
+    const goal = m.aggro ? p : m.home
+    const angle = m.site >= 0 ? approach(m, goal, g.time) : facing(m, goal)
     m.yaw = turn(m.yaw, angle, dt * 6.7)
     const ranged = m.key !== 'imp' && d >= m.reach && d < 11 && m.count % 2 === 0
     const slam = m.boss || m.key === 'elder'
@@ -513,7 +570,7 @@ export function createGame(scene, sound, ui) {
       sfx('warning')
       return null
     }
-    if (!m.aggro || d > m.reach * 0.77) {
+    if (!m.aggro || d > m.reach * 0.77 || !clearShot(m, p)) {
       move(m, angle, dt * m.speed * (m.chill ? 0.45 : 1))
       constrain(m)
       return m.key === 'imp' ? 'run' : 'walk'
@@ -532,7 +589,9 @@ export function createGame(scene, sound, ui) {
     } else if (p.hp > 0) {
       if (g.started && !g.won) g.elapsed += dt
       updatePlayer(dt, input)
+      arts.step(dt)
     }
+    guards.rally()
     for (const m of mobs) {
       const d = dist(m, p),
         model = m.model
@@ -609,7 +668,8 @@ export function createGame(scene, sound, ui) {
       sfx('seal')
       ui.notice('发现古代宝箱 · 药剂 +1  经验 +2')
     }
-    const site = sites.find((a) => dist(a, p) < 12)
+    g.encounter = guards.describe()
+    const site = guards.nearby()
     g.zone = site?.name || (p.z > 12 ? '风眠原' : p.x < -18 ? '栖霞林' : p.x > 18 ? '青鸦丘' : '暮光谷')
     g.focus = boss.aggro && boss.hp > 0 ? boss : null
   }

@@ -241,7 +241,7 @@ function seal(scene, halo, x, y, z, id) {
     core.jewel(0.53 * sin(a), 0, 0.53 * cos(a), 0.065, 0.19, 0.065, white)
     core.arc(0, 0, 0, 0.65, 0.69, 0.042, a + 0.28, a + 1.29, white, 1)
   }
-  const gem = core.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
+  const gem = core.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }))
   // Emissive edge highlights stay visible as the jewel spins.
   const { position, color, normal } = gem.geometry.attributes
   for (let i = 0; i < position.count; i++) {
@@ -262,8 +262,13 @@ function seal(scene, halo, x, y, z, id) {
   )
   aura.scale.setScalar(3.5)
   gem.add(aura)
-  return (time, lit) => {
+  return (time, lit, camera) => {
     gem.position.y = y + 0.18 * sin(2 * time + id)
+    // Walking under a seal can take the chase camera straight through it.
+    const fade = THREE.MathUtils.smoothstep(camera.position.distanceTo(gem.position), 1.6, 3.6)
+    gem.visible = fade > 0
+    gem.material.opacity = aura.material.opacity = fade
+    gem.material.depthWrite = fade === 1
     gem.rotation.y = time * 0.9 + id
     gem.material.color.set(lit ? 0x48ffdc : 0xffb924)
     aura.material.color.set(lit ? 0x2dfdab : 0xff8911)
@@ -561,9 +566,9 @@ export function makeRuins(scene, { height, block, sites }) {
     seals.push(seal(scene, halo, x, height(x, z) + 3.1, z, i))
     site.finish()
   })
-  return (time, active = []) => {
+  return (time, active = [], camera) => {
     for (const wave of flags) wave(time)
-    seals.forEach((update, i) => update(time, active[i]))
+    seals.forEach((update, i) => update(time, active[i], camera))
     ray?.(time, active[3])
   }
 }

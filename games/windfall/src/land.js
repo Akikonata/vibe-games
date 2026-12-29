@@ -367,6 +367,6 @@ export function makeLand(scene) {
     grass(camera.position)
     wind(t, camera.position)
     trees(t)
-    ruins(t, active)
+    ruins(t, active, camera)
   }
 }

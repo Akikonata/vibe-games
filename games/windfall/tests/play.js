@@ -4,6 +4,7 @@ import { loadActors } from '../src/actors.js'
 import { makeLand } from '../src/land.js'
 import { createGame } from '../src/game.js'
 import { testHunts } from './hunt.js'
+import { testGuards, testParty } from './party.js'
 
 const log = document.getElementById('log')
 function check(condition, description) {
@@ -96,6 +97,8 @@ async function run() {
     '通关后可以继续探索并开启宝箱'
   )
   testHunts(check)
+  testGuards(check)
+  testParty(check)
   log.dataset.status = 'passed'
 }
 run().catch((e) => {

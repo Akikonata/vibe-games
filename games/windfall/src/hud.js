@@ -1,14 +1,22 @@
 import { Vector3 } from 'three'
-import { height, sites } from './land.js'
+import { height } from './land.js'
 import { icon } from './icons.js'
 import { atlas, hunts } from './map.js'
 import { beasts } from './bestiary.js'
+import { party } from './party.js'
 
 const el = (id) => document.getElementById(id)
+const glyphs = {
+  wind: ['blade', 'skill'],
+  snow: ['blade', 'ice'],
+  archer: ['bow', 'pierce'],
+  mage: ['shaft', 'stars'],
+  rogue: ['daggers', 'ambush']
+}
 const actions = [
   ['heal', 'potion', 'Q', '药剂'],
   ['dash', 'dash', 'Shift', '翻滚'],
-  ['skill', 'skill', 'E', '风暴斩'],
+  ['skill', 'skill', 'E', '角色技能'],
   ['attack', 'blade', 'J', '普通攻击'],
   ['jump', 'jump', '空格', '跳跃'],
   ['lock', 'target', 'F', '锁定']
@@ -17,19 +25,36 @@ function markup() {
   return `
   <div id="vignette"></div><div id="blood"></div>
   <div id="labels"></div>
+  <div id="team">
   <header id="status">
-    <button id="face" data-cmd="swap" title="切换剑士 (Tab)" aria-label="切换剑士">
-      <i id="avatar"></i><span>${icon('swap')}<b>Tab</b></span>
+    <button id="face" data-cmd="swap" title="切换至下一位角色 (Tab)" aria-label="切换至下一位角色">
+      <i id="avatar" class="portrait"></i><span>${icon('swap')}<b>Tab</b></span>
     </button>
     <section>
-      <div class="title"><strong id="hero">岚</strong><span id="level">Lv. 1</span><small id="hpText"></small></div>
+      <div class="title"><strong id="hero">岚</strong><span id="job"></span><span id="level">Lv. 1</span><small id="hpText"></small></div>
       <div class="bar hp"><div id="hp"></div></div>
       <div class="bar energy"><div id="energy"></div></div>
       <div class="bar xp"><div id="xp"></div></div>
     </section>
   </header>
-  <button id="quest" data-cmd="map">${icon('seal')}<div><strong id="questName">遗迹的回响</strong><div><span id="objective">点亮三处风印</span><b id="count"></b></div></div></button>
+  <div id="party" role="group" aria-label="选择出战角色">
+    ${party
+      .map(
+        (
+          a,
+          i
+        ) => `<button data-cmd="hero${i}" aria-label="切换至${a.job}${a.name}" title="${i + 1} · ${a.name} · ${a.job}　${a.skill}（冷却 ${a.cooldown} 秒）">
+      <i class="portrait" data-hero="${a.key}"></i><span hidden></span><b>${i + 1}</b>
+    </button>`
+      )
+      .join('')}
+  </div>
+  <button id="quest" data-cmd="map">${icon('seal')}<div>
+    <strong id="questName">遗迹的回响</strong><b id="count"></b>
+    <span id="objective">点亮三处风印</span></div>
+  </button>
   <button id="hunt" data-cmd="map" hidden><i>↑</i><span></span></button>
+  </div>
   <aside>
     <nav>
       <button data-cmd="sound" id="sound" title="开关声音" aria-label="开关声音">${icon('sound')}</button>
@@ -46,7 +71,7 @@ function markup() {
     .map(
       ([cmd, id, key, title]) => `
     <button data-cmd="${cmd}" id="${cmd}" aria-label="${title}" title="${title} (${key})">
-      ${icon(id)}<i hidden></i><b>${key}</b>${cmd === 'heal' ? '<em id="potions">3</em>' : ''}
+      ${icon(id)}<i hidden></i><b>${key}</b>${cmd === 'heal' ? '<em id="potions">3</em>' : ''}${cmd === 'skill' ? '<span id="skillName"></span>' : ''}
     </button>`
     )
     .join('')}
@@ -54,7 +79,7 @@ function markup() {
   <div id="toast"></div>
   <div id="veil" hidden><section id="dialog">
     <small>W I N D F A L L</small><h1 id="heading"></h1><div id="details"></div>
-    <footer><button data-cmd="resume" id="resume">继续探索</button><button data-cmd="book" id="book">异兽图鉴</button><button data-cmd="restart" id="restart">重新开始</button></footer>
+    <footer><button data-cmd="resume" id="resume">继续探索</button><button data-cmd="book" id="book">角色图鉴</button><button data-cmd="restart" id="restart">重新开始</button></footer>
   </section></div>`
 }
 
@@ -63,6 +88,8 @@ export function hud() {
   root.id = 'hud'
   root.innerHTML = markup()
   document.body.append(root)
+  const portraits = Array.from(el('party').querySelectorAll('button'))
+  const touch = window.matchMedia('(pointer: coarse)')
   const drawMap = atlas(),
     vec = new Vector3(),
     labels = [],
@@ -72,6 +99,26 @@ export function hud() {
     prev = 'play',
     lastMap = -1,
     target = null
+  function equip(index) {
+    const hero = party[index]
+    el('hero').textContent = hero.name
+    el('avatar').dataset.hero = hero.key
+    el('job').textContent = hero.job
+    el('skillName').textContent = hero.skill
+    el('actions').dataset.hero = hero.key
+    el('actions').style.setProperty('--accent', '#' + hero.color.toString(16).padStart(6, '0'))
+    const [weapon, skill] = glyphs[hero.key]
+    function setButton(id, art, title) {
+      const button = el(id)
+      button.querySelector('svg').outerHTML = icon(art)
+      button.title = title
+      button.setAttribute('aria-label', title)
+    }
+    setButton('attack', weapon, hero.weapon + ' · 普通攻击 (J)')
+    setButton('skill', skill, hero.skill + ' (E) · 冷却 ' + hero.cooldown + ' 秒')
+    portraits.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
+    lastPortrait = index
+  }
   function number(a, value, type) {
     const node = document.createElement('strong')
     node.className = 'num ' + type
@@ -90,18 +137,51 @@ export function hud() {
     el('toast').classList.add('on')
     timer = 2.38
   }
-  function position(node, x, y, z, camera, off = 0) {
+  // Reserve the corners without measuring every moving nameplate on every frame.
+  const corners = [el('team'), el('map'), root.querySelector('nav'), el('boss')]
+  let occupied = []
+  function measure() {
+    occupied = corners.map((node) => node.getBoundingClientRect()).filter((r) => r.width)
+  }
+  const layout = new ResizeObserver(measure)
+  corners.forEach((node) => layout.observe(node))
+  addEventListener('resize', measure)
+  const badges = []
+  function position(node, x, y, z, camera, off = 0, enemy = null) {
     vec.set(x, y, z).project(camera)
-    const visible = vec.z > 0 && vec.z < 1 && Math.abs(vec.x) < 1.2 && Math.abs(vec.y) < 1.2
-    node.hidden = !visible
-    if (visible)
-      node.style.transform =
-        'translate(' +
-        Math.round(((1 + vec.x) * innerWidth) / 2) +
-        'px,' +
-        Math.round(((1 - vec.y) * innerHeight) / 2 + off) +
-        'px) translate(-50%,-100%)'
-    return visible
+    if (vec.z <= 0 || vec.z >= 1 || Math.abs(vec.x) >= 1.2 || Math.abs(vec.y) >= 1.2) {
+      node.hidden = true
+      return
+    }
+    let px = ((1 + vec.x) * innerWidth) / 2,
+      py = ((1 - vec.y) * innerHeight) / 2 + off
+    if (enemy) {
+      const guard = enemy.boss || enemy.site >= 0
+      const height = enemy.action?.label ? 55 : guard && innerWidth > 860 ? 53 : 31
+      let top = 6
+      for (const rect of occupied) {
+        if (px > rect.right && px < rect.right + 44 && py - height < rect.bottom) px = rect.right + 44
+        if (px + 42 > rect.left && px - 42 < rect.right) top = Math.max(top, rect.bottom + 6)
+      }
+      if (px < 0 || px > innerWidth || (top > 6 && py < top - 25 && !enemy.action?.label)) {
+        node.hidden = true
+        return
+      }
+      px = Math.max(43, Math.min(innerWidth - 43, px))
+      py = Math.max(top + height, py)
+      const nearby = badges.filter((b) => Math.abs(b.x - px) < 88)
+      const free = (y) => nearby.every((b) => y - height >= b.y || y <= b.y - b.height)
+      if (!free(py)) {
+        const above = Math.min(...nearby.map((b) => b.y - b.height))
+        const below = Math.max(...nearby.map((b) => b.y + height))
+        if (above >= top + height && py - above < 68) py = above
+        else if (below - py < 68) py = below
+      }
+      badges.push({ x: px, y: py, height })
+    }
+    node.hidden = false
+    node.style.transform =
+      'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px) translate(-50%,-100%)'
   }
   function showMap(g) {
     const monsters = hunts(g)
@@ -151,6 +231,7 @@ export function hud() {
     el('resume').textContent = { lost: '返回风眠原', map: '收起地图', confirm: '取消' }[phase] || '继续探索'
     el('restart').hidden = map
     el('restart').textContent = phase === 'confirm' ? '确认重开' : '重新开始'
+    const hero = party[g.p.index]
     const summary =
       '击败 ' +
       g.kills +
@@ -172,10 +253,11 @@ export function hud() {
       </div>`,
       paused: `<p>击败守卫点亮三座遗迹，前往北方挑战焚日巨像。<br>全图可追踪十种异兽，每击败两只可获得一瓶药剂。</p>
         <div class="help"><div>移动 / 转动视角<b>WASD / 鼠标拖动</b></div>
-        <div>三段连击<b>按住 J 或连续点击</b></div><div>翻滚 / 跳跃<b>Shift / 空格</b></div>
-        <div>风暴斩 / 药剂<b>E / Q</b></div><div>切换剑士 / 锁定<b>Tab / F</b></div>
-        <div>地图 / 异兽图鉴 / 暂停<b>M / C / Esc</b></div></div>
-        <p class="mobileHelp">左摇杆移动，拖动画面转向。按住剑图标连击，点头像切换剑士。点小地图可追踪异兽，图鉴中可查看招式。</p>
+        <div>连续攻击 / 锁定<b>按住 J 或连续点击 / F</b></div><div>翻滚 / 跳跃<b>Shift / 空格</b></div>
+        <div>角色技能 / 药剂<b>E / Q</b></div><div>指定角色 / 轮换<b>数字 1–5 / Tab</b></div>
+        <div>地图 / 角色图鉴 / 暂停<b>M / C / Esc</b></div></div>
+        <p class="mobileHelp">左摇杆移动，拖动转向，按住武器连续攻击。点小头像选角色，点大头像轮换。点小地图可追踪异兽。</p>
+        <p class="heroHelp">${hero.name} · ${hero.weapon}　${hero.skill} · 冷却 ${hero.cooldown} 秒<br>${hero.hint}</p>
         <p>${summary}</p>`,
       lost: '<p>风印、宝箱和等级将保留。<br>红圈亮起后翻滚，可以躲开重击。</p>',
       won: `<p>巨像已倒下，圣殿再次迎来长风。</p><p>${summary}<br>用时 ${Math.floor(g.elapsed / 60)} 分 ${Math.floor(g.elapsed % 60)} 秒</p>`,
@@ -190,13 +272,14 @@ export function hud() {
     }
     if (g.phase !== 'play') return
     const p = g.p
-    if (lastPortrait !== p.index) {
-      el('avatar').style.backgroundImage = 'url("./assets/' + (p.index ? 'snow' : 'wind') + '.webp")'
-      el('avatar').classList.toggle('hood', !!p.index)
-      el('hero').textContent = p.index ? '澪' : '岚'
-      el('skill').classList.toggle('ice', !!p.index)
-      lastPortrait = p.index
-    }
+    if (lastPortrait !== p.index) equip(p.index)
+    portraits.forEach((button, i) => {
+      const seconds = Math.ceil(p.cooldowns[i])
+      const display = button.querySelector('span')
+      const ready = seconds === 0
+      if (display.hidden !== ready) display.hidden = ready
+      if (seconds && display.textContent !== String(seconds)) display.textContent = seconds
+    })
     if ((timer -= dt) <= 0) el('toast').classList.remove('on')
     el('hp').style.transform = 'scaleX(' + p.hp / p.maxHp + ')'
     el('energy').style.transform = 'scaleX(' + p.stamina / 100 + ')'
@@ -210,27 +293,24 @@ export function hud() {
     el('boss').classList.toggle('danger', !!g.focus?.action?.impact && !g.focus.action.fired)
     el('boss').dataset.danger = g.focus?.action?.move === 'cast' ? '火球预警' : '重击预警'
     if (g.focus) el('bossHP').style.transform = 'scaleX(' + g.focus.hp / g.focus.maxHp + ')'
-    const count = g.active.filter(Boolean).length
-    const near = sites.findIndex((a, i) => !g.active[i] && i < 3 && Math.hypot(a.x - p.x, a.z - p.z) < 12)
-    el('questName').textContent = g.won
-      ? '日轮重燃'
-      : count === 3
-        ? '最后的守卫'
-        : near < 0
-          ? '遗迹的回响'
-          : sites[near].name
-    el('objective').textContent = g.won
-      ? '寻访散落的宝箱'
-      : count === 3
-        ? '前往北方，击败焚日巨像'
-        : near < 0
-          ? '击败守卫，点亮风印'
-          : '击败遗迹守卫'
-    el('count').textContent = g.won
-      ? g.caches.filter((c) => c.open).length + ' / 6'
-      : count === 3
-        ? ''
-        : (near < 0 ? count : g.mobs.filter((m) => m.site === near && !m.hp).length) + ' / 3'
+    const seals = g.active.slice(0, 3).filter(Boolean).length
+    const mission =
+      g.encounter ||
+      (g.won
+        ? {
+            title: '日轮重燃',
+            detail: '寻访散落的宝箱',
+            count: g.caches.filter((c) => c.open).length + ' / 6'
+          }
+        : seals === 3
+          ? { title: '最后的守卫', detail: '前往北方，击败焚日巨像', count: '' }
+          : { title: '遗迹的回响', detail: '击败守卫，点亮风印', count: seals + ' / 3' })
+    const kind = mission.kind || 'explore'
+    if (el('quest').dataset.kind !== kind) el('quest').dataset.kind = kind
+    el('questName').textContent = mission.title
+    el('objective').textContent =
+      kind === 'fight' && touch.matches ? '按住右侧攻击键 · 点按技能键' : mission.detail
+    el('count').textContent = mission.count
     for (const id of ['skill', 'dash']) {
       const secs = p[id]
       const mask = el(id).querySelector('i')
@@ -251,21 +331,29 @@ export function hud() {
       lastMap = g.time
       drawMap(el('radar'), g, false, target)
     }
+    badges.length = 0
     for (const m of g.mobs) {
       let node = labels[m.id]
       const d = Math.hypot(m.x - p.x, m.z - p.z)
-      if (!m.hp || d > 15 || m.boss) {
+      if (!m.hp || (m.boss ? seals === 3 || d > 21 : d > 15)) {
         if (node) node.hidden = true
         continue
       }
       if (!node) {
         node = document.createElement('div')
-        node.className = 'enemy'
-        node.innerHTML = '<strong hidden></strong><span>' + m.name + '</span><div><i></i></div><em></em>'
+        const guardian = m.site >= 0 && !m.boss
+        node.className = 'enemy' + (guardian ? ' guardian' : m.boss ? ' sealed' : '')
+        const badge = m.boss ? '封印中' : guardian ? '守卫' : ''
+        node.innerHTML =
+          '<strong hidden></strong>' +
+          (badge ? '<small>' + badge + '</small>' : '') +
+          '<span>' +
+          m.name +
+          '</span><div><i></i></div><em></em>'
         labels[m.id] = node
         el('labels').append(node)
       }
-      position(node, m.x, height(m.x, m.z) + m.scale * 1.9 + 0.16 + (m.lift || 0), m.z, camera)
+      position(node, m.x, height(m.x, m.z) + m.scale * 1.9 + 0.16 + (m.lift || 0), m.z, camera, 0, m)
       const callout = node.firstChild
       const label = m.action?.label || ''
       callout.hidden = !label

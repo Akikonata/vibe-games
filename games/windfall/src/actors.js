@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { equipment } from './weapons.js'
 import { beasts } from './bestiary.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
@@ -40,7 +41,22 @@ const huntMoves = {
   stab: 'double_dagger_stab',
   beam: 'magic_2h_beam'
 }
-const packs = { motions: moves, 'hunt-motions': huntMoves }
+const heroMoves = Object.fromEntries(
+  [
+    'shooting_arrow',
+    'bow_overdraw',
+    'bow_equip',
+    'magic_2h_blast',
+    'fireball',
+    'magic_idle',
+    'ninja_idle',
+    'thrust_slash',
+    'one_hand_sword_combo',
+    'sneak_walk'
+  ].map((name) => [name, name])
+)
+const packs = { motions: moves, 'hunt-motions': huntMoves, 'heroes-motions': heroMoves }
+const specialists = ['archer', 'mage', 'rogue']
 
 function bindClips(animations, actions) {
   for (const [id, name] of Object.entries(actions)) {
@@ -53,7 +69,12 @@ function bindClips(animations, actions) {
     }
     // GCD stores world up on local -Z. Gameplay owns travel and jump height.
     const root = clip.tracks.find((t) => t.name.endsWith('Hips.position'))
-    if (actions === huntMoves || ['dash', 'spin', 'jump'].includes(id)) {
+    if (
+      actions === huntMoves ||
+      ['dash', 'spin', 'jump', 'one_hand_sword_combo', 'thrust_slash', 'sneak_walk', 'ninja_idle'].includes(
+        id
+      )
+    ) {
       for (let i = 0; i < root.values.length; i += 3) {
         root.values[i + 1] = 0
         if (id === 'jump') root.values[i + 2] = -0.87
@@ -65,7 +86,18 @@ function bindClips(animations, actions) {
   }
 }
 export async function loadActors(progress) {
-  const files = ['wind', 'imp', 'motions', 'elder', 'magma', 'snow', 'hunt-motions', ...Object.keys(beasts)]
+  const files = [
+    'wind',
+    'imp',
+    'motions',
+    'elder',
+    'magma',
+    'snow',
+    'hunt-motions',
+    'heroes-motions',
+    ...specialists,
+    ...Object.keys(beasts)
+  ]
   let next = 0,
     done = 0
   // Limit simultaneous mesh and texture decoding on touch devices.
@@ -185,10 +217,11 @@ export function actor(scene, key, scale = 1) {
   const group = new T.Group(),
     body = clone(models[key]),
     mixer = new T.AnimationMixer(body)
-  const player = key === 'snow' || key === 'wind'
-  const blade = player ? sword(key === 'snow') : null
+  const swordsman = key === 'snow' || key === 'wind'
+  const player = swordsman || specialists.includes(key)
+  const blade = swordsman ? sword(key === 'snow') : null
   const bone = (n) => body.getObjectByName('mixamorig' + n)
-  // Measure sole clearance in the bind pose. The two heroes have different boot heights.
+  // Measure sole clearance in the bind pose. The heroes have different boot heights.
   const feet = player
     ? ['RightFoot', 'LeftFoot', 'RightToeBase', 'LeftToeBase'].map((name) => {
         const joint = bone(name)
@@ -213,6 +246,7 @@ export function actor(scene, key, scale = 1) {
     m.color.multiplyScalar(player ? 1.22 : 1.04)
     mats.push(m)
   })
+  const gear = equipment(key, group, bone)
   const moveset = new Map()
   let current, id, armed, serial
   const anchor = V(),
@@ -259,7 +293,7 @@ export function actor(scene, key, scale = 1) {
     mixer.update(dt)
     body.position.y = jump
     if (player) {
-      equip(!['idle', 'run', 'dash', 'jump', 'death', 'win', 'cast', 'punch', 'slam'].includes(id))
+      if (blade) equip(!['idle', 'run', 'dash', 'jump', 'death', 'win', 'cast', 'punch', 'slam'].includes(id))
       group.updateMatrixWorld(true)
       if (terrain) {
         let desired = 0
@@ -272,13 +306,16 @@ export function actor(scene, key, scale = 1) {
         lift = T.MathUtils.damp(lift, Math.min(0.14, desired), desired > lift ? 27 : 14, dt)
         body.position.y += lift
       }
-      const neck = group.worldToLocal(bone('Neck').getWorldPosition(anchor))
-      if (!armed) {
-        blade.position.copy(neck).add(V(-0.268, 0.017, -0.234))
-        if (key === 'snow') blade.position.z -= 0.036
+      if (gear) gear.update(id, current ? current.time / current.getClip().duration : 0, t)
+      if (blade) {
+        const neck = group.worldToLocal(bone('Neck').getWorldPosition(anchor))
+        if (!armed) {
+          blade.position.copy(neck).add(V(-0.268, 0.017, -0.234))
+          if (key === 'snow') blade.position.z -= 0.036
+        }
+        if (ribbon) ribbon(neck, t, id === 'run' || id === 'chase' || id === 'dash')
+        blade.visible = id !== 'dash'
       }
-      if (ribbon) ribbon(neck, t, id === 'run' || id === 'chase' || id === 'dash')
-      blade.visible = id !== 'dash'
     }
     for (const mat of mats) {
       mat.emissive.setScalar(player ? 0.24 : key === 'magma' ? 0.42 : 0.13)
@@ -286,5 +323,5 @@ export function actor(scene, key, scale = 1) {
       if (hit > 0) mat.emissive.add(new T.Color(5, 2.4, 1.5).multiplyScalar(hit))
     }
   }
-  return { group, body, shade, play, step, mixer }
+  return { group, body, shade, play, step, mixer, muzzle: gear?.muzzle }
 }

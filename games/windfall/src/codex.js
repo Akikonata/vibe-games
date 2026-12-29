@@ -1,15 +1,20 @@
 import * as T from 'three'
 import { actor } from './actors.js'
 import { beasts } from './bestiary.js'
+import { party } from './party.js'
+
+const heroes = party.map((h) => [h.key, h.name, h.source, h.move, h.skill, h.hint, h])
 
 const roster = [
-  ['wind', '岚', 'Tarik Yalcin', 'spin', '烈风斩', '用风暴斩打出更高伤害'],
-  ['snow', '澪', 'Weronika Szymanska', 'spin', '霜刃', '风暴斩能减速普通敌人'],
+  ...heroes.slice(0, 2),
   ['imp', '荒原地精', 'Vexx Oilgrease', 'punch', '直拳', '地精会结伴追击，拉开距离各个击破'],
   ['elder', '枯枝树灵', 'Alderbark Ancient', 'slam', '震地', '躲开远处火球，近身时跳过重击'],
   ['magma', '焚日巨像', 'Magmor Slagcore', 'cast', '三重焰', '从扇形火球间穿过，绕到巨像身后'],
-  ...Object.entries(beasts).map(([key, b]) => [key, b.name, b.source, b.move, b.skill, b.hint])
+  ...Object.entries(beasts).map(([key, b]) => [key, b.name, b.source, b.move, b.skill, b.hint]),
+  ...heroes.slice(2)
 ]
+// Keep the original monster indices stable while grouping the party in the menu.
+const order = [...heroes, ...roster.filter((row) => !row[6])].map((row) => roster.indexOf(row))
 const emotes = [
   ['idle', '待机'],
   ['run', '奔跑'],
@@ -41,7 +46,12 @@ export function codex(view) {
     <dialog class="roster" aria-label="选择角色">
       <h2>选择角色</h2>
       <button class="close" aria-label="收起名单">×</button>
-      <div>${roster.map(([, name, , , skill], i) => `<button data-index="${i}"><b>${name}</b><span>${skill}</span></button>`).join('')}</div>
+      <div>${order
+        .map((i) => {
+          const [, name, , , skill, , hero] = roster[i]
+          return `<button data-index="${i}" class="${hero ? 'companion' : ''}"><b>${name}</b><span>${hero?.weapon || skill}</span></button>`
+        })
+        .join('')}</div>
     </dialog>`
   document.body.append(root)
   const bg = new T.Mesh(
@@ -90,7 +100,7 @@ export function codex(view) {
   })
   function sync() {
     for (const s of slots) {
-      const [key, name, source, signature, skill, hint] = roster[s.index]
+      const [key, name, source, signature, skill, hint, hero] = roster[s.index]
       if (s.current) s.current.group.visible = false
       if (!s.cache.has(key)) s.cache.set(key, actor(s.parent, key))
       const a = (s.current = s.cache.get(key))
@@ -100,7 +110,7 @@ export function codex(view) {
       a.mixer.setTime(0)
       s.label.querySelector('b').textContent = name
       s.label.querySelector('small').textContent = source
-      s.label.querySelector('strong').textContent = skill
+      s.label.querySelector('strong').textContent = hero ? hero.weapon + ' · ' + skill : skill
       s.label.querySelector('span').textContent = hint
     }
     root.querySelectorAll('[data-move]').forEach((b, i) => b.classList.toggle('chosen', move === i))
@@ -118,8 +128,8 @@ export function codex(view) {
     if (!b) return
     if (b.hasAttribute('data-roster')) {
       const s = slots[Number(b.dataset.roster)]
-      picker.querySelectorAll('button[data-index]').forEach((item, i) => {
-        item.classList.toggle('chosen', i === s.index)
+      picker.querySelectorAll('button[data-index]').forEach((item) => {
+        item.classList.toggle('chosen', Number(item.dataset.index) === s.index)
       })
       picker.onclick = (event) => {
         const choice = event.target.closest('button')
@@ -133,7 +143,7 @@ export function codex(view) {
       picker.showModal()
     } else if (b.hasAttribute('data-side')) {
       const s = slots[Number(b.dataset.side)]
-      s.index = (s.index + Number(b.dataset.step) + roster.length) % roster.length
+      s.index = order[(order.indexOf(s.index) + Number(b.dataset.step) + order.length) % order.length]
       sync()
     } else if (b.hasAttribute('data-move')) {
       move = Number(b.dataset.move)

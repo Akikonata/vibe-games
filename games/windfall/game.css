@@ -103,14 +103,17 @@ button:active {
   opacity: 0;
   box-shadow: inset 0 0 120px 24px #dd2f1f;
 }
-#status {
+#team {
   position: absolute;
-  top: max(26px, env(safe-area-inset-top));
-  left: var(--safe);
-  display: flex;
-  align-items: center;
+  top: max(24px, env(safe-area-inset-top));
+  left: 0;
   transform: scale(var(--sc));
   transform-origin: left top;
+}
+#status {
+  margin-left: var(--safe);
+  display: flex;
+  align-items: center;
 }
 #face {
   background: #19222a;
@@ -126,15 +129,101 @@ button:active {
   position: relative;
   z-index: 1;
 }
-#avatar {
+.portrait {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 50%;
   background-color: #e3c48e;
+  background-image: url('./assets/wind.webp');
   background-size: 449%;
   background-position: center 3.5%;
   border: 1px solid #bd955b;
+}
+.portrait[data-hero='snow'] {
+  background-image: url('./assets/snow.webp');
+  background-size: 374%;
+  background-position: center 7.3%;
+}
+.portrait[data-hero='archer'] {
+  background-image: url('./assets/archer.webp');
+  background-size: 445%;
+  background-position: center 5.2%;
+}
+.portrait[data-hero='mage'] {
+  background-image: url('./assets/mage.webp');
+  background-size: 318%;
+  background-position: center 8.2%;
+}
+.portrait[data-hero='rogue'] {
+  background-image: url('./assets/rogue.webp');
+  background-size: 470%;
+  background-position: center 2.3%;
+}
+#party {
+  display: flex;
+  gap: 14px;
+  margin: 16px 0 19px var(--safe);
+}
+#party button {
+  width: 47px;
+  height: 47px;
+  position: relative;
+  border: 2px solid #dbc497;
+  border-radius: 50%;
+  background: #232d36;
+  box-shadow:
+    0 2px 5px #0d182b9e,
+    0 0 0 1px #4a3726;
+  transition: transform 140ms;
+}
+#party .portrait {
+  border-color: #252625;
+}
+#party b {
+  position: absolute;
+  bottom: -7px;
+  right: -2px;
+  background: #162834;
+  color: #ffedc3;
+  text-shadow: none;
+  border: 1px solid #eed2a0;
+  border-radius: 50%;
+  font: 600 12px/17px system-ui;
+  width: 19px;
+}
+#party button[aria-pressed='true'] {
+  transform: scale(1.09);
+  border-color: #ffe09b;
+  box-shadow:
+    0 0 0 1px #513e19,
+    0 0 0 3px #ffdc88,
+    0 0 11px 3px #ffc358b5;
+}
+#party [aria-pressed='true'] b {
+  background: #ffe096;
+  color: #392916;
+}
+#party button span {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inset: 0;
+  border-radius: inherit;
+  color: #fff7df;
+  font: bold 18px Georgia;
+  background: #0c172ba8;
+}
+#party button span:after {
+  content: 's';
+  font-size: 12px;
+}
+#job {
+  color: #fff2cd;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 #face span {
   display: flex;
@@ -228,22 +317,30 @@ button:active {
   background: #ffce62;
 }
 #quest {
-  position: absolute;
   display: flex;
   align-items: center;
-  top: calc(max(26px, env(safe-area-inset-top)) + var(--sc) * 105px);
-  left: 0;
-  width: 314px;
+  width: 371px;
   text-align: left;
   gap: 12px;
   padding: 10px 0 12px var(--safe);
-  background: linear-gradient(90deg, #121e2dd1 0%, #182332a6 56%, transparent);
-  transform: scale(var(--sc));
-  transform-origin: top left;
+  background: linear-gradient(90deg, #121e2dd1, #182332a6 63%, transparent);
+}
+#quest[data-kind='fight'] {
+  --gold: #ffdca2;
+  background: linear-gradient(90deg, #561e14e0, #41221bc2 56%, transparent);
+}
+#quest[data-kind='clear'] {
+  --gold: #a4ffeb;
+  background: linear-gradient(90deg, #103b38d6, #123130bd 54%, transparent);
+}
+#quest[data-kind='sealed'] {
+  --gold: #e5d2ff;
+  background: linear-gradient(90deg, #312047e6, #37244bbf 58%, transparent);
 }
 #quest svg {
-  color: #ffdb77;
+  color: var(--gold);
   width: 32px;
+  flex-shrink: 0;
   filter: drop-shadow(1px 1px 3px #3c240e);
 }
 #quest strong {
@@ -254,16 +351,18 @@ button:active {
   letter-spacing: 2.5px;
 }
 #quest span {
+  display: block;
+  margin-top: 4px;
   font-size: 14px;
   letter-spacing: 0.55px;
 }
 #quest b {
   margin-left: 11px;
-  color: #ffdf95;
+  color: var(--gold);
   font: 700 15px Georgia;
 }
-#quest div div {
-  margin-top: 5px;
+#quest b:empty {
+  display: none;
 }
 aside {
   position: absolute;
@@ -359,7 +458,7 @@ nav svg {
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
-  width: min(42vw, 570px);
+  width: min(42vw, 570px, calc(100vw - var(--sc) * 730px));
   font:
     bold 24px 'Songti SC',
     serif;
@@ -466,8 +565,34 @@ kbd,
     0 0 0 2px #65351b,
     0 0 16px #ffca4d99;
 }
-#actions #skill.ice {
+#actions[data-hero='snow'] #skill {
   background: radial-gradient(#3facdb, #195582);
+}
+#actions[data-hero='archer'] #skill {
+  background: radial-gradient(#47a884, #135c4b);
+}
+#actions[data-hero='mage'] #skill {
+  background: radial-gradient(#a46dd9, #552470);
+}
+#actions[data-hero='rogue'] #skill {
+  background: radial-gradient(#df5981, #791138);
+}
+#actions[data-hero] #skill {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px #30261d9c,
+    0 0 13px -3px var(--accent);
+}
+#skillName {
+  position: absolute;
+  top: -26px;
+  font: 600 14px/1.2 system-ui;
+  color: var(--paper);
+  white-space: nowrap;
+  letter-spacing: 1px;
+  text-shadow:
+    0 1px 3px #0e1217,
+    0 0 4px #19252e;
 }
 #actions #dash {
   right: 157px;
@@ -527,6 +652,35 @@ kbd,
 .enemy i {
   display: block;
   background: #fc5841;
+}
+.enemy small {
+  display: block;
+  width: max-content;
+  margin: 0 auto 2px;
+  background: #4a2815de;
+  border: 1px solid #ffda90b5;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #ffe099;
+}
+.enemy.guardian small:before {
+  content: '风印';
+}
+.enemy.guardian span {
+  color: #ffecb6;
+}
+.enemy.guardian i {
+  background: #ff8235;
+}
+.enemy.sealed small {
+  color: #ecdfff;
+  background: #391f4edb;
+  border-color: #d5bef8;
+}
+.enemy.sealed div {
+  display: none;
 }
 .enemy.warn:before {
   content: '!';
@@ -613,6 +767,13 @@ kbd,
   font-size: 14px;
   line-height: 1.95;
 }
+#dialog p.heroHelp {
+  padding-block: 6px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--gold);
+  background: #f1d49d0c;
+}
 .help {
   display: grid;
   gap: 9px;
@@ -658,7 +819,7 @@ footer button {
     --sc: 0.84;
     --safe: 18px;
   }
-  #status,
+  #team,
   aside {
     top: 20px;
   }
@@ -685,22 +846,53 @@ footer button {
   #keys {
     gap: 13px;
   }
-  #quest {
-    top: 89px;
-  }
   aside {
     gap: 15px;
   }
   nav {
     gap: 10px;
   }
-  #status {
-    top: 15px;
+  #team {
+    top: max(15px, env(safe-area-inset-top));
+  }
+  #party {
+    margin-block: 14px;
+    gap: 12px;
+  }
+  #party button {
+    width: 50px;
+    height: 50px;
+  }
+  #party b {
+    width: 22px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  #quest {
+    width: 349px;
+  }
+  #quest strong {
+    letter-spacing: 1px;
+  }
+  .enemy {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .enemy small {
+    display: inline-block;
+    padding: 0 2px;
+    margin: 0 2px 0 0;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .enemy.guardian small:before {
+    content: none;
   }
   #boss {
-    top: 26%;
+    top: 4%;
     font-size: 16px;
     max-width: 42vw;
+    width: min(42vw, calc(100vw - 492px));
   }
   #boss .bar {
     height: 9px;
@@ -778,7 +970,18 @@ footer button {
     --sc: 0.68;
   }
   #status section {
-    width: 165px;
+    width: 197px;
+  }
+  .title {
+    gap: 8px;
+    white-space: nowrap;
+  }
+  #party {
+    gap: 11px;
+  }
+  #party button {
+    width: 48px;
+    height: 48px;
   }
   aside {
     right: 14px;
@@ -794,10 +997,13 @@ footer button {
     top: 175px;
   }
   #quest {
-    width: 310px;
+    width: 327px;
+    gap: 8px;
+    padding-block: 8px;
   }
   #quest span {
     font-size: 16px;
+    letter-spacing: 0;
   }
   #boss {
     top: 24%;
@@ -849,16 +1055,13 @@ footer button {
   #boss {
     top: 4%;
     max-width: 30vw;
+    width: max(96px, calc(100vw - 434px));
   }
   #toast {
     bottom: 12%;
   }
 }
 
-#avatar.hood {
-  background-size: 374%;
-  background-position: center 7.3%;
-}
 #dialog footer button {
   padding-inline: 14px;
   font-size: 14px;
@@ -1034,6 +1237,9 @@ footer button {
   border: 1px solid #efcc8940;
   touch-action: pan-y;
 }
+.roster .companion b {
+  color: var(--gold);
+}
 .roster .chosen {
   border-color: #8ae6df;
   background: #2f585d;
@@ -1052,16 +1258,11 @@ footer button {
 }
 
 #hunt {
-  position: absolute;
-  top: calc(max(26px, env(safe-area-inset-top)) + var(--sc) * 181px);
-  left: 0;
   width: 276px;
   display: flex;
   align-items: center;
   gap: 13px;
   padding: 3px 0 3px calc(var(--safe) + 4px);
-  transform: scale(var(--sc));
-  transform-origin: left top;
   color: #aefff5;
   font-weight: 600;
   background: linear-gradient(90deg, #101e2dbe, #173942a6 55%, transparent);
@@ -1202,9 +1403,59 @@ footer button {
     font-size: 13px;
   }
 }
-@media (max-width: 860px), (max-height: 530px) {
-  #hunt {
-    top: 142px;
+@media (max-width: 670px) and (orientation: portrait) {
+  #toast {
+    width: max-content;
+    max-width: 100vw;
+    bottom: max(25%, 165px);
+    white-space: normal;
+    text-wrap: balance;
+    text-align: center;
+    padding-inline: 15px;
+  }
+  #boss {
+    top: max(202px, 24%);
+    width: 68vw;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .roster {
+    width: min(94vw, 720px);
+  }
+  .roster > div {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .roster b {
+    font-size: 12px;
+  }
+  #team {
+    top: 9px;
+  }
+  #party {
+    margin-block: 10px 13px;
+  }
+  #dialog:not(.large) {
+    width: min(510px, 93vw);
+  }
+  #toast {
+    width: max-content;
+    max-width: calc(100vw - 368px);
+    left: calc(50% - 44px);
+    white-space: normal;
+    text-wrap: balance;
+    text-align: center;
+    padding: 6px 14px;
+    letter-spacing: 0;
+  }
+  #quest {
+    padding-block: 4px;
+  }
+  #quest span {
+    margin-top: 2px;
+  }
+  #dialog p.heroHelp {
+    padding-block: 2px;
+    font-size: 12px;
   }
 }
 @media (max-width: 700px) {

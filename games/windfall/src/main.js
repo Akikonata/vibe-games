@@ -4,6 +4,7 @@ import { createGame } from './game.js'
 import { createAudio } from './audio.js'
 import { codex } from './codex.js'
 import { hud } from './hud.js'
+import { party } from './party.js'
 
 async function boot() {
   const sound = createAudio(),
@@ -27,6 +28,12 @@ async function boot() {
     book,
     bookTime = 0
   const codeMap = {
+    ...Object.fromEntries(
+      party.flatMap((_, i) => [
+        ['Digit' + (i + 1), 'hero' + i],
+        ['Numpad' + (i + 1), 'hero' + i]
+      ])
+    ),
     KeyC: 'book',
     KeyJ: 'attack',
     KeyE: 'skill',
@@ -113,7 +120,8 @@ async function boot() {
       return
     }
     g.started = true
-    pressed[action] = true
+    if (/^hero[0-4]$/.test(action)) pressed.hero = Number(action.slice(-1))
+    else pressed[action] = true
   }
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return

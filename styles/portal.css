@@ -450,6 +450,19 @@ html:has(#windfall-preview[open]) {
   background: black;
 }
 
+@media (max-width: 500px) {
+  #windfall-preview nav {
+    gap: 4px;
+    padding: 0 7px 8px;
+  }
+  #windfall-preview nav button {
+    flex: 1;
+    padding: 8px 1px;
+    font-size: clamp(11px, 3.22vw, 14px);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 365px) {
   #windfall-preview h2 span {
     display: none;
