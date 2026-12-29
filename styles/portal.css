@@ -298,6 +298,139 @@ body {
   box-shadow: 0 5px 0 #6d0d27;
 }
 
+.card-windfall {
+  border-color: #4e9382;
+}
+
+.card-windfall .card-body {
+  text-decoration: none;
+  color: inherit;
+}
+
+#windfall-play {
+  width: 100%;
+  border: none;
+  padding: 0;
+  font: inherit;
+  background: #18493f;
+  cursor: pointer;
+}
+
+.preview-label {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px 8px 9px;
+  border-radius: 24px;
+  background: #fff9e9;
+  color: #205c4f;
+  box-shadow: 0 2px 10px #30230966;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#windfall-play:hover .preview-label {
+  background: white;
+}
+
+.card-windfall :focus-visible,
+#windfall-preview :focus-visible {
+  outline: 3px solid #f3b03b;
+  outline-offset: -5px;
+}
+
+.card-windfall .card-tags span {
+  background: #e0f3e8;
+  color: #226457;
+}
+
+.cta-windfall {
+  background: linear-gradient(180deg, #3f907e, #216352);
+  box-shadow: 0 5px 0 #123d34;
+}
+
+html:has(#windfall-preview[open]) {
+  overflow: hidden;
+}
+
+#windfall-preview {
+  width: min(1080px, 94vw);
+  width: min(1080px, 94vw, (96dvh - 60px) * 16 / 9);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: #fff8e7;
+  background: #163b35;
+  box-shadow: 0 24px 96px #090e1380;
+}
+
+#windfall-preview::backdrop {
+  background: #081b1cd9;
+  backdrop-filter: blur(5px);
+}
+
+#windfall-preview header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 18px;
+}
+
+#windfall-preview h2 {
+  margin: 0 auto 0 0;
+  font-size: clamp(16px, 2.5vw, 20px);
+}
+
+#windfall-preview h2 span {
+  color: #a8d9c8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#windfall-preview a {
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #173d37;
+  background: #ffe4a8;
+  text-decoration: none;
+}
+
+#windfall-close {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+#windfall-close:hover {
+  background: #fff2;
+}
+
+#windfall-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(96dvh - 60px);
+  background: black;
+}
+
+@media (max-width: 365px) {
+  #windfall-preview h2 span {
+    display: none;
+  }
+}
+
 .card-cylinder {
   border-color: #dfa974;
 }
